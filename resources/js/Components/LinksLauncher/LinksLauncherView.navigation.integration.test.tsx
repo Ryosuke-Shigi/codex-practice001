@@ -205,6 +205,10 @@ it('separates same-URL launcher entries and returns from each API Discovery Hub 
     }
     async function clickVisit(target: HTMLElement | undefined, url: string) {
         expect(target).toBeDefined();
+        const carousel = target?.closest('.links-launcher-carousel');
+        if (carousel) {
+            await waitForRender(() => expect(carousel.getAttribute('data-rotation-state')).toBe('settled'));
+        }
         await waitForInertia(() => target?.click(), (done) => router.on('finish', ({ detail: { visit } }) => {
             if (visit.url.pathname + visit.url.search === url) done();
         }), url);
