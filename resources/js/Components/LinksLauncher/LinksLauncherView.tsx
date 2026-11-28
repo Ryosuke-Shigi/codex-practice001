@@ -1,10 +1,12 @@
 import { Link } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import {
     useCallback,
     useEffect,
+    useId,
     useLayoutEffect,
     useRef,
+    useState,
     type CSSProperties,
 } from 'react';
 
@@ -12,23 +14,67 @@ import usePrefersReducedMotion from '@/Hooks/usePrefersReducedMotion';
 import useSwipeNavigation from '@/Hooks/useSwipeNavigation';
 
 import LinkDescription from './LinkDescription';
-import LinkSelectionVisual from './LinkSelectionVisual';
 import LinksLauncherBackground from './LinksLauncherBackground';
-import type { LinksLauncherPageProps } from './types';
+import LinksLauncherCarouselView from './LinksLauncherCarouselView';
+import LinksLauncherSingleView from './LinksLauncherSingleView';
+import type { LinksLauncherDirection, LinksLauncherPageProps } from './types';
 import useLinksLauncherNavigation from './useLinksLauncherNavigation';
 
 import './linksLauncher.css';
 
+const presentations = [
+    { View: LinksLauncherCarouselView, label: '3Dカルーセル' },
+    { View: LinksLauncherSingleView, label: 'シングルビュー' },
+] as const;
+
+type RotationIntent = {
+    readonly launcherKey: string;
+    readonly fromKey: string;
+    readonly toKey: string;
+    readonly direction: LinksLauncherDirection;
+};
+
 export default function LinksLauncherView(props: LinksLauncherPageProps) {
     const { linksLauncher } = props;
+    const launcherKey = linksLauncher.linksLauncherKey;
     const {
-        canSwitch, isNavigating, next, openSelected, previous, select, selected, showHistoryBack,
+        canSwitch, isNavigating, next, openSelected, previous, select, selectByKey, selected, selectedIndex, showHistoryBack,
     } = useLinksLauncherNavigation(props);
     const reducedMotion = usePrefersReducedMotion();
     const selectionButton = useRef<HTMLButtonElement>(null);
+    const rotationIntent = useRef<RotationIntent | null>(null);
+    const modeStatusId = useId();
+    const [presentation, setPresentation] = useState({ launcherKey, index: 0 });
+    const presentationIndex = presentation.launcherKey === launcherKey ? presentation.index : 0;
+    if (presentation.launcherKey !== launcherKey) {
+        // 一覧が変わった最初の描画から初期表示に戻し、履歴へは保存しません。
+        setPresentation({ launcherKey, index: 0 });
+    }
+    const { View, label } = presentations[presentationIndex];
     const selectedKey = selected?.linkKey;
-    const selectPrevious = useCallback(() => select(-1), [select]);
-    const selectNext = useCallback(() => select(1), [select]);
+    const selectRelative = useCallback((direction: LinksLauncherDirection) => {
+        const target = direction === -1 ? previous : next;
+        if (selectedKey === undefined || target === null || isNavigating) {
+            return;
+        }
+
+        rotationIntent.current = { launcherKey, fromKey: selectedKey, toKey: target.linkKey, direction };
+        select(direction);
+    }, [isNavigating, launcherKey, next, previous, select, selectedKey]);
+    const selectPrevious = useCallback(() => selectRelative(-1), [selectRelative]);
+    const selectNext = useCallback(() => selectRelative(1), [selectRelative]);
+    const selectDirectly = useCallback((linkKey: string) => {
+        rotationIntent.current = null;
+        selectByKey(linkKey);
+    }, [selectByKey]);
+    const takeRotationDirection = useCallback((fromKey: string, toKey: string) => {
+        const intent = rotationIntent.current;
+        rotationIntent.current = null;
+
+        return intent?.launcherKey === launcherKey && intent.fromKey === fromKey && intent.toKey === toKey
+            ? intent.direction
+            : null;
+    }, [launcherKey]);
 
     useSwipeNavigation({
         onSwipeLeft: selectNext,
@@ -40,7 +86,7 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
         if (selectedKey !== undefined) {
             selectionButton.current?.focus({ preventScroll: true });
         }
-    }, [selectedKey, linksLauncher.linksLauncherKey]);
+    }, [launcherKey, selectedKey]);
 
     useEffect(() => {
         if (!canSwitch) {
@@ -60,12 +106,12 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
             }
 
             event.preventDefault();
-            select(event.key === 'ArrowLeft' ? -1 : 1);
+            selectRelative(event.key === 'ArrowLeft' ? -1 : 1);
         };
 
         window.addEventListener('keydown', onArrow);
         return () => window.removeEventListener('keydown', onArrow);
-    }, [canSwitch, select]);
+    }, [canSwitch, selectRelative]);
 
     const display = selected?.displayValues;
     const theme = {
@@ -93,62 +139,41 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
                 )}
                 {linksLauncher.title !== null && <h1>{linksLauncher.title}</h1>}
                 {linksLauncher.description !== null && <p>{linksLauncher.description}</p>}
+                <button
+                    className="links-launcher-mode"
+                    type="button"
+                    aria-label="表示方式を切り替える"
+                    aria-describedby={modeStatusId}
+                    onClick={() => {
+                        rotationIntent.current = null;
+                        setPresentation({ launcherKey, index: (presentationIndex + 1) % presentations.length });
+                    }}
+                >
+                    <RefreshCw aria-hidden="true" size={22} />
+                </button>
+                <span className="sr-only" id={modeStatusId} role="status">{label}</span>
             </header>
 
             {selected === null ? (
                 <p className="links-launcher-empty">表示できるリンクはありません</p>
             ) : (
                 <>
-                    <div
-                        className={'links-launcher-stage'
-                            + (selected.displayValues.selectionDisplayType === 'image' ? ' links-launcher-stage--image' : '')}
-                        role="group"
-                        aria-label="リンクの選択"
-                    >
-                        {previous && (
-                            <div className="links-launcher-neighbor links-launcher-neighbor--previous" aria-hidden="true">
-                                <LinkSelectionVisual display={previous.displayValues} reducedMotion={reducedMotion} preview />
-                            </div>
-                        )}
-                        {canSwitch && (
-                            <button
-                                className="links-launcher-arrow links-launcher-arrow--previous"
-                                type="button"
-                                aria-label="前のリンク"
-                                disabled={isNavigating}
-                                onClick={selectPrevious}
-                            >
-                                <ChevronLeft aria-hidden="true" size={24} />
-                            </button>
-                        )}
-                        <button
-                            ref={selectionButton}
-                            className={'links-launcher-selection links-launcher-selection--'
-                                + selected.displayValues.selectionDisplayType}
-                            type="button"
-                            aria-label={selected.displayValues.title}
-                            aria-disabled={selected.destinationUrl === null || isNavigating}
-                            onClick={openSelected}
-                        >
-                            <LinkSelectionVisual display={selected.displayValues} reducedMotion={reducedMotion} />
-                        </button>
-                        {next && (
-                            <div className="links-launcher-neighbor links-launcher-neighbor--next" aria-hidden="true">
-                                <LinkSelectionVisual display={next.displayValues} reducedMotion={reducedMotion} preview />
-                            </div>
-                        )}
-                        {canSwitch && (
-                            <button
-                                className="links-launcher-arrow links-launcher-arrow--next"
-                                type="button"
-                                aria-label="次のリンク"
-                                disabled={isNavigating}
-                                onClick={selectNext}
-                            >
-                                <ChevronRight aria-hidden="true" size={24} />
-                            </button>
-                        )}
-                    </div>
+                    <View
+                        key={launcherKey}
+                        links={props.linkList.links}
+                        selected={selected}
+                        selectedIndex={selectedIndex}
+                        previous={previous}
+                        next={next}
+                        reducedMotion={reducedMotion}
+                        isNavigating={isNavigating}
+                        selectionButton={selectionButton}
+                        selectPrevious={selectPrevious}
+                        selectNext={selectNext}
+                        selectByKey={selectDirectly}
+                        openSelected={openSelected}
+                        takeRotationDirection={takeRotationDirection}
+                    />
                     <LinkDescription
                         key={selected.linkKey}
                         display={selected.displayValues}
