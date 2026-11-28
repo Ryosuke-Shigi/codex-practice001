@@ -44,11 +44,13 @@
 }
 
 .links-launcher-header {
+    position: relative;
     grid-row: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.35rem 0.8rem;
+    padding-inline-end: 3.4rem;
 }
 
 .links-launcher-header h1,
@@ -72,6 +74,7 @@
 
 .links-launcher-top,
 .links-launcher-back,
+.links-launcher-mode,
 .links-launcher-arrow {
     display: grid;
     min-width: 2.75rem;
@@ -84,6 +87,12 @@
     font-weight: 700;
 }
 
+.links-launcher-mode {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+}
+
 .links-launcher-top,
 .links-launcher-back {
     padding-inline: 0.85rem;
@@ -91,6 +100,7 @@
 
 .links-launcher-top:hover,
 .links-launcher-back:hover,
+.links-launcher-mode:hover,
 .links-launcher-arrow:hover {
     background: rgba(2, 6, 23, 0.86);
 }
@@ -243,6 +253,106 @@
     right: 0;
 }
 
+.links-launcher-carousel {
+    --links-launcher-orbit-ball: clamp(2.75rem, min(12vw, 12dvh), 6rem);
+    --links-launcher-orbit-radius-x: clamp(0px, calc(50vw - var(--links-launcher-spacing) - 3.25rem - var(--links-launcher-orbit-ball) / 2), 25rem);
+    --links-launcher-orbit-radius-y: min(15vw, 14dvh, 9rem);
+    min-height: calc(2 * (var(--links-launcher-orbit-radius-y) + var(--links-launcher-orbit-ball)) + 1rem);
+}
+
+.links-launcher-orbit {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    pointer-events: none;
+}
+
+.links-launcher-orbit-track {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(2 * var(--links-launcher-orbit-radius-x));
+    height: calc(2 * var(--links-launcher-orbit-radius-y));
+    transform: translate(-50%, -50%);
+    border: 1px solid color-mix(in srgb, var(--links-launcher-accent) 55%, transparent);
+    border-radius: 50%;
+    box-shadow: 0 0 0.8rem color-mix(in srgb, var(--links-launcher-accent) 20%, transparent);
+}
+
+.links-launcher-orbit-button {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    width: var(--links-launcher-orbit-ball);
+    height: var(--links-launcher-orbit-ball);
+    transform: translate(
+        calc(-50% + var(--links-launcher-orbit-x) * var(--links-launcher-orbit-radius-x)),
+        calc(-50% + var(--links-launcher-orbit-y) * var(--links-launcher-orbit-radius-y))
+    ) scale(var(--links-launcher-orbit-scale));
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    padding: 0;
+    background: transparent;
+    color: #fff;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.links-launcher-orbit-button[aria-disabled="true"] {
+    cursor: default;
+}
+
+.links-launcher-glass {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid rgba(219, 251, 255, 0.75);
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 30% 20%, rgba(240, 253, 255, 0.85), transparent 19%),
+        radial-gradient(circle at 75% 85%, rgba(214, 253, 255, 0.4), transparent 28%),
+        radial-gradient(circle at 50% 52%, rgba(2, 6, 23, 0.64), transparent 70%),
+        color-mix(in srgb, var(--links-launcher-sphere, var(--links-launcher-accent)) 22%, rgba(15, 23, 42, 0.58));
+    box-shadow:
+        inset 0 0 0.5rem rgba(228, 250, 255, 0.55),
+        0 0 1rem var(--links-launcher-shadow, rgba(125, 211, 252, 0.26));
+    opacity: var(--links-launcher-orbit-opacity);
+    pointer-events: none;
+}
+
+.links-launcher-glass-content {
+    display: grid;
+    width: 68%;
+    height: 68%;
+    min-width: 0;
+    min-height: 0;
+    place-items: center;
+}
+
+.links-launcher-glass-content .links-launcher-sphere-icon,
+.links-launcher-glass-content svg {
+    width: 64%;
+    height: 64%;
+    max-height: 64%;
+}
+
+.links-launcher-glass-content .links-launcher-visual-label {
+    display: -webkit-box;
+    overflow: hidden;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font-size: clamp(0.45rem, 1.4vmin, 0.7rem);
+    line-height: 1.15;
+    text-align: center;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
 /* 高さの低い横長画面では、横並びの配置と画像の高さを引き継ぎます。 */
 @media not all and (orientation: landscape) and (max-height: 540px) {
     .links-launcher-stage--image .links-launcher-selection--image {
@@ -316,10 +426,24 @@
     .links-launcher-neighbor--next { right: 10%; }
 }
 
+@media (max-width: 640px) and (orientation: portrait) {
+    .links-launcher-carousel {
+        --links-launcher-orbit-radius-x: max(0px, calc(50vw - 2 * var(--links-launcher-spacing) - var(--links-launcher-orbit-ball) / 2));
+        --links-launcher-orbit-radius-y: min(21vw, 14dvh);
+    }
+    .links-launcher-carousel .links-launcher-arrow {
+        /* 狭い縦画面では球の左右端をボタンで覆わず、手前列の高さで操作できます。 */
+        top: calc(50% + var(--links-launcher-orbit-radius-y));
+    }
+}
+
 @media (orientation: landscape) and (max-height: 540px) {
     .links-launcher-page {
         --links-launcher-description-height: 4.875rem;
         --links-launcher-image-height: clamp(7rem, 55dvh, 16rem);
+    }
+    .links-launcher-carousel {
+        --links-launcher-orbit-radius-y: min(13dvh, 5rem);
     }
     .links-launcher-message { min-height: 0; }
 }

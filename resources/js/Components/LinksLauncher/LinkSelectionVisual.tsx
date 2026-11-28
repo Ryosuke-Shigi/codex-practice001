@@ -40,18 +40,26 @@ export default function LinkSelectionVisual({
     display,
     reducedMotion,
     preview = false,
+    glass = false,
 }: {
-    display: LinkDisplayValues;
-    reducedMotion: boolean;
-    preview?: boolean;
+    readonly display: LinkDisplayValues;
+    readonly reducedMotion: boolean;
+    readonly preview?: boolean;
+    readonly glass?: boolean;
 }) {
+    let content;
     if (display.selectionDisplayType === 'image') {
         const poster = display.selectionImagePosterSource;
         const source = reducedMotion ? poster : (preview ? poster : null) ?? display.selectionImageSource;
 
-        return source === null
+        content = source === null
             ? <span className="links-launcher-visual-label">{display.title}</span>
             : <img className="links-launcher-selection-image" src={source} alt="" />;
+        if (!glass) {
+            return content;
+        }
+    } else {
+        content = <SphereIcon display={display} />;
     }
 
     const style = {
@@ -60,8 +68,8 @@ export default function LinkSelectionVisual({
     } as CSSProperties;
 
     return (
-        <span className="links-launcher-sphere" aria-hidden="true" style={style}>
-            <SphereIcon display={display} />
+        <span className={glass ? 'links-launcher-glass' : 'links-launcher-sphere'} aria-hidden="true" style={style}>
+            {glass ? <span className="links-launcher-glass-content">{content}</span> : content}
         </span>
     );
 }

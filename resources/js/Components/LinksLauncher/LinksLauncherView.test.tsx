@@ -94,12 +94,17 @@ function makeLink(
     };
 }
 
-function render(links: readonly VisibleLink[], selectedLinkKey: string | null = null, topUrl = '/fixture-site/top') {
+function render(
+    links: readonly VisibleLink[],
+    selectedLinkKey: string | null = null,
+    topUrl = '/fixture-site/top',
+    linksLauncherKey = launcherKey,
+) {
     act(() =>
         root.render(
             <LinksLauncherView
                 linksLauncher={{
-                    linksLauncherKey: launcherKey,
+                    linksLauncherKey,
                     title: null,
                     description: null,
                 }}
@@ -137,6 +142,18 @@ function click(button: HTMLButtonElement) {
     act(() => button.click());
 }
 
+function modeSwitch(): HTMLButtonElement {
+    return getButton('表示方式を切り替える');
+}
+
+function getSelectionStage(): HTMLElement {
+    const stage = host.querySelector<HTMLElement>('[role="group"][aria-label="リンクの選択"]');
+    if (stage === null) {
+        throw new Error('リンクの選択領域が見つかりません。');
+    }
+    return stage;
+}
+
 function activateByKey(button: HTMLButtonElement, key: 'Enter' | ' ') {
     act(() => {
         button.focus();
@@ -164,14 +181,44 @@ function lastSelectedUrl(): URL {
 }
 
 function prefersReducedMotion(value: boolean) {
+    const listeners = new Set<() => void>();
     vi.stubGlobal('matchMedia', vi.fn((query: string) => ({
         media: query,
         matches: query === '(prefers-reduced-motion: reduce)' && value,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
+        addEventListener: (_type: string, listener: () => void) => { listeners.add(listener); },
+        removeEventListener: (_type: string, listener: () => void) => { listeners.delete(listener); },
         addListener: vi.fn(),
         removeListener: vi.fn(),
     })));
+
+    return (reduced: boolean) => {
+        value = reduced;
+        act(() => listeners.forEach((listener) => listener()));
+    };
+}
+
+function controlAnimationFrames() {
+    const frames = new Map<number, FrameRequestCallback>();
+    let nextFrame = 0;
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+        const frame = ++nextFrame;
+        frames.set(frame, callback);
+        return frame;
+    });
+    vi.stubGlobal('cancelAnimationFrame', (frame: number) => { frames.delete(frame); });
+
+    return {
+        step(time: number) {
+            const pending = [...frames.values()];
+            frames.clear();
+            act(() => pending.forEach((callback) => callback(time)));
+        },
+        pending: () => frames.size,
+    };
+}
+
+function orbitX(buttonName: string): number {
+    return Number.parseFloat(getButton(buttonName).style.getPropertyValue('--links-launcher-orbit-x'));
 }
 
 function getDescriptionRegion(): HTMLElement {
@@ -339,6 +386,238 @@ describe('LinksLauncherView', () => {
         expect(findButton('次のリンク')).toBeNull();
     });
 
+    it('starts in the carousel and switches views without changing the selected work or history', () => {
+        prefersReducedMotion(true);
+        const description = '選択中の作品の説明です。';
+        const background = '/images/selected-backdrop-still.png';
+        const destination = '/projects?project=api-discovery-hub&view=stages';
+        const beforeUrl = window.location.href;
+        const beforeHistoryLength = window.history.length;
+        const beforeHistoryState = window.history.state;
+        const store = vi.spyOn(Storage.prototype, 'setItem');
+        try {
+            render([
+                makeLink(firstKey, '別の作品', '/other'),
+                makeLink(secondKey, '選択中の作品', destination, {
+                    description,
+                    backgroundImagePosterSource: background,
+                }),
+            ], secondKey);
+
+            expect(host.textContent).toContain('3Dカルーセル');
+            const stage = getSelectionStage();
+            expect(stage.querySelectorAll('button[aria-label="別の作品"]')).toHaveLength(1);
+            expect(stage.querySelectorAll('button[aria-label="選択中の作品"]')).toHaveLength(1);
+            expect(getButton('別の作品').tabIndex).toBe(-1);
+            expect(getButton('選択中の作品').tabIndex).toBe(0);
+            expect(getButton('選択中の作品').getAttribute('aria-current')).toBe('true');
+            expect(document.activeElement).toBe(getButton('選択中の作品'));
+
+            act(() => modeSwitch().focus());
+            click(modeSwitch());
+            expect(host.textContent).toContain('シングルビュー');
+            expect(findButton('別の作品')).toBeNull();
+            expect(document.activeElement).toBe(modeSwitch());
+            expect(getDescriptionRegion().textContent).toContain(description);
+            expect(hasRenderedAsset(background)).toBe(true);
+
+            click(modeSwitch());
+            expect(host.textContent).toContain('3Dカルーセル');
+            expect(getButton('選択中の作品').getAttribute('aria-current')).toBe('true');
+            expect(document.activeElement).toBe(modeSwitch());
+            expect(getDescriptionRegion().textContent).toContain(description);
+            expect(hasRenderedAsset(background)).toBe(true);
+            expect(inertia.replace).not.toHaveBeenCalled();
+            expect(inertia.visit).not.toHaveBeenCalled();
+            expect(inertia.remembered.size).toBe(0);
+            expect(store).not.toHaveBeenCalled();
+            expect(window.location.href).toBe(beforeUrl);
+            expect(window.history.length).toBe(beforeHistoryLength);
+            expect(window.history.state).toEqual(beforeHistoryState);
+
+            click(getButton('選択中の作品'));
+            expect(inertia.visit).toHaveBeenCalledTimes(1);
+            expect(inertia.visit.mock.lastCall?.[0]).toBe(destination);
+        } finally {
+            store.mockRestore();
+        }
+    });
+
+    it('keeps the chosen mode through same-list selection and starts in the carousel for another list or a fresh mount', () => {
+        const links = [
+            makeLink(firstKey, '最初', '/first'),
+            makeLink(secondKey, '次', '/second'),
+        ];
+        render(links, firstKey);
+        click(modeSwitch());
+        expect(findButton('次')).toBeNull();
+
+        click(getButton('次のリンク'));
+        expect(lastSelectedUrl().searchParams.get('selectedLinkKey')).toBe(secondKey);
+        expect(host.textContent).toContain('シングルビュー');
+        expect(findButton('最初')).toBeNull();
+
+        render(links, secondKey);
+        expect(host.textContent).toContain('シングルビュー');
+        expect(document.activeElement).toBe(getButton('次'));
+
+        render(links, firstKey, '/fixture-site/top', '77ed2837-a892-4c50-9622-4eb933ecf791');
+        expect(host.textContent).toContain('3Dカルーセル');
+        expect(document.activeElement).toBe(getButton('最初'));
+        render(links, secondKey);
+        expect(host.textContent).toContain('3Dカルーセル');
+        expect(document.activeElement).toBe(getButton('次'));
+
+        click(modeSwitch());
+        expect(host.textContent).toContain('シングルビュー');
+        act(() => root.unmount());
+        root = createRoot(host);
+        render(links, secondKey);
+        expect(host.textContent).toContain('3Dカルーセル');
+        expect(document.activeElement).toBe(getButton('次'));
+        expect(inertia.replace).toHaveBeenCalledTimes(1);
+        expect(inertia.visit).not.toHaveBeenCalled();
+    });
+
+    it('selects a distant ball once before activating its destination, and can select a work with no destination', () => {
+        prefersReducedMotion(true);
+        const fourthKey = '05e8ee59-d5fd-4a17-94c4-c8d88619d6e2';
+        const destination = '/projects?project=api-discovery-hub&view=stages';
+        const description = '行き先なしでも読める説明です。';
+        window.history.replaceState(null, '', launcherUrl + '?view=portfolio');
+        render([
+            makeLink(firstKey, '最初', '/first'),
+            makeLink(secondKey, '行き先なし', null, { description }),
+            makeLink(thirdKey, '向かいの作品', destination),
+            makeLink(fourthKey, '最後', '/fourth'),
+        ], firstKey);
+
+        const withoutDestination = getButton('行き先なし');
+        expect(withoutDestination.getAttribute('aria-disabled')).not.toBe('true');
+        click(withoutDestination);
+        expect(inertia.replace).toHaveBeenCalledTimes(1);
+        expect(lastSelectedUrl().searchParams.get('selectedLinkKey')).toBe(secondKey);
+        expect(getDescriptionRegion().textContent).toContain(description);
+        expect(document.activeElement).toBe(getButton('行き先なし'));
+        click(getButton('行き先なし'));
+        activateByKey(getButton('行き先なし'), 'Enter');
+        activateByKey(getButton('行き先なし'), ' ');
+        expect(inertia.visit).not.toHaveBeenCalled();
+        expect(inertia.replace).toHaveBeenCalledTimes(1);
+
+        click(getButton('最初'));
+        inertia.replace.mockClear();
+        click(getButton('向かいの作品'));
+        expect(inertia.replace).toHaveBeenCalledTimes(1);
+        expect(lastSelectedUrl().pathname).toBe(launcherUrl);
+        expect(lastSelectedUrl().searchParams.get('view')).toBe('portfolio');
+        expect(lastSelectedUrl().searchParams.get('selectedLinkKey')).toBe(thirdKey);
+        expect(inertia.visit).not.toHaveBeenCalled();
+        expect(document.activeElement).toBe(getButton('向かいの作品'));
+
+        click(getButton('向かいの作品'));
+        expect(inertia.replace).toHaveBeenCalledTimes(1);
+        expect(inertia.visit).toHaveBeenCalledTimes(1);
+        expect(inertia.visit.mock.lastCall?.[0]).toBe(destination);
+    });
+
+    it('opens a newly selected ball after it reaches the front and cancels motion when changing view', () => {
+        const frames = controlAnimationFrames();
+        const rotationState = () => host.querySelector('.links-launcher-carousel')?.getAttribute('data-rotation-state');
+        render([makeLink(firstKey, '最初', '/first'), makeLink(secondKey, '次', '/second')]);
+
+        click(getButton('次'));
+        expect(rotationState()).toBe('moving');
+        expect(inertia.replace).toHaveBeenCalledTimes(1);
+        click(getButton('次'));
+        expect(inertia.visit).not.toHaveBeenCalled();
+
+        click(modeSwitch());
+        expect(host.textContent).toContain('シングルビュー');
+        expect(frames.pending()).toBe(0);
+        click(modeSwitch());
+        expect(rotationState()).toBe('settled');
+
+        click(getButton('最初'));
+        expect(rotationState()).toBe('moving');
+        const time = performance.now();
+        frames.step(time);
+        frames.step(time + 2000);
+        expect(rotationState()).toBe('settled');
+        click(getButton('最初'));
+        expect(inertia.visit).toHaveBeenCalledTimes(1);
+        expect(inertia.visit.mock.lastCall?.[0]).toBe('/first');
+    });
+
+    it('moves the same second link along opposite sides for the two arrow controls', () => {
+        const frames = controlAnimationFrames();
+        const links = [makeLink(firstKey, '最初', '/first'), makeLink(secondKey, '次', '/second')];
+        const selectWithArrow = (arrow: '前のリンク' | '次のリンク') => {
+            render(links, firstKey);
+            expect(orbitX('次')).toBeCloseTo(0);
+            click(getButton(arrow));
+            const time = performance.now();
+            frames.step(time);
+            frames.step(time + 60);
+            expect(getSelectionStage().getAttribute('data-rotation-state')).toBe('moving');
+            const intermediatePosition = orbitX('次');
+            expect(Math.abs(intermediatePosition)).toBeGreaterThan(0.01);
+
+            frames.step(time + 2000);
+            expect(getSelectionStage().getAttribute('data-rotation-state')).toBe('settled');
+            expect(orbitX('次')).toBeCloseTo(0);
+            expect(getButton('次').getAttribute('aria-current')).toBe('true');
+            expect(lastSelectedUrl().searchParams.get('selectedLinkKey')).toBe(secondKey);
+            expect(inertia.replace).toHaveBeenCalledTimes(1);
+            expect(inertia.visit).not.toHaveBeenCalled();
+            return intermediatePosition;
+        };
+
+        const previousPosition = selectWithArrow('前のリンク');
+        act(() => root.unmount());
+        root = createRoot(host);
+        inertia.replace.mockClear();
+        const nextPosition = selectWithArrow('次のリンク');
+        expect(Math.sign(previousPosition)).toBe(-Math.sign(nextPosition));
+    });
+
+    it('settles an active rotation and uses the poster when reduced motion is enabled', () => {
+        const changeReducedMotion = prefersReducedMotion(false);
+        const frames = controlAnimationFrames();
+        const primary = '/images/work.gif';
+        const poster = '/images/work-poster.png';
+        render([
+            makeLink(firstKey, '最初', '/first'),
+            makeLink(secondKey, '画像で選択', '/second', {
+                selectionDisplayType: 'image',
+                selectionImageSource: primary,
+                selectionImagePosterSource: poster,
+            }),
+        ], firstKey);
+
+        click(getButton('画像で選択'));
+        const time = performance.now();
+        frames.step(time);
+        frames.step(time + 60);
+        expect(getSelectionStage().getAttribute('data-rotation-state')).toBe('moving');
+        expect(Math.abs(orbitX('画像で選択'))).toBeGreaterThan(0.01);
+        expect(frames.pending()).toBeGreaterThan(0);
+        expect(getButton('画像で選択').querySelector('img')?.getAttribute('src')).toBe(primary);
+
+        changeReducedMotion(true);
+        expect(getSelectionStage().getAttribute('data-rotation-state')).toBe('settled');
+        expect(orbitX('画像で選択')).toBeCloseTo(0);
+        expect(frames.pending()).toBe(0);
+        expect(getButton('画像で選択').querySelector('img')?.getAttribute('src')).toBe(poster);
+        expect(inertia.replace).toHaveBeenCalledTimes(1);
+        expect(inertia.visit).not.toHaveBeenCalled();
+
+        click(getButton('画像で選択'));
+        expect(inertia.replace).toHaveBeenCalledTimes(1);
+        expect(inertia.visit).toHaveBeenCalledTimes(1);
+        expect(inertia.visit.mock.lastCall?.[0]).toBe('/second');
+    });
+
     it('keeps a single link visible without arrows or navigation when its destination is unset', () => {
         render([makeLink(firstKey, '行き先なし', null)]);
         const button = getButton('行き先なし');
@@ -363,7 +642,7 @@ describe('LinksLauncherView', () => {
             makeLink(secondKey, '二番目', '/projects?project=dance-shorts-radar&view=stages'),
         ], requestedKey);
 
-        expect(findButton(title)).not.toBeNull();
+        expect(document.activeElement).toBe(getButton(title));
     });
 
     it('cycles the visible links by replacing the selection URL and retains selection focus', () => {
@@ -626,6 +905,41 @@ describe('LinksLauncherView', () => {
         expect(button.querySelector('svg')).toBeNull();
         expect(hasRenderedAsset(reduced ? backgroundPoster : background)).toBe(true);
         expect(hasRenderedAsset(reduced ? background : backgroundPoster)).toBe(false);
+
+        click(modeSwitch());
+        const singleButton = getButton('画像で選択');
+        expect(singleButton.querySelector('img')?.getAttribute('src')).toBe(reduced ? selectionPoster : selection);
+        expect(singleButton.querySelector('.links-launcher-sphere, svg')).toBeNull();
+    });
+
+    it.each([false, true])('uses existing preview materials in the carousel when reduced motion is %s', (reduced) => {
+        prefersReducedMotion(reduced);
+        const previewImage = '/images/preview.gif';
+        const previewPoster = '/images/preview-poster.png';
+        const noPoster = '/images/no-poster.gif';
+        const icon = '/images/selected-icon.png';
+        render([
+            makeLink(firstKey, 'ロゴ付き', null, { iconImageSource: icon, lucideIconName: 'Star' }),
+            makeLink(secondKey, '静止版あり', null, {
+                selectionDisplayType: 'image',
+                selectionImageSource: previewImage,
+                selectionImagePosterSource: previewPoster,
+            }),
+            makeLink(thirdKey, '静止版なし', null, {
+                selectionDisplayType: 'image',
+                selectionImageSource: noPoster,
+            }),
+        ]);
+
+        expect(getButton('ロゴ付き').querySelector('img')?.getAttribute('src')).toBe(icon);
+        expect(getButton('静止版あり').querySelector('img')?.getAttribute('src')).toBe(previewPoster);
+        const noPosterButton = getButton('静止版なし');
+        if (reduced) {
+            expect(noPosterButton.querySelector('img')).toBeNull();
+            expect(noPosterButton.textContent).toContain('静止版なし');
+        } else {
+            expect(noPosterButton.querySelector('img')?.getAttribute('src')).toBe(noPoster);
+        }
     });
 
     it.each([
@@ -652,6 +966,7 @@ describe('LinksLauncherView', () => {
                     lucideIconName: null,
                 }),
             ]);
+            click(modeSwitch());
 
             const preview = host.querySelector<HTMLElement>('.links-launcher-neighbor--next');
             if (preview === null) {

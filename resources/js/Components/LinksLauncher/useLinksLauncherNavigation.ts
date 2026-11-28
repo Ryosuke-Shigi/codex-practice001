@@ -8,7 +8,7 @@ import useLinksLauncherHistory, {
     rememberLinksLauncherArrival,
 } from '@/Hooks/useLinksLauncherHistory';
 
-import type { LinksLauncherPageProps } from './types';
+import type { LinksLauncherDirection, LinksLauncherPageProps } from './types';
 
 const visitHeader = 'X-Links-Launcher-Visit';
 let visitSequence = 0;
@@ -58,23 +58,22 @@ export default function useLinksLauncherNavigation({
     const selected = links[selectedIndex] ?? null;
     const canSwitch = links.length > 1;
 
-    const select = useCallback((offset: -1 | 1) => {
-        if (!canSwitch || navigating.current) {
+    const selectByKey = useCallback((linkKey: string) => {
+        if (navigating.current || linkKey === selected?.linkKey || !links.some((link) => link.linkKey === linkKey)) {
             return;
         }
 
-        const next = links[(selectedIndex + offset + links.length) % links.length];
         const url = new URL(canonicalLauncherHistoryUrl(page.url) ?? page.url, window.location.origin);
-        url.searchParams.set('selectedLinkKey', next.linkKey);
+        url.searchParams.set('selectedLinkKey', linkKey);
         const href = url.pathname + url.search + url.hash;
         const arrival = readLinksLauncherArrival(page);
         let replacementProps: typeof page.props | undefined;
 
-        setSelection({ launcherKey, serverKey: selectedLinkKey, linkKey: next.linkKey });
+        setSelection({ launcherKey, serverKey: selectedLinkKey, linkKey });
         router.replace({
             url: href,
             props: (currentProps) => {
-                replacementProps = { ...currentProps, selectedLinkKey: next.linkKey };
+                replacementProps = { ...currentProps, selectedLinkKey: linkKey };
                 return replacementProps;
             },
             preserveScroll: true,
@@ -86,7 +85,13 @@ export default function useLinksLauncherNavigation({
                 }
             },
         });
-    }, [canSwitch, launcherKey, links, page, selectedIndex, selectedLinkKey]);
+    }, [launcherKey, links, page, selected?.linkKey, selectedLinkKey]);
+
+    const select = useCallback((offset: LinksLauncherDirection) => {
+        if (canSwitch) {
+            selectByKey(links[(selectedIndex + offset + links.length) % links.length].linkKey);
+        }
+    }, [canSwitch, links, selectByKey, selectedIndex]);
 
     const openSelected = useCallback(() => {
         if (!selected?.destinationUrl || navigating.current) {
@@ -151,7 +156,9 @@ export default function useLinksLauncherNavigation({
         isNavigating,
         openSelected,
         select,
+        selectByKey,
         selected,
+        selectedIndex,
         previous: canSwitch ? links[(selectedIndex - 1 + links.length) % links.length] : null,
         next: canSwitch ? links[(selectedIndex + 1) % links.length] : null,
     };
