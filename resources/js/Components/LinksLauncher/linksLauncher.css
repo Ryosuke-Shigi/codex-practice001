@@ -283,10 +283,10 @@
     --links-launcher-orbit-width-limit: calc(
         (var(--links-launcher-orbit-preferred-radius-x) * var(--links-launcher-orbit-front-step) - var(--links-launcher-orbit-edge-space)) / 1.6
     );
-    /* 密集時は操作径と左右の余白から手前球の縮小を抑え、ステージ内に収めます。 */
+    /* 軌道を縦に圧縮できる分、手前球の表示径を確保します。 */
     --links-launcher-orbit-ball-floor: min(
         calc((var(--links-launcher-orbit-hit-size) + 2 * var(--links-launcher-orbit-edge-space)) / 3.2),
-        calc((var(--links-launcher-orbit-available-height) - 2 * var(--links-launcher-orbit-base-side-radius) - var(--links-launcher-orbit-hit-radius)) / 1.6),
+        calc((var(--links-launcher-orbit-back-room) - var(--links-launcher-orbit-hit-radius)) / 3.2),
         calc((100cqw - 2 * var(--links-launcher-orbit-focus-space)) / 3.2)
     );
     --links-launcher-orbit-ball: max(1px, min(

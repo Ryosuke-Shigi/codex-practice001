@@ -107,7 +107,7 @@ asset version更新からの復帰は、旧・正式URLのいずれも最新の�
 - tests/Feature/LinksLauncher/PortfolioLinksLauncherSeederTest.php: 初期8項目・素材・再実行・明示削除。
 - tests/Unit/LinksLauncher/LinkDisplayResolverTest.php: 一覧単位の補完色・指定色の保持・画像の除外。
 - resources/js/Components/LinksLauncher/LinksLauncherView.test.tsx: 初期カルーセル・方式切替と保持範囲・球の直接選択と回転終了・空と循環・入力とfocus・素材と静止版・通常HTML遷移と他通信への非干渉・購読解除・サイト指定TOPと履歴の戻るの重複判定・説明欄へのキーボード到達と可視本文・タッチ操作の分離。カルーセルでは最大scale 3.2と回転途中のscale、従来のopacity、実画像へのmodifierと静止fallback、シングルビューへのmodifier非適用を確認する。
-- Browser確認: カルーセル画像の円形clip・cover・控えめな光沢、球とiconの寸法、8 viewportでのstage配置・focus・44px hit area、単件中央表示、矢印とシングルビューcomputed styleへの非波及を確認する。12件では両隣の球の中央をクリックして選択だけが切り替わり、意図しない遷移が起きないことを確認する。20件の低い横画面では前方の素材とfocusが収まり、矢印を一巡して全項目を選べることを確認する。
+- Browser確認: カルーセル画像の円形clip・cover・控えめな光沢、球とiconの寸法、8 viewportでのstage配置・focus・44px hit area、単件中央表示、矢印とシングルビューcomputed styleへの非波及を確認する。12件では両隣の球の中央をクリックして選択だけが切り替わり、意図しない遷移が起きないことを確認する。20件の低い横画面では前方の素材とfocusが収まり、矢印を一巡して全項目を選べることを確認する。一覧タイトルや説明が折り返してstageが低くなる場合も、前方素材・scale 3.2・focus・矢印による全項目操作と、説明欄との操作干渉がないことを確認する。中心への直接操作に制約がある場合はその制約も記録する。
 - resources/js/Components/LinksLauncher/LinksLauncherView.navigation.integration.test.tsx: 実InertiaでSTART・選択置換・一覧A→B→A・同URLの別項目・戻る／進むと、API Discovery Hubの3段階往復・対応作品とfocusを通常表示／動き軽減で検査。
 - resources/js/Hooks/useLinksLauncherHistory.test.tsx: アプリ内到着・直開き・先読み・置換・履歴復帰・購読解除。
 - resources/js/Hooks/useLinksLauncherHistory.integration.test.tsx: 実Inertia・固定HTTP応答で、表示とブラウザ相当の履歴項目への保存を区別して検査。
