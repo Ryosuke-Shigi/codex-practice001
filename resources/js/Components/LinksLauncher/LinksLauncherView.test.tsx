@@ -581,6 +581,57 @@ describe('LinksLauncherView', () => {
         expect(Math.sign(previousPosition)).toBe(-Math.sign(nextPosition));
     });
 
+    it('scales the front of an eight-link carousel continuously while preserving orbit opacity', () => {
+        const frames = controlAnimationFrames();
+        const links = Array.from({ length: 8 }, (_, index) => makeLink(
+            '00000000-0000-4000-8000-' + String(index + 1).padStart(12, '0'),
+            '作品' + (index + 1),
+            null,
+        ));
+        render(links);
+
+        const front = getButton('作品1');
+        const next = getButton('作品2');
+        const rear = getButton('作品5');
+        const scaleOf = (button: HTMLButtonElement) => Number(button.style.getPropertyValue('--links-launcher-orbit-scale'));
+        const opacityOf = (button: HTMLButtonElement) => Number(button.style.getPropertyValue('--links-launcher-orbit-opacity'));
+
+        expect(getSelectionStage().querySelectorAll('button[aria-current], button[tabindex="-1"]')).toHaveLength(8);
+        expect(opacityOf(front)).toBeCloseTo(1);
+        expect(opacityOf(rear)).toBeCloseTo(0.59);
+        expect(scaleOf(front)).toBeCloseTo(3.2);
+        expect(scaleOf(next)).toBe(1);
+        expect(scaleOf(rear)).toBe(1);
+
+        click(getButton('次のリンク'));
+        expect(next.getAttribute('aria-current')).toBe('true');
+        expect(scaleOf(front)).toBeCloseTo(3.2);
+        expect(scaleOf(next)).toBe(1);
+
+        frames.step(0);
+        frames.step(90);
+        const firstApproachScale = scaleOf(next);
+        expect(firstApproachScale).toBeGreaterThan(1);
+
+        frames.step(180);
+        expect(getSelectionStage().getAttribute('data-rotation-state')).toBe('moving');
+        // Halfway through a turn between neighbors, both balls are π/8 from the front.
+        const depth = Math.cos(Math.PI / 8);
+        const nearFront = (depth - 0.72) / 0.28;
+        const emphasis = nearFront ** 2 * (3 - 2 * nearFront);
+        expect(scaleOf(next)).toBeGreaterThan(firstApproachScale);
+        expect(scaleOf(next)).toBeCloseTo(1 + 2.2 * emphasis);
+        expect(scaleOf(front)).toBeCloseTo(scaleOf(next));
+        expect(opacityOf(next)).toBeCloseTo(0.65 + 0.06 * depth + 0.29 * emphasis);
+        expect(opacityOf(front)).toBeCloseTo(opacityOf(next));
+
+        frames.step(360);
+        expect(getSelectionStage().getAttribute('data-rotation-state')).toBe('settled');
+        expect(scaleOf(next)).toBeCloseTo(3.2);
+        expect(opacityOf(next)).toBeCloseTo(1);
+        expect(scaleOf(front)).toBe(1);
+    });
+
     it('settles an active rotation and uses the poster when reduced motion is enabled', () => {
         const changeReducedMotion = prefersReducedMotion(false);
         const frames = controlAnimationFrames();
@@ -906,13 +957,15 @@ describe('LinksLauncherView', () => {
         expect(hasRenderedAsset(reduced ? backgroundPoster : background)).toBe(true);
         expect(hasRenderedAsset(reduced ? background : backgroundPoster)).toBe(false);
 
+        const carouselImage = button.querySelector('.links-launcher-glass--image img');
         click(modeSwitch());
         const singleButton = getButton('画像で選択');
         expect(singleButton.querySelector('img')?.getAttribute('src')).toBe(reduced ? selectionPoster : selection);
-        expect(singleButton.querySelector('.links-launcher-sphere, svg')).toBeNull();
+        expect(singleButton.querySelector('.links-launcher-sphere, .links-launcher-glass--image, svg')).toBeNull();
+        expect(carouselImage).toBe(image);
     });
 
-    it.each([false, true])('uses existing preview materials in the carousel when reduced motion is %s', (reduced) => {
+    it.each([false, true])('applies the carousel image treatment only to rendered selection images when reduced motion is %s', (reduced) => {
         prefersReducedMotion(reduced);
         const previewImage = '/images/preview.gif';
         const previewPoster = '/images/preview-poster.png';
@@ -931,15 +984,21 @@ describe('LinksLauncherView', () => {
             }),
         ]);
 
-        expect(getButton('ロゴ付き').querySelector('img')?.getAttribute('src')).toBe(icon);
-        expect(getButton('静止版あり').querySelector('img')?.getAttribute('src')).toBe(previewPoster);
+        const iconButton = getButton('ロゴ付き');
+        expect(iconButton.querySelector('img')?.getAttribute('src')).toBe(icon);
+        expect(iconButton.querySelector('.links-launcher-glass--image')).toBeNull();
+        const previewButton = getButton('静止版あり');
+        expect(previewButton.querySelector('img')?.getAttribute('src')).toBe(previewPoster);
         const noPosterButton = getButton('静止版なし');
         if (reduced) {
             expect(noPosterButton.querySelector('img')).toBeNull();
             expect(noPosterButton.textContent).toContain('静止版なし');
+            expect(noPosterButton.querySelector('.links-launcher-glass--image')).toBeNull();
         } else {
             expect(noPosterButton.querySelector('img')?.getAttribute('src')).toBe(noPoster);
+            expect(noPosterButton.querySelector('.links-launcher-glass--image img')?.getAttribute('src')).toBe(noPoster);
         }
+        expect(previewButton.querySelector('.links-launcher-glass--image img')?.getAttribute('src')).toBe(previewPoster);
     });
 
     it.each([
