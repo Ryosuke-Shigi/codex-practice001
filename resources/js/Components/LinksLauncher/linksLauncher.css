@@ -254,10 +254,83 @@
 }
 
 .links-launcher-carousel {
-    --links-launcher-orbit-ball: clamp(2.75rem, min(12vw, 12dvh), 6rem);
-    --links-launcher-orbit-radius-x: clamp(0px, calc(50vw - var(--links-launcher-spacing) - 3.25rem - var(--links-launcher-orbit-ball) / 2), 25rem);
-    --links-launcher-orbit-radius-y: min(15vw, 14dvh, 9rem);
-    min-height: calc(2 * (var(--links-launcher-orbit-radius-y) + var(--links-launcher-orbit-ball)) + 1rem);
+    --links-launcher-orbit-hit-size: max(44px, 2.75rem);
+    --links-launcher-orbit-hit-radius: calc(var(--links-launcher-orbit-hit-size) / 2);
+    --links-launcher-orbit-focus-space: 4px;
+    --links-launcher-orbit-edge-space: 0.5rem;
+    --links-launcher-orbit-preferred-ball: clamp(2.75rem, min(12vw, 12dvh), 6rem);
+    --links-launcher-orbit-available-height: calc(100cqh - 2 * var(--links-launcher-orbit-focus-space));
+    --links-launcher-orbit-side-chord: 2;
+    --links-launcher-orbit-back-gap: 2px;
+    --links-launcher-orbit-base-side-radius: calc(var(--links-launcher-orbit-hit-size) / 1.375);
+    /* 側面を通る隣り合う球の中心と、手前球の後ろにある球の中心を操作できる間隔です。 */
+    --links-launcher-orbit-side-radius: max(
+        var(--links-launcher-orbit-base-side-radius),
+        calc(var(--links-launcher-orbit-hit-radius) / var(--links-launcher-orbit-side-chord) + var(--links-launcher-orbit-back-gap))
+    );
+    --links-launcher-orbit-radius-per-ball: max(0.8, calc(0.5 / var(--links-launcher-orbit-side-chord)));
+    --links-launcher-orbit-side-room: calc(var(--links-launcher-orbit-available-height) - 2 * var(--links-launcher-orbit-side-radius));
+    --links-launcher-orbit-back-room: calc(var(--links-launcher-orbit-available-height) - 2 * var(--links-launcher-orbit-back-gap));
+    /* 奥球と手前球の半径に加えて、操作に必要な軌道高を残します。 */
+    --links-launcher-orbit-ball-limit: min(
+        calc(var(--links-launcher-orbit-side-room) / 2.1),
+        calc((var(--links-launcher-orbit-side-room) - var(--links-launcher-orbit-hit-radius)) / 1.6),
+        calc(var(--links-launcher-orbit-back-room) / (2 * var(--links-launcher-orbit-radius-per-ball) + 2.1)),
+        calc((var(--links-launcher-orbit-back-room) - var(--links-launcher-orbit-hit-radius)) / (2 * var(--links-launcher-orbit-radius-per-ball) + 1.6))
+    );
+    /* 3件以上の前方では、隣球の中心までの水平距離に手前球の半径を収めます。 */
+    --links-launcher-orbit-preferred-radius-x: calc(50cqw - max(var(--links-launcher-orbit-hit-radius), var(--links-launcher-orbit-preferred-ball) / 2) - var(--links-launcher-orbit-edge-space));
+    --links-launcher-orbit-width-limit: calc(
+        (var(--links-launcher-orbit-preferred-radius-x) * var(--links-launcher-orbit-front-step) - var(--links-launcher-orbit-edge-space)) / 1.6
+    );
+    /* 軌道を縦に圧縮できる分、手前球の表示径を確保します。 */
+    --links-launcher-orbit-ball-floor: min(
+        calc((var(--links-launcher-orbit-hit-size) + 2 * var(--links-launcher-orbit-edge-space)) / 3.2),
+        calc((var(--links-launcher-orbit-back-room) - var(--links-launcher-orbit-hit-radius)) / 3.2),
+        calc((100cqw - 2 * var(--links-launcher-orbit-focus-space)) / 3.2)
+    );
+    --links-launcher-orbit-ball: max(1px, min(
+        var(--links-launcher-orbit-preferred-ball),
+        max(var(--links-launcher-orbit-ball-floor), min(
+            var(--links-launcher-orbit-width-limit, var(--links-launcher-orbit-preferred-ball)),
+            var(--links-launcher-orbit-ball-limit)
+        ))
+    ));
+    --links-launcher-orbit-back-radius: max(var(--links-launcher-orbit-hit-radius), calc(var(--links-launcher-orbit-ball) / 2));
+    --links-launcher-orbit-front-radius: calc(1.6 * var(--links-launcher-orbit-ball));
+    --links-launcher-orbit-radius-x: max(0px, calc(50cqw - var(--links-launcher-orbit-back-radius) - var(--links-launcher-orbit-edge-space)));
+    --links-launcher-orbit-radius-y: min(
+        max(var(--links-launcher-orbit-side-radius), calc(var(--links-launcher-orbit-radius-per-ball) * var(--links-launcher-orbit-ball) + var(--links-launcher-orbit-back-gap)), min(18vw, 14dvh, 9rem)),
+        calc((var(--links-launcher-orbit-available-height) - var(--links-launcher-orbit-back-radius) - var(--links-launcher-orbit-front-radius)) / 2)
+    );
+    --links-launcher-orbit-center-y: clamp(
+        calc(var(--links-launcher-orbit-focus-space) + var(--links-launcher-orbit-radius-y) + var(--links-launcher-orbit-back-radius)),
+        50cqh,
+        calc(100cqh - var(--links-launcher-orbit-focus-space) - var(--links-launcher-orbit-radius-y) - var(--links-launcher-orbit-front-radius))
+    );
+    min-height: 0;
+    container-type: size;
+}
+
+.links-launcher-carousel--single {
+    --links-launcher-orbit-ball-limit: calc(var(--links-launcher-orbit-available-height) / 3.2);
+    --links-launcher-orbit-center-y: 50cqh;
+}
+
+.links-launcher-carousel .links-launcher-arrow {
+    top: min(
+        calc(var(--links-launcher-orbit-center-y) + max(var(--links-launcher-orbit-radius-y), 3rem)),
+        calc(100cqh - var(--links-launcher-orbit-hit-radius) - 7px)
+    );
+    width: var(--links-launcher-orbit-hit-size);
+    height: var(--links-launcher-orbit-hit-size);
+    border-color: #cbd5e1;
+    background: #0f172a;
+    color: #fff;
+}
+
+.links-launcher-carousel .links-launcher-arrow:hover {
+    background: #1e293b;
 }
 
 .links-launcher-orbit {
@@ -267,11 +340,30 @@
     pointer-events: none;
 }
 
+.links-launcher-orbit-measurement {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+.links-launcher-orbit-measurement-values {
+    /* 描画結果とは独立した基準寸法と余白をCSS pxで読み取ります。 */
+    position: absolute;
+    top: var(--links-launcher-orbit-center-y);
+    left: 0;
+    box-sizing: content-box;
+    width: var(--links-launcher-orbit-radius-x);
+    height: var(--links-launcher-orbit-radius-y);
+    padding: var(--links-launcher-orbit-focus-space) var(--links-launcher-orbit-edge-space)
+        var(--links-launcher-orbit-hit-size) var(--links-launcher-orbit-ball);
+}
+
 .links-launcher-orbit-track {
     position: absolute;
-    top: 50%;
+    top: var(--links-launcher-orbit-center-y);
     left: 50%;
-    width: calc(2 * var(--links-launcher-orbit-radius-x));
+    width: calc(2 * var(--links-launcher-orbit-layout-radius-x, var(--links-launcher-orbit-radius-x)));
     height: calc(2 * var(--links-launcher-orbit-radius-y));
     transform: translate(-50%, -50%);
     border: 1px solid color-mix(in srgb, var(--links-launcher-accent) 55%, transparent);
@@ -280,15 +372,19 @@
 }
 
 .links-launcher-orbit-button {
+    --links-launcher-orbit-button-size: max(
+        var(--links-launcher-orbit-ball),
+        calc(var(--links-launcher-orbit-hit-size) / var(--links-launcher-orbit-scale))
+    );
     position: absolute;
-    top: 50%;
+    top: var(--links-launcher-orbit-center-y);
     left: 50%;
     display: grid;
-    width: var(--links-launcher-orbit-ball);
-    height: var(--links-launcher-orbit-ball);
+    width: var(--links-launcher-orbit-button-size);
+    height: var(--links-launcher-orbit-button-size);
     transform: translate(
-        calc(-50% + var(--links-launcher-orbit-x) * var(--links-launcher-orbit-radius-x)),
-        calc(-50% + var(--links-launcher-orbit-y) * var(--links-launcher-orbit-radius-y))
+        calc(-50% + var(--links-launcher-orbit-offset-x, var(--links-launcher-orbit-x) * var(--links-launcher-orbit-radius-x))),
+        calc(-50% + var(--links-launcher-orbit-offset-y, var(--links-launcher-orbit-y) * var(--links-launcher-orbit-radius-y)))
     ) scale(var(--links-launcher-orbit-scale));
     place-items: center;
     border: 0;
@@ -304,13 +400,21 @@
     cursor: default;
 }
 
+.links-launcher-carousel .links-launcher-orbit-button:focus-visible {
+    outline-width: calc(3px / var(--links-launcher-orbit-scale));
+    outline-offset: calc(1px / var(--links-launcher-orbit-scale));
+    box-shadow: 0 0 0 calc(2px / var(--links-launcher-orbit-scale)) rgba(2, 6, 23, 0.88);
+}
+
 .links-launcher-glass {
+    --links-launcher-glass-border-width: 1px;
+    position: relative;
     display: grid;
-    width: 100%;
-    height: 100%;
+    width: var(--links-launcher-orbit-ball);
+    height: var(--links-launcher-orbit-ball);
     place-items: center;
     overflow: hidden;
-    border: 1px solid rgba(219, 251, 255, 0.75);
+    border: var(--links-launcher-glass-border-width) solid rgba(219, 251, 255, 0.75);
     border-radius: 50%;
     background:
         radial-gradient(circle at 30% 20%, rgba(240, 253, 255, 0.85), transparent 19%),
@@ -326,22 +430,47 @@
 
 .links-launcher-glass-content {
     display: grid;
-    width: 68%;
-    height: 68%;
+    width: calc(100% + 2 * var(--links-launcher-glass-border-width));
+    height: calc(100% + 2 * var(--links-launcher-glass-border-width));
     min-width: 0;
     min-height: 0;
     place-items: center;
 }
 
-.links-launcher-glass-content .links-launcher-sphere-icon,
+.links-launcher-glass--image {
+    --links-launcher-glass-border-width: 0px;
+    background: color-mix(in srgb, var(--links-launcher-sphere, var(--links-launcher-accent)) 22%, rgba(15, 23, 42, 0.58));
+}
+
+.links-launcher-glass--image .links-launcher-selection-image {
+    object-fit: cover;
+    object-position: center;
+}
+
+.links-launcher-glass--image::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(ellipse at 24% 12%, rgba(240, 253, 255, 0.22), transparent 40%);
+    box-shadow: inset 0 0 0 1px rgba(219, 251, 255, 0.6);
+    content: '';
+}
+
+.links-launcher-glass-content .links-launcher-sphere-icon {
+    width: 70%;
+    height: 70%;
+    max-height: 70%;
+}
+
 .links-launcher-glass-content svg {
-    width: 64%;
-    height: 64%;
-    max-height: 64%;
+    width: 80%;
+    height: 80%;
+    max-height: 80%;
 }
 
 .links-launcher-glass-content .links-launcher-visual-label {
     display: -webkit-box;
+    max-width: 68%;
     overflow: hidden;
     border: 0;
     padding: 0;
@@ -426,24 +555,10 @@
     .links-launcher-neighbor--next { right: 10%; }
 }
 
-@media (max-width: 640px) and (orientation: portrait) {
-    .links-launcher-carousel {
-        --links-launcher-orbit-radius-x: max(0px, calc(50vw - 2 * var(--links-launcher-spacing) - var(--links-launcher-orbit-ball) / 2));
-        --links-launcher-orbit-radius-y: min(21vw, 14dvh);
-    }
-    .links-launcher-carousel .links-launcher-arrow {
-        /* 狭い縦画面では球の左右端をボタンで覆わず、手前列の高さで操作できます。 */
-        top: calc(50% + var(--links-launcher-orbit-radius-y));
-    }
-}
-
 @media (orientation: landscape) and (max-height: 540px) {
     .links-launcher-page {
         --links-launcher-description-height: 4.875rem;
         --links-launcher-image-height: clamp(7rem, 55dvh, 16rem);
-    }
-    .links-launcher-carousel {
-        --links-launcher-orbit-radius-y: min(13dvh, 5rem);
     }
     .links-launcher-message { min-height: 0; }
 }
