@@ -2,7 +2,7 @@
 
 - Status: active
 - Scope: `Ryosuke-Shigi/codex-practice001` / 共通選択機能とPortfolio入口
-- Last reviewed: 2026-11-28
+- Last reviewed: 2026-11-30
 
 ## 目的と入口
 
@@ -73,16 +73,16 @@ URL解決はLinkDestinationUrlResolverに対するLinksLauncherDestinationUrlRes
 
 propsはlinksLauncher、selectedLinkKey、linkList.links、navigation.topUrl。LinkDTOはlinkKey、解決済みdestinationUrl、displayValues。表示フラグ・内部ID・参照ID・生の日時・ModelをReactへ渡さず、DTOとReactで取得・再ソート・URL生成をやり直さない。
 サイトTOPはサイト側のDIで指定し、現在のPortfolioでは名前付きwelcomeルートの相対URLを使う。共通本体はnavigation.topUrlを受け取り、PortfolioのURLを固定しない。TOPの指定をDB・query・referrer・履歴から推測しない。
-選択画像を最優先する。シングルビューの画像表示では球体・重ねアイコン・球体影を出さない。カルーセルではガラス球の中に画像を全景が見えるように収める。画像がない場合は指定色か一覧単位の補完色、アイコン画像・指定Lucide・既定Linkアイコンの順に使う。補完タイトル・色・影・既定値をDBへ書き戻さない。
+選択画像を最優先する。シングルビューの画像表示では球体・重ねアイコン・球体影を出さず、矩形領域にcontainで全景を表示する。カルーセルの選択画像は選択球を満たす円形clip内に中央coverで表示し、画像のcropを許容する。控えめな前面ハイライトと輪郭はカルーセル画像にだけ適用し、タイトルfallbackには適用しない。画像なしの球体では従来のsphereColor・sphereShadowColor・alpha・gradientを維持する。画像がない場合は指定色か一覧単位の補完色、アイコン画像・指定Lucide・既定Linkアイコンの順に使う。カルーセルのiconImageは約70%、Lucideと既定Linkアイコンは約80%をcontain表示する。補完タイトル・色・影・既定値をDBへ書き戻さない。
 素材はpublic/images/links-launcher/portfolio/<作品ID>/に同梱。4作品の選択画像は高解像度の透過PNGを埋め込んだ自己完結SVGで、4秒周期の浮遊または棒グラフの動きを補間する。背景は従来のGIF、アイコンは透過PNGを維持する。動きを減らす設定では、同じ画角・素材を使いアニメーション要素を含まない明示されたSVG静止版へ切り替え、浮遊・タイピング・背景演出を止める。背景の静止版は従来のPNGを使う。ファイル名から静止版を推測しない。主画像なしなら静止版だけで画像表示を有効にしない。
 隣接プレビューは静止版を優先し、通常設定で静止版がなければ主画像を使う。動きを減らす設定で静止版がなければ、枠内の静的タイトルを表示する。
-選択画像は矩形containで全景を保ち、説明は暗い下地で可読性を確保。シングルビューの画像なし表示は現行配色・標準球体・Lucideを使う。
+シングルビューの選択画像は矩形containで全景を保ち、説明は暗い下地で可読性を確保。シングルビューの画像なし表示は現行配色・標準球体・Lucideを使う。
 選択中の説明は前面・下部の独立レイヤーに置き、作品ボタン・左右矢印の配置領域には説明量に依存しない余白を確保する。同じ画面サイズでは説明なし・短文・複数行や文字送り中の行数で操作位置を変えない。長文は改行を保った欄内の縦スクロールで全文を読めるようにし、説明欄にはキーボードでも移動できる。説明欄内のタッチ操作を作品切替へ伝播させない。
 シングルビューで画像を選択した場合は中央画像の表示領域を広げ、矢印と隣接プレビューは従来の左右配置を保つ。中央画像を主役とし、隣接プレビューとの多少の重なりは許容する。高さの低い横向きでは従来の画像寸法を保ち、画像を縮めない。画像なしの球体選択には画像専用の寸法を適用しない。
 
 初期表示は3Dカルーセル。右上の「表示方式を切り替える」でシングルビューと循環し、選択リンク・背景・説明・遷移先・URLを維持する。方式は同じ一覧内のReact状態だけで保持し、一覧キーの変更・再マウント・文書再読込で初期化する。URL・ストレージ・到着印には加えず、ブラウザーが同じ画面を保持して復帰する動作は妨げない。表示方式の追加は共通の描画Propsを受けるComponentを `LinksLauncherView.tsx` の切替順へ加える。
 
-カルーセルでは各リンクを水平円周の投影上へ1つずつ置く。回転角を補間し、位置・表示順・拡縮・透明度は各時点の角度から計算する。前方中央の球は通常径の約2倍とし、内側の画像・アイコンは正面を向く。前後操作は指定方向、非選択球の操作は現在の角度から近い方向へ回す。非選択球の選択は履歴置換1回で遷移せず、中央到着後の選択球の操作で既存遷移を実行する。動きを減らす設定では中央位置に即時反映し、画像の静止版規則は両方式で共通とする。
+カルーセルでは各リンクを水平円周の投影上へ1つずつ置く。回転角を補間し、位置・表示順・拡縮・透明度は各時点の角度から計算する。正面の球はscale 1を基準に最大3.2倍へ強調し、回転時間・補間・方向・opacityの規則は維持する。内側の画像・アイコンは正面を向く。実際のstage寸法とリンク件数による角度間隔を考慮して軌道中心と半径を調整し、強調比3.2を保ちながら、狭い横長を含む画面で球・矢印・focus outline・説明欄の操作領域を確保する。角度間隔の条件が収まらない場合も球の極端な縮小を防ぎ、前方表示と前後ボタンによる選択を保つ。球の視覚サイズが44px未満になる場合も、操作ボタンは44px以上を保つ。1件の球は中央に置く。前後操作は指定方向、非選択球の操作は現在の角度から近い方向へ回す。非選択球の選択は履歴置換1回で遷移せず、中央到着後の選択球の操作で既存遷移を実行する。動きを減らす設定では中央位置に即時反映し、画像の静止版規則は両方式で共通とする。カルーセル矢印のcontrast調整はカルーセルに限り、シングルビューへ波及させない。
 一覧内の選択変更は履歴置換、行き先へは同一タブで履歴追加。URLなしはpointer・Enter・Spaceで遷移しない。中央focusを維持し、左右キー・前後ボタン・左右swipeを使う。縦scrollや操作ボタンを奪わない。
 同一originはInertiaで開き、当該GETに対応する正常なHTML応答だけ通常の文書遷移へ切り替える。visitごとの識別値・元URL・応答形式を照合し、他の通信へ干渉しない。購読は応答処理・終了・取消・画面破棄時に解除する。
 独立した段階選択には、履歴の有無や進入元にかかわらず「作品一覧へ」を表示する。`projectNavigation`が組み立てる `/portfolio/links-launcher?project=<作品ID>` へ遷移し、既存のPortfolio入口で対応作品を選択して中央操作へfocusを戻す。各作品から段階へ戻る既存URLと `Projects/Select` のPage名は維持する。旧一覧内での段階開閉と旧一覧への画面内復帰はなく、段階選択URLを新規表示・履歴復元した場合にこの独立画面を表示する。
@@ -106,7 +106,8 @@ asset version更新からの復帰は、旧・正式URLのいずれも最新の�
 - tests/Feature/LinksLauncher/ShowLinksLauncherTest.php: HTTP・props・所属・順序・状態・URL・補完・両入口のサイトTOP注入と差し替え。
 - tests/Feature/LinksLauncher/PortfolioLinksLauncherSeederTest.php: 初期8項目・素材・再実行・明示削除。
 - tests/Unit/LinksLauncher/LinkDisplayResolverTest.php: 一覧単位の補完色・指定色の保持・画像の除外。
-- resources/js/Components/LinksLauncher/LinksLauncherView.test.tsx: 初期カルーセル・方式切替と保持範囲・球の直接選択と回転終了・空と循環・入力とfocus・素材と静止版・通常HTML遷移と他通信への非干渉・購読解除・サイト指定TOPと履歴の戻るの重複判定・説明欄へのキーボード到達と可視本文・タッチ操作の分離。
+- resources/js/Components/LinksLauncher/LinksLauncherView.test.tsx: 初期カルーセル・方式切替と保持範囲・球の直接選択と回転終了・空と循環・入力とfocus・素材と静止版・通常HTML遷移と他通信への非干渉・購読解除・サイト指定TOPと履歴の戻るの重複判定・説明欄へのキーボード到達と可視本文・タッチ操作の分離。カルーセルでは最大scale 3.2と回転途中のscale、従来のopacity、実画像へのmodifierと静止fallback、シングルビューへのmodifier非適用を確認する。
+- Browser確認: カルーセル画像の円形clip・cover・控えめな光沢、球とiconの寸法、8 viewportでのstage配置・focus・44px hit area、単件中央表示、矢印とシングルビューcomputed styleへの非波及を確認する。12件では両隣の球の中央をクリックして選択だけが切り替わり、意図しない遷移が起きないことを確認する。20件の低い横画面では前方の素材とfocusが収まり、矢印を一巡して全項目を選べることを確認する。
 - resources/js/Components/LinksLauncher/LinksLauncherView.navigation.integration.test.tsx: 実InertiaでSTART・選択置換・一覧A→B→A・同URLの別項目・戻る／進むと、API Discovery Hubの3段階往復・対応作品とfocusを通常表示／動き軽減で検査。
 - resources/js/Hooks/useLinksLauncherHistory.test.tsx: アプリ内到着・直開き・先読み・置換・履歴復帰・購読解除。
 - resources/js/Hooks/useLinksLauncherHistory.integration.test.tsx: 実Inertia・固定HTTP応答で、表示とブラウザ相当の履歴項目への保存を区別して検査。
