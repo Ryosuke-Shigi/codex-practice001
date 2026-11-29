@@ -48,9 +48,11 @@ export default function LinkSelectionVisual({
     readonly glass?: boolean;
 }) {
     let content;
+    let hasSelectionImage = false;
     if (display.selectionDisplayType === 'image') {
         const poster = display.selectionImagePosterSource;
         const source = reducedMotion ? poster : (preview ? poster : null) ?? display.selectionImageSource;
+        hasSelectionImage = source !== null;
 
         content = source === null
             ? <span className="links-launcher-visual-label">{display.title}</span>
@@ -67,8 +69,12 @@ export default function LinkSelectionVisual({
         '--links-launcher-shadow': display.sphereShadowColor ?? undefined,
     } as CSSProperties;
 
+    const glassClassName = hasSelectionImage
+        ? 'links-launcher-glass links-launcher-glass--image'
+        : 'links-launcher-glass';
+
     return (
-        <span className={glass ? 'links-launcher-glass' : 'links-launcher-sphere'} aria-hidden="true" style={style}>
+        <span className={glass ? glassClassName : 'links-launcher-sphere'} aria-hidden="true" style={style}>
             {glass ? <span className="links-launcher-glass-content">{content}</span> : content}
         </span>
     );
