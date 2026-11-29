@@ -221,6 +221,79 @@ function orbitX(buttonName: string): number {
     return Number.parseFloat(getButton(buttonName).style.getPropertyValue('--links-launcher-orbit-x'));
 }
 
+function measuredOrbitX(buttonName: string): string {
+    return getButton(buttonName).style.getPropertyValue('--links-launcher-orbit-offset-x');
+}
+
+function makeMeasuredCarouselLinks() {
+    return Array.from({ length: 8 }, (_, index) => makeLink(
+        '00000000-0000-4000-8000-' + String(index + 1).padStart(12, '0'),
+        '計測対象' + (index + 1),
+        '/works/' + (index + 1),
+    ));
+}
+
+function controlCarouselMeasurements(initialWidth = 544) {
+    let width = initialWidth;
+    const height = 95.8125;
+    const left = 12;
+    const top = 48;
+    const stageBounds = vi.fn(() => new DOMRect(left, top, width, width > 0 ? height : 0));
+    const observers: TestResizeObserver[] = [];
+
+    class TestResizeObserver implements ResizeObserver {
+        readonly observe = vi.fn<ResizeObserver['observe']>();
+        readonly unobserve = vi.fn<ResizeObserver['unobserve']>();
+        readonly disconnect = vi.fn<ResizeObserver['disconnect']>();
+
+        constructor(private readonly callback: ResizeObserverCallback) {
+            observers.push(this);
+        }
+
+        notify() {
+            act(() => this.callback([], this));
+        }
+    }
+
+    vi.stubGlobal('ResizeObserver', TestResizeObserver);
+    const getBounds = HTMLElement.prototype.getBoundingClientRect;
+    const bounds = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        if (this.classList.contains('links-launcher-carousel')) {
+            return stageBounds();
+        }
+        if (this.classList.contains('links-launcher-arrow')) {
+            const offsetX = this.classList.contains('links-launcher-arrow--next') ? width - 44 : 0;
+            return new DOMRect(left + offsetX, top + height - 51, 44, 44);
+        }
+        return getBounds.call(this);
+    });
+    const getStyle = window.getComputedStyle.bind(window);
+    const computed = vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+        if (!element.classList.contains('links-launcher-orbit-measurement-values')) {
+            return getStyle(element, pseudo);
+        }
+        return Object.assign(document.createElement('span').style, {
+            width: `${width / 2 - 30}px`,
+            height: '17.90625px',
+            top: '43.90625px',
+            paddingTop: '4px',
+            paddingRight: '8px',
+            paddingBottom: '44px',
+            paddingLeft: '18.75px',
+        });
+    });
+
+    return {
+        observers,
+        stageBounds,
+        setWidth(nextWidth: number) { width = nextWidth; },
+        restore() {
+            computed.mockRestore();
+            bounds.mockRestore();
+        },
+    };
+}
+
 function getDescriptionRegion(): HTMLElement {
     const region = Array.from(host.querySelectorAll<HTMLElement>('[role="region"], section:not([role])'))
         .find((element) => {
@@ -667,6 +740,102 @@ describe('LinksLauncherView', () => {
         expect(inertia.replace).toHaveBeenCalledTimes(1);
         expect(inertia.visit).toHaveBeenCalledTimes(1);
         expect(inertia.visit.mock.lastCall?.[0]).toBe('/second');
+    });
+
+    it('uses the original orbit until the stage can be measured and keeps identical measurements stable', () => {
+        const measurements = controlCarouselMeasurements(0);
+        const frames = controlAnimationFrames();
+        try {
+            render(makeMeasuredCarouselLinks());
+            const selected = getButton('計測対象1');
+            const next = '計測対象2';
+            const originalX = orbitX(next);
+            const [observer] = measurements.observers;
+            expect(measuredOrbitX(next)).toBe('');
+            expect(originalX).toBeCloseTo(Math.sin(Math.PI / 4));
+
+            measurements.setWidth(544);
+            observer.notify();
+            const measuredX = measuredOrbitX(next);
+            expect(measuredX).toMatch(/^\d+(?:\.\d+)?px$/);
+            expect(parseFloat(measuredX)).toBeGreaterThan(0);
+            expect(orbitX(next)).toBe(originalX);
+
+            observer.notify();
+            expect(measuredOrbitX(next)).toBe(measuredX);
+            expect(measurements.observers).toHaveLength(1);
+            expect(frames.pending()).toBe(0);
+            expect(selected.getAttribute('aria-current')).toBe('true');
+            expect(document.activeElement).toBe(selected);
+            expect(inertia.replace).not.toHaveBeenCalled();
+        } finally {
+            measurements.restore();
+        }
+    });
+
+    it('applies a resized layout during rotation without resetting the angle or the selection', () => {
+        const measurements = controlCarouselMeasurements();
+        const frames = controlAnimationFrames();
+        try {
+            render(makeMeasuredCarouselLinks());
+            const [observer] = measurements.observers;
+            const selection = getButton('計測対象2');
+            click(getButton('次のリンク'));
+            frames.step(1000);
+            frames.step(1180);
+
+            const halfwayAngleX = orbitX('計測対象2');
+            const halfwayDisplayX = measuredOrbitX('計測対象2');
+            expect(halfwayAngleX).toBeCloseTo(Math.sin(Math.PI / 8));
+            expect(halfwayDisplayX).not.toBe('');
+            expect(getSelectionStage().getAttribute('data-rotation-state')).toBe('moving');
+
+            measurements.setWidth(608);
+            observer.notify();
+            expect(measuredOrbitX('計測対象2')).not.toBe(halfwayDisplayX);
+            expect(orbitX('計測対象2')).toBe(halfwayAngleX);
+            expect(selection.getAttribute('aria-current')).toBe('true');
+            expect(document.activeElement).toBe(selection);
+            expect(getSelectionStage().getAttribute('data-rotation-state')).toBe('moving');
+
+            frames.step(1350);
+            expect(getSelectionStage().getAttribute('data-rotation-state')).toBe('moving');
+            frames.step(1360);
+            expect(getSelectionStage().getAttribute('data-rotation-state')).toBe('settled');
+            expect(orbitX('計測対象2')).toBeCloseTo(0);
+            expect(inertia.replace).toHaveBeenCalledTimes(1);
+            expect(lastSelectedUrl().searchParams.get('selectedLinkKey')).toBe('00000000-0000-4000-8000-000000000002');
+            expect(inertia.visit).not.toHaveBeenCalled();
+        } finally {
+            measurements.restore();
+        }
+    });
+
+    it('disconnects carousel measurements in single view and ignores a late notification after remounting', () => {
+        const measurements = controlCarouselMeasurements();
+        try {
+            render(makeMeasuredCarouselLinks());
+            const [previousObserver] = measurements.observers;
+            const switchButton = modeSwitch();
+            act(() => switchButton.focus());
+            click(switchButton);
+            expect(previousObserver.disconnect).toHaveBeenCalledTimes(1);
+            expect(findButton('計測対象2')).toBeNull();
+
+            measurements.setWidth(608);
+            click(switchButton);
+            expect(measurements.observers).toHaveLength(2);
+            expect(measuredOrbitX('計測対象2')).not.toBe('');
+            const activeMeasurements = measurements.stageBounds.mock.calls.length;
+            previousObserver.notify();
+            expect(measurements.stageBounds.mock.calls).toHaveLength(activeMeasurements);
+            expect(document.activeElement).toBe(switchButton);
+            expect(getButton('計測対象1').getAttribute('aria-current')).toBe('true');
+            expect(inertia.replace).not.toHaveBeenCalled();
+            expect(inertia.visit).not.toHaveBeenCalled();
+        } finally {
+            measurements.restore();
+        }
     });
 
     it('keeps a single link visible without arrows or navigation when its destination is unset', () => {

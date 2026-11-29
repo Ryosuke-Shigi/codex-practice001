@@ -340,11 +340,30 @@
     pointer-events: none;
 }
 
+.links-launcher-orbit-measurement {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+.links-launcher-orbit-measurement-values {
+    /* 描画結果とは独立した基準寸法と余白をCSS pxで読み取ります。 */
+    position: absolute;
+    top: var(--links-launcher-orbit-center-y);
+    left: 0;
+    box-sizing: content-box;
+    width: var(--links-launcher-orbit-radius-x);
+    height: var(--links-launcher-orbit-radius-y);
+    padding: var(--links-launcher-orbit-focus-space) var(--links-launcher-orbit-edge-space)
+        var(--links-launcher-orbit-hit-size) var(--links-launcher-orbit-ball);
+}
+
 .links-launcher-orbit-track {
     position: absolute;
     top: var(--links-launcher-orbit-center-y);
     left: 50%;
-    width: calc(2 * var(--links-launcher-orbit-radius-x));
+    width: calc(2 * var(--links-launcher-orbit-layout-radius-x, var(--links-launcher-orbit-radius-x)));
     height: calc(2 * var(--links-launcher-orbit-radius-y));
     transform: translate(-50%, -50%);
     border: 1px solid color-mix(in srgb, var(--links-launcher-accent) 55%, transparent);
@@ -364,8 +383,8 @@
     width: var(--links-launcher-orbit-button-size);
     height: var(--links-launcher-orbit-button-size);
     transform: translate(
-        calc(-50% + var(--links-launcher-orbit-x) * var(--links-launcher-orbit-radius-x)),
-        calc(-50% + var(--links-launcher-orbit-y) * var(--links-launcher-orbit-radius-y))
+        calc(-50% + var(--links-launcher-orbit-offset-x, var(--links-launcher-orbit-x) * var(--links-launcher-orbit-radius-x))),
+        calc(-50% + var(--links-launcher-orbit-offset-y, var(--links-launcher-orbit-y) * var(--links-launcher-orbit-radius-y)))
     ) scale(var(--links-launcher-orbit-scale));
     place-items: center;
     border: 0;

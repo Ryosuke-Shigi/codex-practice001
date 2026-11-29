@@ -56,7 +56,8 @@ Migrationは `database/migrations/2026_11_23_000000_create_links_lanchar_tables.
 | app/Providers/AppServiceProvider.php | サイト側で指定したTOPの相対URLを共通Responderへ遅延注入 |
 | resources/js/Pages/LinksLauncher/ | props・metaの入口と専用非公開画面 |
 | resources/js/Components/LinksLauncher/LinksLauncherView.tsx | 共通背景・説明・入力・表示方式の切替と、方式間で共通の描画用Props |
-| 同ディレクトリのLinksLauncherSingleView.tsxとLinksLauncherCarouselView.tsx | 表示方式ごとの配置と演出。リンク・素材・遷移先の選び直しはしない |
+| 同ディレクトリのLinksLauncherSingleView.tsxとLinksLauncherCarouselView.tsx | 表示方式ごとの配置と演出。カルーセルのstage・矢印寸法測定と、件数・寸法変化時の配置更新を行い、選択・回転状態は変更しない。リンク・素材・遷移先の選び直しはしない |
+| 同ディレクトリのlinksLauncherCarouselLayout.ts | DOMに依存しないカルーセル配置計画と、角度からの位置・球appearanceの算出 |
 | 同ディレクトリのuseLinksLauncherNavigation.tsとLinkSelectionVisual.tsx | 方式に共通のリンク選択・履歴置換・遷移と、選択画像・静止画・アイコンの表示 |
 | 同ディレクトリのuseLinksLauncherCarouselRotation.ts | 現在の回転角と回転の向きから、描画に使う連続した角度を管理 |
 | resources/js/Hooks/useLinksLauncherHistory.ts | 履歴項目ごとの到着印・遷移元・再読込復元とTOPとの重複判定 |
@@ -82,7 +83,7 @@ propsはlinksLauncher、selectedLinkKey、linkList.links、navigation.topUrl。L
 
 初期表示は3Dカルーセル。右上の「表示方式を切り替える」でシングルビューと循環し、選択リンク・背景・説明・遷移先・URLを維持する。方式は同じ一覧内のReact状態だけで保持し、一覧キーの変更・再マウント・文書再読込で初期化する。URL・ストレージ・到着印には加えず、ブラウザーが同じ画面を保持して復帰する動作は妨げない。表示方式の追加は共通の描画Propsを受けるComponentを `LinksLauncherView.tsx` の切替順へ加える。
 
-カルーセルでは各リンクを水平円周の投影上へ1つずつ置く。回転角を補間し、位置・表示順・拡縮・透明度は各時点の角度から計算する。正面の球はscale 1を基準に最大3.2倍へ強調し、回転時間・補間・方向・opacityの規則は維持する。内側の画像・アイコンは正面を向く。実際のstage寸法とリンク件数による角度間隔を考慮して軌道中心と半径を調整し、強調比3.2を保ちながら、狭い横長を含む画面で球・矢印・focus outline・説明欄の操作領域を確保する。角度間隔の条件が収まらない場合も球の極端な縮小を防ぎ、前方表示と前後ボタンによる選択を保つ。球の視覚サイズが44px未満になる場合も、操作ボタンは44px以上を保つ。1件の球は中央に置く。前後操作は指定方向、非選択球の操作は現在の角度から近い方向へ回す。非選択球の選択は履歴置換1回で遷移せず、中央到着後の選択球の操作で既存遷移を実行する。動きを減らす設定では中央位置に即時反映し、画像の静止版規則は両方式で共通とする。カルーセル矢印のcontrast調整はカルーセルに限り、シングルビューへ波及させない。
+カルーセルでは各リンクをstage実寸・件数・各球の表示scale・44px操作領域・矢印・focus余白から配置し、水平の間隔条件に合わせて同じ楕円上の位置を調整する。計画した配置でも角度から連続かつ周期的に位置を求める。評価対象の球中心と、従来配置で可視かつ操作できた球内の上下左右点を新しい球の重なりで塞がない。未計測時は既存CSS配置を使い、0件は配置せず、1件は中央に置く。stage・矢印寸法が変わった場合は配置だけを更新し、選択と回転角はリセットしない。正面の球はscale 1を基準に最大3.2倍へ強調し、回転時間・補間・方向・opacity、位置ごとの表示順、内側の画像・アイコンが正面を向く規則は維持する。球・矢印・focus outline・説明欄の操作領域を確保する。角度間隔の条件が収まらない場合も球の極端な縮小を防ぎ、前方表示と前後ボタンによる選択を保つ。球の視覚サイズが44px未満になる場合も、操作ボタンは44px以上を保つ。前後操作は指定方向、非選択球の操作は現在の角度から近い方向へ回す。非選択球の選択は履歴置換1回で遷移せず、中央到着後の選択球の操作で既存遷移を実行する。動きを減らす設定では中央位置に即時反映し、画像の静止版規則は両方式で共通とする。カルーセル矢印のcontrast調整はカルーセルに限り、シングルビューへ波及させない。
 一覧内の選択変更は履歴置換、行き先へは同一タブで履歴追加。URLなしはpointer・Enter・Spaceで遷移しない。中央focusを維持し、左右キー・前後ボタン・左右swipeを使う。縦scrollや操作ボタンを奪わない。
 同一originはInertiaで開き、当該GETに対応する正常なHTML応答だけ通常の文書遷移へ切り替える。visitごとの識別値・元URL・応答形式を照合し、他の通信へ干渉しない。購読は応答処理・終了・取消・画面破棄時に解除する。
 独立した段階選択には、履歴の有無や進入元にかかわらず「作品一覧へ」を表示する。`projectNavigation`が組み立てる `/portfolio/links-launcher?project=<作品ID>` へ遷移し、既存のPortfolio入口で対応作品を選択して中央操作へfocusを戻す。各作品から段階へ戻る既存URLと `Projects/Select` のPage名は維持する。旧一覧内での段階開閉と旧一覧への画面内復帰はなく、段階選択URLを新規表示・履歴復元した場合にこの独立画面を表示する。
@@ -106,8 +107,9 @@ asset version更新からの復帰は、旧・正式URLのいずれも最新の�
 - tests/Feature/LinksLauncher/ShowLinksLauncherTest.php: HTTP・props・所属・順序・状態・URL・補完・両入口のサイトTOP注入と差し替え。
 - tests/Feature/LinksLauncher/PortfolioLinksLauncherSeederTest.php: 初期8項目・素材・再実行・明示削除。
 - tests/Unit/LinksLauncher/LinkDisplayResolverTest.php: 一覧単位の補完色・指定色の保持・画像の除外。
-- resources/js/Components/LinksLauncher/LinksLauncherView.test.tsx: 初期カルーセル・方式切替と保持範囲・球の直接選択と回転終了・空と循環・入力とfocus・素材と静止版・通常HTML遷移と他通信への非干渉・購読解除・サイト指定TOPと履歴の戻るの重複判定・説明欄へのキーボード到達と可視本文・タッチ操作の分離。カルーセルでは最大scale 3.2と回転途中のscale、従来のopacity、実画像へのmodifierと静止fallback、シングルビューへのmodifier非適用を確認する。
-- Browser確認: カルーセル画像の円形clip・cover・控えめな光沢、球とiconの寸法、8 viewportでのstage配置・focus・44px hit area、単件中央表示、矢印とシングルビューcomputed styleへの非波及を確認する。12件では両隣の球の中央をクリックして選択だけが切り替わり、意図しない遷移が起きないことを確認する。20件の低い横画面では前方の素材とfocusが収まり、矢印を一巡して全項目を選べることを確認する。一覧タイトルや説明が折り返してstageが低くなる場合も、前方素材・scale 3.2・focus・矢印による全項目操作と、説明欄との操作干渉がないことを確認する。中心への直接操作に制約がある場合はその制約も記録する。
+- resources/js/Components/LinksLauncher/linksLauncherCarouselLayout.test.ts: 指定された低いstageの5条件と実測したstage高の組み合わせで操作点遮蔽条件を検査し、評価対象の球中心と従来配置で可視・操作できた球内上下左右点の維持、単調・周期的なC1位置写像、微小resize、0/1件と球appearanceを確認する。
+- resources/js/Components/LinksLauncher/LinksLauncherView.test.tsx: 初期カルーセル・方式切替と保持範囲・球の直接選択と回転終了・空と循環・入力とfocus・素材と静止版・通常HTML遷移と他通信への非干渉・購読解除・サイト指定TOPと履歴の戻るの重複判定・説明欄へのキーボード到達と可視本文・タッチ操作の分離を検査する。カルーセルでは最大scale 3.2と回転途中のscale、従来のopacity、実画像へのmodifierと静止fallback、シングルビューへのmodifier非適用、未計測時のCSS配置と同一計測の安定性、回転中resizeでの角度・選択・focus維持、single時の計測解除と遅延通知の無効化を確認する。
+- Browser確認: カルーセル画像の円形clip・cover・控えめな光沢、球とiconの寸法、stage配置・focus・44px hit area、単件中央表示、矢印とシングルビューcomputed styleへの非波及を確認する。0/1/2/8/9/12/13/15/20件と既存の80/24条件を確認する。低stageの条件では、8件・約95.8pxと約79.8pxの各stageで3/4/6/7番、9件・約78.8pxで4番、13件・約79.8pxで7番、15件・約82.045pxで6番の球中心を実クリックし、選択先が一致して意図しない遷移がないことを確認する。代表的な可視球内点でも操作可能であることを確認する。12件では両隣の球の中央クリックで選択だけが切り替わり、意図しない遷移がないことを確認する。20件で矢印を一巡して全項目を選ぶ確認は別に行う。タイトル・説明が折り返すstage高でも同じ操作条件を確認し、中心への直接操作に制約があれば記録する。
 - resources/js/Components/LinksLauncher/LinksLauncherView.navigation.integration.test.tsx: 実InertiaでSTART・選択置換・一覧A→B→A・同URLの別項目・戻る／進むと、API Discovery Hubの3段階往復・対応作品とfocusを通常表示／動き軽減で検査。
 - resources/js/Hooks/useLinksLauncherHistory.test.tsx: アプリ内到着・直開き・先読み・置換・履歴復帰・購読解除。
 - resources/js/Hooks/useLinksLauncherHistory.integration.test.tsx: 実Inertia・固定HTTP応答で、表示とブラウザ相当の履歴項目への保存を区別して検査。
