@@ -23,23 +23,51 @@ const eventArtwork = {
 function EventCard({ event }: { event: MimamoriInariEvent }) {
     const artRef = useRef<HTMLDivElement>(null);
     const [visible, setVisible] = useState(false);
+    const [hasRequestedArtwork, setHasRequestedArtwork] = useState(() => typeof IntersectionObserver !== 'function');
+    const [artworkResult, setArtworkResult] = useState<{ src: string; status: 'loaded' | 'error' }>();
+
     useEffect(() => {
         if (!artRef.current || typeof IntersectionObserver !== 'function') {
             return;
         }
-        const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.05 });
+        const observer = new IntersectionObserver((entries) => {
+            const latestEntry = entries[entries.length - 1];
+            if (!latestEntry) {
+                return;
+            }
+            setVisible(latestEntry.isIntersecting);
+            if (entries.some((entry) => entry.isIntersecting)) {
+                setHasRequestedArtwork(true);
+            }
+        }, { threshold: 0.05 });
         observer.observe(artRef.current);
         return () => observer.disconnect();
     }, []);
 
     const art = Object.prototype.hasOwnProperty.call(eventArtwork, event.imageKey) ? eventArtwork[event.imageKey] : undefined;
+    const status = artworkResult?.src === art ? artworkResult?.status : undefined;
     const [year, month, day] = event.date.split('-');
 
     return (
         <article className="inari-card">
             <div ref={artRef} className="inari-card-art" data-in-view={visible} aria-hidden="true">
-                <img src="/images/mimamoriinari/mascot/inari-default.svg" alt="" width="640" height="540" />
-                {art && (
+                {status !== 'loaded' && (
+                    <img className="inari-card-mascot" src="/images/mimamoriinari/mascot/inari-default.svg" alt="" width="640" height="540" />
+                )}
+                {art && hasRequestedArtwork && !status && (
+                    <>
+                        <img
+                            key={art}
+                            className="inari-art-request"
+                            src={art}
+                            alt=""
+                            onLoad={() => setArtworkResult({ src: art, status: 'loaded' })}
+                            onError={() => setArtworkResult({ src: art, status: 'error' })}
+                        />
+                        <span className="inari-art-loading">イラストを読み込んでいます…</span>
+                    </>
+                )}
+                {art && status === 'loaded' && (
                     <svg viewBox="0 0 720 480" aria-hidden="true">
                         <use href={art + '#scene-base'} />
                         <use className="inari-scene-detail" href={art + '#scene-motion'} />
@@ -74,10 +102,17 @@ function useCarousel(listRef: RefObject<HTMLOListElement | null>, regionRef: Ref
     const activeRef = useRef(0);
     const restoring = useRef(false);
     const [activeIndex, setActiveIndex] = useState(0);
+    const [pageTurn, setPageTurn] = useState(0);
 
-    function setActive(index: number) {
+    function setActive(index: number, horizontalChange: boolean) {
+        if (index === activeRef.current) {
+            return;
+        }
         activeRef.current = index;
         setActiveIndex(index);
+        if (horizontalChange) {
+            setPageTurn((turn) => turn + 1);
+        }
     }
 
     function move(direction: -1 | 1) {
@@ -86,7 +121,7 @@ function useCarousel(listRef: RefObject<HTMLOListElement | null>, regionRef: Ref
         if (!list || next < 0 || next >= length) {
             return;
         }
-        setActive(next);
+        setActive(next, true);
         scrollToCard(list, next);
     }
 
@@ -95,7 +130,7 @@ function useCarousel(listRef: RefObject<HTMLOListElement | null>, regionRef: Ref
         if (!list || restoring.current) {
             return;
         }
-        const horizontal = window.matchMedia?.(compactLayoutQuery).matches;
+        const horizontal = window.matchMedia?.(compactLayoutQuery).matches ?? false;
         const target = horizontal ? list.getBoundingClientRect().left : regionRef.current?.getBoundingClientRect().top;
         if (target === undefined) {
             return;
@@ -110,7 +145,7 @@ function useCarousel(listRef: RefObject<HTMLOListElement | null>, regionRef: Ref
                 minDistance = distance;
             }
         }
-        setActive(nearest);
+        setActive(nearest, horizontal);
     }
 
     useEffect(() => {
@@ -141,7 +176,7 @@ function useCarousel(listRef: RefObject<HTMLOListElement | null>, regionRef: Ref
         };
     }, [listRef]);
 
-    return { activeIndex, move, onScroll };
+    return { activeIndex, move, onScroll, pageTurn };
 }
 
 export default function MilestoneCards({ events, unavailableEvents }: {
@@ -151,7 +186,7 @@ export default function MilestoneCards({ events, unavailableEvents }: {
     const listRef = useRef<HTMLOListElement>(null);
     const regionRef = useRef<HTMLElement>(null);
     const [paused, setPaused] = useState(false);
-    const { activeIndex, move, onScroll } = useCarousel(listRef, regionRef, events.length);
+    const { activeIndex, move, onScroll, pageTurn } = useCarousel(listRef, regionRef, events.length);
 
     return (
         <section ref={regionRef} className="inari-card-region" aria-label="記念日の一覧" data-motion-paused={paused} onScroll={onScroll}>
@@ -169,9 +204,12 @@ export default function MilestoneCards({ events, unavailableEvents }: {
                 </div>
             )}
             {events.length > 0 ? (
-                <ol className="inari-card-list" ref={listRef} onScroll={onScroll}>
-                    {events.map((event) => <li key={event.id}><EventCard event={event} /></li>)}
-                </ol>
+                <div className="inari-card-list-container">
+                    <ol className="inari-card-list" ref={listRef} onScroll={onScroll}>
+                        {events.map((event) => <li key={event.id}><EventCard event={event} /></li>)}
+                    </ol>
+                    {pageTurn > 0 && <span className="inari-card-page-turn" key={pageTurn} aria-hidden="true" />}
+                </div>
             ) : (
                 <p className="inari-empty">表示できる記念日はありません。</p>
             )}

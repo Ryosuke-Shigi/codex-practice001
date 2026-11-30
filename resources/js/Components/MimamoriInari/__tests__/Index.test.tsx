@@ -42,6 +42,7 @@ beforeEach(() => {
 afterEach(() => {
     act(() => root.unmount());
     container.remove();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
 });
 
@@ -98,6 +99,45 @@ function linkedErrorText(field: Element): string {
         field.getAttribute('aria-errormessage'),
     ].filter(Boolean).join(' ').split(/\s+/u);
     return descriptionIds.map((id) => document.getElementById(id)?.textContent ?? '').join(' ');
+}
+
+function motionButton(): HTMLButtonElement {
+    const button = Array.from(container.querySelectorAll('button'))
+        .find((element) => element.textContent?.trim() === '絵の動きを止める');
+    if (!button) {
+        throw new Error('入力画面の「絵の動きを止める」ボタンがありません');
+    }
+    return button;
+}
+
+function expectMotionPaused(paused: boolean) {
+    expect(container.querySelector('main')?.getAttribute('data-motion-paused')).toBe(String(paused));
+}
+
+function mockHeaderVisibility() {
+    type VisibilityEntry = Pick<IntersectionObserverEntry, 'target' | 'isIntersecting' | 'intersectionRatio'>;
+    let notify: ((entries: VisibilityEntry[]) => void) | undefined;
+    const observe = vi.fn<(target: Element) => void>();
+    vi.stubGlobal('IntersectionObserver', class {
+        constructor(callback: (entries: VisibilityEntry[]) => void) {
+            notify = callback;
+        }
+
+        observe = observe;
+        disconnect = vi.fn();
+    });
+
+    return (...visibility: boolean[]) => {
+        const target = observe.mock.calls[0]?.[0];
+        if (!notify || !target?.closest('header')) {
+            throw new Error('ヘッダーの表示範囲を監視していません');
+        }
+        const callback = notify;
+        const records = visibility.map((isIntersecting) => ({
+            target, isIntersecting, intersectionRatio: isIntersecting ? 1 : 0,
+        }));
+        act(() => callback(records));
+    };
 }
 
 describe('MimamoriInari Index', () => {
@@ -165,6 +205,92 @@ describe('MimamoriInari Index', () => {
         act(() => form.requestSubmit());
         expect(form.checkValidity()).toBe(false);
         expect(post).not.toHaveBeenCalled();
+    });
+
+    it('pauses and resumes the artwork without losing valid input or submitting it', () => {
+        renderIndex();
+        typeSampleInput();
+
+        const button = motionButton();
+        expect(button.type).toBe('button');
+        expect(button.getAttribute('aria-pressed')).toBe('false');
+
+        for (const paused of [true, false]) {
+            act(() => button.click());
+            expect(button.getAttribute('aria-pressed')).toBe(String(paused));
+            expectMotionPaused(paused);
+
+            const { date, male, female } = inputForm();
+            expect(date.value).toBe(sampleBirthDate);
+            expect(male.checked).toBe(false);
+            expect(female.checked).toBe(true);
+            expect(post).not.toHaveBeenCalled();
+        }
+    });
+
+    it('automatically pauses for tab and header visibility without clearing a manual pause', () => {
+        let visibility: DocumentVisibilityState = 'visible';
+        vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
+        vi.spyOn(document, 'hidden', 'get').mockImplementation(() => visibility === 'hidden');
+        const setHeaderVisibility = mockHeaderVisibility();
+
+        function setTabVisibility(value: DocumentVisibilityState) {
+            visibility = value;
+            act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+        }
+
+        renderIndex();
+        setHeaderVisibility(true);
+        expectMotionPaused(false);
+        const button = motionButton();
+        setTabVisibility('hidden');
+        expectMotionPaused(true);
+        expect(button.getAttribute('aria-pressed')).toBe('false');
+        setTabVisibility('visible');
+        expectMotionPaused(false);
+
+        setHeaderVisibility(false);
+        expectMotionPaused(true);
+        expect(button.getAttribute('aria-pressed')).toBe('false');
+        setTabVisibility('hidden');
+        setHeaderVisibility(true);
+        expectMotionPaused(true);
+        setTabVisibility('visible');
+        expectMotionPaused(false);
+
+        act(() => button.click());
+        setTabVisibility('hidden');
+        setHeaderVisibility(false);
+        setTabVisibility('visible');
+        setHeaderVisibility(true);
+        expectMotionPaused(true);
+        expect(button.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('uses the latest header visibility in a batch and preserves manual pause', () => {
+        vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+        vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+        const setHeaderVisibility = mockHeaderVisibility();
+        renderIndex();
+        const button = motionButton();
+
+        setHeaderVisibility(false, true);
+        expectMotionPaused(false);
+        setHeaderVisibility();
+        expectMotionPaused(false);
+
+        setHeaderVisibility(true, false);
+        expectMotionPaused(true);
+        setHeaderVisibility();
+        expectMotionPaused(true);
+        expect(button.getAttribute('aria-pressed')).toBe('false');
+
+        act(() => button.click());
+        setHeaderVisibility(false, true);
+        expectMotionPaused(true);
+        expect(button.getAttribute('aria-pressed')).toBe('true');
+        act(() => button.click());
+        expectMotionPaused(false);
     });
 
     it('sends one exact body, clears submitted input and allows a new visit after finish', () => {
