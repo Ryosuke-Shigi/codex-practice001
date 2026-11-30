@@ -16,6 +16,7 @@ export default function Index({ asOfDate, maxAgeYears, errors }: IndexProps) {
     const [birthDate, setBirthDate] = useState('');
     const [gender, setGender] = useState<'' | 'male' | 'female'>('');
     const [pending, setPending] = useState(false);
+    const [heroUnavailable, setHeroUnavailable] = useState(false);
     const dateError = errors?.birth_date;
     const genderError = errors?.gender;
 
@@ -89,49 +90,64 @@ export default function Index({ asOfDate, maxAgeYears, errors }: IndexProps) {
         <main className="inari-page inari-input">
             <Head title="みまもりイナリ" />
             <InariHeader />
-            <form ref={formRef} method="post" action="/mimamori-inari" className="inari-form" autoComplete="off" onSubmit={submit} aria-busy={pending}>
-                <p className="inari-catchcopy">ちいさな成長に、おおきなお祝いを。</p>
-                <p className="inari-intro">満{maxAgeYears}歳未満のお子さまの、これからの記念日を見つけよう。</p>
-                <div className="inari-date-field">
-                    <label htmlFor="inari-birth-date">生年月日</label>
-                    <input
-                        ref={dateRef}
-                        id="inari-birth-date"
-                        name="birth_date"
-                        type="date"
-                        value={birthDate}
-                        onChange={(event) => setBirthDate(event.currentTarget.value)}
-                        max={asOfDate}
-                        autoComplete="off"
-                        required
-                        disabled={pending}
-                        aria-invalid={dateError ? true : undefined}
-                        aria-describedby={dateError ? 'inari-birth-date-error' : undefined}
-                    />
-                    {dateError && <p id="inari-birth-date-error" className="inari-error">{dateError}</p>}
-                </div>
-                <fieldset className="inari-gender-field" disabled={pending} aria-describedby={genderError ? 'inari-gender-error' : undefined}>
-                    <legend>性別</legend>
-                    <div className="inari-gender-options">
-                        <label>
-                            <input ref={firstGenderRef} name="gender" type="radio" value="male" checked={gender === 'male'} onChange={() => setGender('male')} autoComplete="off" required aria-invalid={genderError ? true : undefined} />
-                            男の子
-                        </label>
-                        <label>
-                            <input ref={secondGenderRef} name="gender" type="radio" value="female" checked={gender === 'female'} onChange={() => setGender('female')} autoComplete="off" required aria-invalid={genderError ? true : undefined} />
-                            女の子
-                        </label>
+            <div className="inari-input-content">
+                {!heroUnavailable && (
+                    <div className="inari-input-hero">
+                        <img
+                            src="/images/mimamoriinari/links-launcher/selection.webp"
+                            alt=""
+                            width={1024}
+                            height={1024}
+                            loading="eager"
+                            decoding="async"
+                            onError={() => setHeroUnavailable(true)}
+                        />
                     </div>
-                    {genderError && <p id="inari-gender-error" className="inari-error">{genderError}</p>}
-                </fieldset>
-                <button className="inari-primary inari-submit" type="submit" disabled={pending}>記念日を見つける</button>
-                {pending && (
-                    <p className="inari-loading" role="status">
-                        <img src="/images/mimamoriinari/loading/inari-loading.webp" alt="" width="256" height="256" />
-                        記念日を探しています…
-                    </p>
                 )}
-            </form>
+                <form ref={formRef} method="post" action="/mimamori-inari" className="inari-form" autoComplete="off" onSubmit={submit} aria-busy={pending}>
+                    <p className="inari-catchcopy">ちいさな成長に、おおきなお祝いを。</p>
+                    <p className="inari-intro">満{maxAgeYears}歳未満のお子さまの、これからの記念日を見つけよう。</p>
+                    <div className="inari-date-field">
+                        <label htmlFor="inari-birth-date">生年月日</label>
+                        <input
+                            ref={dateRef}
+                            id="inari-birth-date"
+                            name="birth_date"
+                            type="date"
+                            value={birthDate}
+                            onChange={(event) => setBirthDate(event.currentTarget.value)}
+                            max={asOfDate}
+                            autoComplete="off"
+                            required
+                            disabled={pending}
+                            aria-invalid={dateError ? true : undefined}
+                            aria-describedby={dateError ? 'inari-birth-date-error' : undefined}
+                        />
+                        {dateError && <p id="inari-birth-date-error" className="inari-error">{dateError}</p>}
+                    </div>
+                    <fieldset className="inari-gender-field" disabled={pending} aria-describedby={genderError ? 'inari-gender-error' : undefined}>
+                        <legend>性別</legend>
+                        <div className="inari-gender-options">
+                            <label>
+                                <input ref={firstGenderRef} name="gender" type="radio" value="male" checked={gender === 'male'} onChange={() => setGender('male')} autoComplete="off" required aria-invalid={genderError ? true : undefined} />
+                                男の子
+                            </label>
+                            <label>
+                                <input ref={secondGenderRef} name="gender" type="radio" value="female" checked={gender === 'female'} onChange={() => setGender('female')} autoComplete="off" required aria-invalid={genderError ? true : undefined} />
+                                女の子
+                            </label>
+                        </div>
+                        {genderError && <p id="inari-gender-error" className="inari-error">{genderError}</p>}
+                    </fieldset>
+                    <button className="inari-primary inari-submit" type="submit" disabled={pending}>記念日を見つける</button>
+                    {pending && (
+                        <p className="inari-loading" role="status">
+                            <img src="/images/mimamoriinari/loading/inari-loading.webp" alt="" width="256" height="256" />
+                            記念日を探しています…
+                        </p>
+                    )}
+                </form>
+            </div>
         </main>
     );
 }

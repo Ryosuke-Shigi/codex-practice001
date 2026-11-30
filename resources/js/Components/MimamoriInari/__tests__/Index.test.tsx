@@ -236,6 +236,37 @@ describe('MimamoriInari Index', () => {
         expect(post).not.toHaveBeenCalled();
     });
 
+    it('preserves entered values, focus and submission when the input illustration fails', () => {
+        renderIndex();
+        const hero = container.querySelector<HTMLImageElement>('.inari-input-hero img');
+        if (!hero) {
+            throw new Error('Expected the input illustration');
+        }
+        expect(hero.getAttribute('src')).toBe('/images/mimamoriinari/links-launcher/selection.webp');
+        expect(hero.getAttribute('alt')).toBe('');
+        expect(hero.tabIndex).toBe(-1);
+
+        typeSampleInput();
+        act(() => inputForm().date.focus());
+        act(() => { hero.dispatchEvent(new Event('error')); });
+
+        expect(container.querySelector('.inari-input-hero')).toBeNull();
+        const { form, date, female, submit } = inputForm();
+        expect(date.value).toBe(sampleBirthDate);
+        expect(female.checked).toBe(true);
+        expect(document.activeElement).toBe(date);
+        expect(submit.disabled).toBe(false);
+        expect(post).not.toHaveBeenCalled();
+
+        act(() => form.requestSubmit());
+        expect(post).toHaveBeenCalledExactlyOnceWith(
+            '/mimamori-inari',
+            { birth_date: sampleBirthDate, gender: 'female' },
+            expect.objectContaining({ preserveState: false }),
+        );
+        expectBlankInputs();
+    });
+
     it('finishes its single arrival within three seconds and keeps the form usable', () => {
         vi.useFakeTimers();
         const environment = mockMotionEnvironment();
