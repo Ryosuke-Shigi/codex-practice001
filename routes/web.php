@@ -14,6 +14,8 @@ use App\Http\Controllers\DanceShortsRadarMockController;
 use App\Http\Controllers\DesignPhilosophyController;
 use App\Http\Controllers\LinksLauncher\ShowLinksLauncherController;
 use App\Http\Controllers\LumiLabProjectMockController;
+use App\Http\Controllers\MimamoriInari\GenerateMilestonesController;
+use App\Http\Controllers\MimamoriInari\ShowMimamoriInariController;
 use App\Http\Controllers\Portfolio\PortfolioProjectEntryController;
 use App\Http\Controllers\ProjectLogsController;
 use App\Http\Controllers\QuakeWavePreviewController;
@@ -25,6 +27,7 @@ use App\Http\Controllers\QuakeWavePreviewMapPinSyncController;
 use App\Http\Controllers\QuakeWavePreviewMapPinSyncStatusController;
 use App\Http\Controllers\QuakeWavePreviewMapRefreshController;
 use App\Http\Controllers\QuakeWavePreviewXmlController;
+use App\Http\Middleware\MimamoriInariRequestPrivacy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -81,6 +84,13 @@ Route::post('/application-error-logs/{log}/resolve', ApplicationErrorLogResolveC
 
 Route::get('/design-philosophy', DesignPhilosophyController::class)
     ->name('design-philosophy');
+
+Route::get('/mimamori-inari', ShowMimamoriInariController::class)
+    ->middleware(MimamoriInariRequestPrivacy::class)
+    ->name('mimamori-inari.index');
+Route::post('/mimamori-inari', GenerateMilestonesController::class)
+    ->middleware(MimamoriInariRequestPrivacy::class)
+    ->name('mimamori-inari.generate');
 
 Route::get('/lab/api-discovery-hub-idea-board', function () {
     /*
