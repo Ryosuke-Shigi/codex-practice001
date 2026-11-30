@@ -26,6 +26,8 @@ import Index from '../../../Pages/MimamoriInari/Index';
 
 const asOfDate = '2026-02-03';
 const sampleBirthDate = '2022-02-03';
+const loadingArt = 'img[src="/images/mimamoriinari/loading/inari-loading.webp"]';
+const arrival = '.inari-page-arrival';
 
 let container: HTMLDivElement;
 let root: Root;
@@ -42,6 +44,7 @@ beforeEach(() => {
 afterEach(() => {
     act(() => root.unmount());
     container.remove();
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
 });
@@ -101,19 +104,6 @@ function linkedErrorText(field: Element): string {
     return descriptionIds.map((id) => document.getElementById(id)?.textContent ?? '').join(' ');
 }
 
-function motionButton(): HTMLButtonElement {
-    const button = Array.from(container.querySelectorAll('button'))
-        .find((element) => element.textContent?.trim() === '絵の動きを止める');
-    if (!button) {
-        throw new Error('入力画面の「絵の動きを止める」ボタンがありません');
-    }
-    return button;
-}
-
-function expectMotionPaused(paused: boolean) {
-    expect(container.querySelector('main')?.getAttribute('data-motion-paused')).toBe(String(paused));
-}
-
 function mockHeaderVisibility() {
     type VisibilityEntry = Pick<IntersectionObserverEntry, 'target' | 'isIntersecting' | 'intersectionRatio'>;
     let notify: ((entries: VisibilityEntry[]) => void) | undefined;
@@ -140,6 +130,51 @@ function mockHeaderVisibility() {
     };
 }
 
+function mockMotionEnvironment(initiallyReduced = false) {
+    let hidden = false;
+    let reduced = initiallyReduced;
+    let compact = false;
+    let landscape = false;
+    const reducedQuery = new EventTarget();
+    const compactQuery = new EventTarget();
+    const orientationQuery = new EventTarget();
+    Object.defineProperty(reducedQuery, 'matches', { get: () => reduced });
+    Object.defineProperty(compactQuery, 'matches', { get: () => compact });
+    Object.defineProperty(orientationQuery, 'matches', { get: () => landscape });
+    vi.stubGlobal('matchMedia', (query: string) => {
+        if (query === '(orientation: landscape)') {
+            return orientationQuery;
+        }
+        return query.includes('prefers-reduced-motion') ? reducedQuery : compactQuery;
+    });
+    vi.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden);
+    vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => hidden ? 'hidden' : 'visible');
+
+    function dispatchChange(query: EventTarget, matches: boolean) {
+        act(() => { query.dispatchEvent(Object.assign(new Event('change'), { matches })); });
+    }
+
+    return {
+        setHeaderVisibility: mockHeaderVisibility(),
+        setHidden(value: boolean) {
+            hidden = value;
+            act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+        },
+        setReduced(value: boolean) {
+            reduced = value;
+            dispatchChange(reducedQuery, value);
+        },
+        setCompact(value: boolean) {
+            compact = value;
+            dispatchChange(compactQuery, value);
+        },
+        setLandscape(value: boolean) {
+            landscape = value;
+            dispatchChange(orientationQuery, value);
+        },
+    };
+}
+
 describe('MimamoriInari Index', () => {
     it('shows one app heading and labels the required empty inputs', () => {
         renderIndex();
@@ -147,16 +182,10 @@ describe('MimamoriInari Index', () => {
         const title = 'みまもりイナリ';
         const headings = Array.from(container.querySelectorAll('h1, [role="heading"][aria-level="1"]'));
         expect(headings).toHaveLength(1);
-        const labelledBy = headings[0].getAttribute('aria-labelledby');
-        const headingLabel = labelledBy
-            ?.split(/\s+/u)
-            .map((id) => document.getElementById(id)?.textContent ?? '')
-            .join(' ');
-        expect(headings[0].getAttribute('aria-label') ?? headingLabel ?? headings[0].textContent)
-            .toContain(title);
-        const svgTitles = Array.from(container.querySelectorAll('svg text'))
-            .filter((element) => element.textContent?.replace(/\s+/gu, '') === title);
-        expect(svgTitles).toHaveLength(1);
+        expect(headings[0].tagName).toBe('H1');
+        expect(headings[0].textContent?.trim()).toBe(title);
+        const headerArt = container.querySelector('img[src="/images/mimamoriinari/headers/input-header-art.webp"]');
+        expect(headerArt?.getAttribute('alt')).toBe('');
 
         const { form, date, male, female, submit } = inputForm();
         expect(form.method).toBe('post');
@@ -207,94 +236,71 @@ describe('MimamoriInari Index', () => {
         expect(post).not.toHaveBeenCalled();
     });
 
-    it('pauses and resumes the artwork without losing valid input or submitting it', () => {
+    it('finishes its single arrival within three seconds and keeps the form usable', () => {
+        vi.useFakeTimers();
+        const environment = mockMotionEnvironment();
         renderIndex();
+        environment.setHeaderVisibility(false, true);
+        expect(container.querySelector(arrival)).not.toBeNull();
+        expect(Array.from(container.querySelectorAll('button'), (button) => button.textContent?.trim()))
+            .not.toContain('絵の動きを止める');
         typeSampleInput();
 
-        const button = motionButton();
-        expect(button.type).toBe('button');
-        expect(button.getAttribute('aria-pressed')).toBe('false');
-
-        for (const paused of [true, false]) {
-            act(() => button.click());
-            expect(button.getAttribute('aria-pressed')).toBe(String(paused));
-            expectMotionPaused(paused);
-
-            const { date, male, female } = inputForm();
-            expect(date.value).toBe(sampleBirthDate);
-            expect(male.checked).toBe(false);
-            expect(female.checked).toBe(true);
-            expect(post).not.toHaveBeenCalled();
-        }
+        act(() => { vi.advanceTimersByTime(3000); });
+        expect(container.querySelector(arrival)).toBeNull();
+        environment.setHeaderVisibility(false);
+        environment.setHeaderVisibility(true);
+        environment.setHidden(true);
+        environment.setHidden(false);
+        environment.setCompact(true);
+        expect(container.querySelector(arrival)).toBeNull();
+        expect(inputForm().date.value).toBe(sampleBirthDate);
+        expect(inputForm().female.checked).toBe(true);
+        expect(post).not.toHaveBeenCalled();
     });
 
-    it('automatically pauses for tab and header visibility without clearing a manual pause', () => {
-        let visibility: DocumentVisibilityState = 'visible';
-        vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
-        vi.spyOn(document, 'hidden', 'get').mockImplementation(() => visibility === 'hidden');
-        const setHeaderVisibility = mockHeaderVisibility();
-
-        function setTabVisibility(value: DocumentVisibilityState) {
-            visibility = value;
-            act(() => { document.dispatchEvent(new Event('visibilitychange')); });
-        }
-
+    it.each(['offscreen', 'hidden', 'reduced'] as const)('ends an active arrival when %s without replaying it', (reason) => {
+        const environment = mockMotionEnvironment();
         renderIndex();
-        setHeaderVisibility(true);
-        expectMotionPaused(false);
-        const button = motionButton();
-        setTabVisibility('hidden');
-        expectMotionPaused(true);
-        expect(button.getAttribute('aria-pressed')).toBe('false');
-        setTabVisibility('visible');
-        expectMotionPaused(false);
+        environment.setHeaderVisibility(true);
+        expect(container.querySelector(arrival)).not.toBeNull();
 
-        setHeaderVisibility(false);
-        expectMotionPaused(true);
-        expect(button.getAttribute('aria-pressed')).toBe('false');
-        setTabVisibility('hidden');
-        setHeaderVisibility(true);
-        expectMotionPaused(true);
-        setTabVisibility('visible');
-        expectMotionPaused(false);
-
-        act(() => button.click());
-        setTabVisibility('hidden');
-        setHeaderVisibility(false);
-        setTabVisibility('visible');
-        setHeaderVisibility(true);
-        expectMotionPaused(true);
-        expect(button.getAttribute('aria-pressed')).toBe('true');
+        const change = {
+            offscreen: (value: boolean) => environment.setHeaderVisibility(!value),
+            hidden: environment.setHidden,
+            reduced: environment.setReduced,
+        }[reason];
+        change(true);
+        expect(container.querySelector(arrival)).toBeNull();
+        change(false);
+        expect(container.querySelector(arrival)).toBeNull();
     });
 
-    it('uses the latest header visibility in a batch and preserves manual pause', () => {
-        vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
-        vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
-        const setHeaderVisibility = mockHeaderVisibility();
+    it('ends an active arrival on rotation without replay when the layout stays noncompact', () => {
+        vi.useFakeTimers();
+        const environment = mockMotionEnvironment();
         renderIndex();
-        const button = motionButton();
+        environment.setHeaderVisibility(true);
+        expect(container.querySelector(arrival)).not.toBeNull();
 
-        setHeaderVisibility(false, true);
-        expectMotionPaused(false);
-        setHeaderVisibility();
-        expectMotionPaused(false);
+        environment.setLandscape(true);
+        expect(container.querySelector(arrival)).toBeNull();
+        environment.setLandscape(false);
+        expect(container.querySelector(arrival)).toBeNull();
+    });
 
-        setHeaderVisibility(true, false);
-        expectMotionPaused(true);
-        setHeaderVisibility();
-        expectMotionPaused(true);
-        expect(button.getAttribute('aria-pressed')).toBe('false');
-
-        act(() => button.click());
-        setHeaderVisibility(false, true);
-        expectMotionPaused(true);
-        expect(button.getAttribute('aria-pressed')).toBe('true');
-        act(() => button.click());
-        expectMotionPaused(false);
+    it.each([false, true])('keeps arrival static when initially offscreen or reduced (reduced=%s)', (reduced) => {
+        const environment = mockMotionEnvironment(reduced);
+        renderIndex();
+        environment.setHeaderVisibility(true, reduced);
+        expect(container.querySelector(arrival)).toBeNull();
+        environment.setHeaderVisibility(true);
+        expect(container.querySelector(arrival)).toBeNull();
     });
 
     it('sends one exact body, clears submitted input and allows a new visit after finish', () => {
         renderIndex();
+        expect(container.querySelector(loadingArt)).toBeNull();
         typeSampleInput();
         const { form, date, female } = inputForm();
         expect(date.value).toBe(sampleBirthDate);
@@ -312,11 +318,15 @@ describe('MimamoriInari Index', () => {
         );
         expect(inputForm().submit.disabled).toBe(true);
         expectBlankInputs();
+        const status = container.querySelector('[role="status"]');
+        expect(status?.textContent).toContain('記念日を探しています…');
+        expect(status?.querySelector(loadingArt)?.getAttribute('alt')).toBe('');
 
         const options = post.mock.calls[0][2];
         expect(options?.onFinish).toBeTypeOf('function');
         act(() => options?.onFinish?.());
         expectBlankInputs();
+        expect(container.querySelector(loadingArt)).toBeNull();
 
         typeSampleInput();
         expect(inputForm().submit.disabled).toBe(false);

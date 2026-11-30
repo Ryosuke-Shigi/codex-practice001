@@ -1,15 +1,15 @@
 # Mimamori Inari
 
 - Status: active
-- Scope: `Ryosuke-Shigi/codex-practice001` / MimamoriInari Domain + 暦adapter + HTTP + React UI / SVG
-- Last reviewed: 2026-11-30
+- Scope: `Ryosuke-Shigi/codex-practice001` / MimamoriInari Domain + 暦adapter + HTTP + React UI / image assets
+- Last reviewed: 2026-12-01
 
 ## 目的と現在の段階
 
 子どもの誕生日を基準に、今日から先の節目・季節行事の日付、表示名、回数を計算して表示するアプリです。
 
-- 段階: Domain計算、暦adapter、HTTP、React画面・SVG素材の実装チェックポイント
-- 組込みBrowserで入力・結果の両Pageを5 viewportずつ、計10 view確認し、横overflowはありません。844×390で今回描画された3枚のカード画像も、独立した静止視覚確認で新たな指摘はありません。OSの動き軽減・touch・Formal Browser、Launcher内crop/navigationの確認は残っています。
+- 段階: Domain計算、暦adapter、HTTP、React画面・採用画像素材の実装チェックポイント
+- 過去に記録した5 viewport・10 view確認は、その時点のUIを対象とする履歴です。採用画像への差替え後、組込みBrowserで入力・結果の両Pageを390×844、844×390、768×1024、1024×768、1440×900の全5 viewportで確認し、全10 viewで `scrollWidth === viewport width` でした。OSの動き軽減設定での実動、touch、Formal Browser、Launcher内crop/navigationの受入確認は未実施です。
 - PRODUCT全体の完了を示すものではありません。
 
 ## 入力と出力
@@ -51,27 +51,27 @@
 - 対象route応答には `private, no-store` と `no-referrer` を設定します。`app.debug=false` の本番向け構成で、例外応答本文に入力値と例外messageが出ないことを確認するテストがあります。global exception handlerは変更していません。この確認をdebug有効時へ一般化しません。
 - HTTP Feature testは、`getYear` 処理中に固定例外を起こしてメモリ上のMonolog TestHandlerに記録を1件生成し、標準相当のLineFormatterで整形されたログに `MilestoneService::generate` と `GenerateMilestonesAction::__invoke` を通るtraceが含まれることを確認します。この例では記録のmessageと整形結果に合成生年月日・性別がなく、500応答本文とsessionにも残らないことを検査します。このケースの検査は任意の例外、ログ経路、trace全般での非記録を保証しません。
 - DTO/scalar引数を比較する非書込runtime probeは別証拠です。アプリ生成URL、ユーザーの手入力URL、上流で受信済みのlogも別の境界として扱います。
-- React入力は一時stateで扱い、送信開始・画面離脱・復元時に当該フォームのDOM値とstateを消します。今回の組込みBrowser確認ではPOST送信中に日付を空・性別選択を解除し、未送信の再読込後も空であることを確認しました。Back/Forwardの既存実測記録は保持していますが、今回のUI変更後には再実施していません。
+- React入力は一時stateで扱い、送信開始・画面離脱・復元時に当該フォームのDOM値とstateを消します。画像差替え後の組込みBrowserでは、再入力GET後に日付欄が空・性別選択なしであることを確認しました。送信開始・pagehide・pageshow時の破棄は対象Componentテストで確認しています。POST送信中・未送信再読込・Back/Forwardの既存実測記録は以前の確認結果として保持し、今回の最終UIに対する再実施とは扱いません。
 
 ## テストで固定する範囲
 
 `tests/Unit/MimamoriInari/MilestoneServiceTest.php` は、日数・月年記念日、性別条件、月末と閏日、年齢と予測期間境界、固定日と七五三、出生年を含む回数、命名、同日順、暦日欠損・理由保持・他カード維持、明示保証の有無を固定します。`tests/Unit/MimamoriInari/ShirugearCalendarRepositoryTest.php` は、提供元JSONの抽出・厳密な年/日付/version検証、cache更新、完全スナップショットのfallback、部分的な日付欠損時の他日付維持を固定します。`tests/Feature/MimamoriInari/MimamoriInariHttpTest.php` はroute、form/JSON入力、日付・年齢境界、session/CSRF維持、query除去、固定error flash、allowlisted propsとprivacy headersを確認します。例外ケースでは `app.debug=false` のテスト構成で500本文、session、1件の整形済みエラーログにおける合成入力値の不在も検査します。この事例を例外・ログ・trace全般へ一般化しません。
 
-## React画面とSVG素材
+## React画面と画像素材
 
 - `Index.tsx` は誕生日・性別の入力、POST送信と入力破棄を、`Result.tsx` は年齢・行事propsの表示と再入力を扱います。`InariHeader.tsx`、`MilestoneCards.tsx` と機能CSSは見出し・行事カード・局所motionを担います。
 - 入力は固定POST本文で送信します。HTML formにもPOST方式と固定actionを明示し、通常のInertia送信は `preserveState: false` です。共通sessionとCSRFを維持し、`useForm` / remember / storage / queryへ生年月日・性別を保存しません。派生結果の一時的な履歴と生入力は区別します。
-- 入力エラーは該当欄へ関連付け、最初のエラーへfocusします。結果では可視SVGに副題を表示し、同じ文字列を読み上げる見出しを別途重複表示しません。screen reader用見出しへfocusし、その直下に年齢を示します。再入力は固定URLへのGETです。ブラウザーBackが必ず入力画面へ戻るとは扱いません。
+- 入力エラーは該当欄へ関連付け、最初のエラーへfocusします。結果headerは静的WebP画像を使い、アプリ名と副題を正確な可視HTML見出しとして一度ずつ示します。結果到着時は副題見出しへfocusし、その直下に年齢を示します。再入力は固定URLへのGETです。ブラウザーBackが必ず入力画面へ戻るとは扱いません。
 - 行事名、日付、順序、残日数、取得不能通知はBackendの公開propsを表示し、カード操作でその内容を並べ替えたり推測で補ったりしません。暦API欠損時も確定した行事を維持し、取得不能な月日や空一覧のカードは作りません。
-- 素材は `public/images/mimamoriinari/` の6用途directoryに静的SVG23件を置きます。15行事の画像はIntersectionObserverで初回表示時に要求し、読み込み成功後は同じ描画を保ちます。読み込み中・失敗時は既定青狐を残し、行事propsは変えません。画面側のSVGは `scene-base` / `scene-motion` とheaderの `header-art` を参照し、可視タイトルを一度だけ表示します。
+- 採用原版PNG25点を `public/images/mimamoriinari/` の既存6用途directoryへ採用し、原本を保全して40点のWebP表示用派生を追加しています。15行事はallowlistに基づく静的WebPで、960px版と480px版を用意し、IntersectionObserverで初回表示時に要求します。読み込み成功後は同じ画像を保ち、読み込み中・失敗時は既定の青狐SVGを表示します。
 - 書体はFontsource配布のZen Maru Gothic 5.3.1から400/700をsame-originで配信し、OFL 1.1の `LICENSE.txt` を同梱します。実行時の外部font通信は追加しません。出典は[Fontsource](https://fontsource.org/fonts/zen-maru-gothic/about)と[Google Fonts原本](https://github.com/googlefonts/zen-marugothic)です。導入文は「ちいさな成長に、おおきなお祝いを。」です。
-- 入力headerの局所motionは手動停止・画面外・document非表示で止め、結果の行事motionはdocument表示中かつ一覧内で可視のカードだけを動かします。画面到着時の紙めくりは、入力・結果の両Pageに全幅でCSS 400ms適用されます。カード送りの紙めくりはcompact横表示でactive cardが実際に変わった場合だけ再生し、pointer操作を遮りません。Result POST到着時は見出しと画面表示を確認し、途中frameのtransform/opacityを直接実測したのは再入力GET到着時です。演出完了後に消えることも確認しました。背景は固定の絵本紙面です。CSSでは動きを減らす設定で装飾motionを止めますが、OS設定での実受入確認は未実施です。Launcher用icon・selection・backgroundは既存判断どおり静止SVGで、selection/backgroundは同一静止ファイルをposter参照にも使います。作品定義と専用Seederの実装は済み、実DB適用とLauncher受入は後続です。
-- mobile縦・tablet縦は1列、tablet横・PCは最大幅付き2列、compactなmobile横は横スクロールと有限の前後操作です。組込みBrowserではCSS viewport 390×844、844×390、768×1024、1024×768、1440×900の各サイズで入力・結果の両Pageを確認し、見出し・副題・focus・年齢・CTA・横overflowを実測しました。844×390では行事cardを最大30remに中央配置する調整を行い、3行事画像の静止表示を独立確認済みです。OSの動き軽減・touch操作・Formal Browser受入、Launcherでの画像crop/navigation確認は別に残っています。
-- Pageテストは `Components/MimamoriInari/__tests__/` に置きます。既存のPages探索にテストを配信ページとして含めないため、Pageの隣へは置きません。現在の対象UIテスト20件、JavaScript全体74ファイル・512件、型検査、production buildは成功しています。PHP637 tests / 6742 assertionsはBackend変更のない既存結果で、今回再実行していません。通常Browserの実測とFormal Browser受入は別の証拠です。
+- 入力・結果画面の停止ボタンと無限装飾motionは廃止しました。header、行事画像、背景は静止画です。到着時とcompact横表示での行事切替時の紙めくりは有限400msで、animationendと450msのfallback timerで片付けます。動きを減らす設定、document非表示、画面外、compact breakpoint、端末の向きが変わった場合は進行中の演出を終わらせ、復帰しても再生しません。OS設定そのものによる実動作は未確認です。844×390の実画面測定では、カード480pxに対し紙めくりも480px幅で中央に配置され、カードとの位置差は1px未満でした。装飾幅67.1875px、duration400ms、pointer-events:noneを確認し、完了後にDOMから消えました。カード送り演出はpointer操作を遮りません。Launcher用icon・selection・backgroundは既存SVG URLとviewBoxを維持し、各SVG内へ静的WebPを埋め込みます。実DB適用、Launcher登録、crop・navigation受入は後続です。
+- mobile縦・tablet縦は1列、tablet横・PCは最大幅付き2列、compactなmobile横は横スクロールと有限の前後操作です。過去の5 viewport確認は、その時点のUIを対象とする履歴です。画像差替え後は入力・結果両Pageを全5 viewportで確認し、全10 viewの横幅overflowはありませんでした。390/768幅で1列、1024/1440幅で2列、844×390でカード480px中央配置を実測しました。再入力GET後の生年月日欄は空で性別選択なし、console errorは0件、Zen Maru Gothic 700のdocument.fonts.checkはtrueでした。OSの動き軽減設定での実動、touch操作、Formal Browser受入、Launcherでの画像crop/navigation確認は未実施です。
+- Pageテストは `Components/MimamoriInari/__tests__/` に置きます。既存のPages探索にテストを配信ページとして含めないため、Pageの隣へは置きません。画像差替え後の対象UIテスト31件は成功しました。JavaScript全体74ファイル・523テストも `--maxWorkers=2` で成功し、型検査とproduction buildも成功しました。既定並列数での全体実行では既存LinksLauncher integration testが20秒timeoutになり、単独実行では通過しましたが、負荷との因果関係は確定していません。PHP637 tests / 6742 assertionsはBackend変更のない過去の結果で、今回再実行していません。通常Browserの実測とFormal Browser受入は別の証拠です。
 
 ## 素材・画面・作品登録の追加ロードマップ
 
-既存の12工程を維持します。6用途directory、静的SVG制作、React画面接続、Links Launcherの作品定義と専用Seeder実装までを確認済みの実装チェックポイントとします。実DBへの作品登録と本番Seeder適用は別工程です。
+既存の12工程を維持します。既存の6用途directory、静的SVG、React画面接続、Links Launcherの作品定義と専用Seeder実装を基点に、工程④の限定追加として採用画像への差替えを進めています。実DBへの作品登録と本番Seeder適用は別工程です。
 
 ### 本人確定
 
@@ -82,7 +82,7 @@
 ### 追加工程
 
 - ④-A: 素材ディレクトリを準備する。
-- ④-B: アプリ用SVG素材15点に加え、既定の青狐、一体型header、animationの制作を継続する。
+- ④-B: 行事画像15点、header、背景・装飾、loadingなどアプリ用画像素材を制作し、画面へ接続する。
 - ④-C: Links Launcher専用素材を用意する。
 - ⑤-A: アプリ画面を実装する。
 - ⑤-B: Links Launcherへ作品を登録する。
@@ -91,14 +91,14 @@
 
 ### 採用済みの制作判断と後続の未決事項
 
-- 初期案の `mascot/`、`headers/`、`events/`、`backgrounds/`、`loading/`、`links-launcher/` の6下位directoryは実制作で採用しました。独立した選択アニメーションは採用せず、選択画像・背景は静止SVGをposter参照にも使います。
-- SVGの構図、viewBox寸法、形式は今回の制作判断として選び、実ファイル23件を用意しています。既存の独立した素材確認を維持し、今回のcompact横画面調整で新たに描画された3行事カード画像も独立して確認し、新たな指摘はありません。OSの動き軽減・touch・Formal Browser確認、およびLauncher内のcropとnavigation受入は残っています。
+- `mascot/`、`headers/`、`events/`、`backgrounds/`、`loading/`、`links-launcher/` の既存6下位directoryを維持します。独立した選択アニメーションは採用せず、Launcher画像と背景は既存SVG参照の中へ静止WebPを保持します。
+- 採用原版PNG25点と40点のWebP表示用派生を追加しました。既定の青狐と紙面は既存SVGを維持し、専用の入力heroは未組込みです。PNG/WebPの静止比較では新たな指摘はありません。現在の入力・結果10画面の独立した静止確認ではHigh / Mediumの指摘はなく、390×844で再入力リンクの末尾1文字が折り返すLowの任意改善候補があります。アニメーションの美しさ・滑らかさ・自然さは判定していません。OSの動き軽減・touch・Formal Browser、およびLauncher内crop/navigation受入は残っています。
 - `projectId=mimamori-inari`、作品UUID `b0cbc855-8170-452f-85e9-fd636de3c288`、`/mimamori-inari` への直結、および定義上の9件目としての追加は採用し実装済みです。priorityは既存定義を変更せず、新規項目を9番目に置きます。実DBへの反映と公開順の実測は未実施です。
 
 ### 受入確認の境界
 
 - Links Launcherでは同一originのroot-relative素材参照を使えます。既存素材を移動したり、共通rendererを再設計したりする前提はありません。
-- 現行表示は、single viewでは選択画像を矩形 `contain`、3D carouselでは円形clip内で中央 `cover` します。選択画像が表示される場合にアイコンを同時表示する要件はありません。動きを減らす設定でselection posterがなければ静的titleを表示し、background posterがなければbackground画像は表示しません。本作品もこの既存契約に従い、実アセットはすべて静止SVGです。実画面でのcrop・静止状態の最終確認は残っています。
+- 現行表示は、single viewでは選択画像を矩形 `contain`、3D carouselでは円形clip内で中央 `cover` します。選択画像が表示される場合にアイコンを同時表示する要件はありません。動きを減らす設定でselection posterがなければ静的titleを表示し、background posterがなければbackground画像は表示しません。今回のLauncher素材は既存SVG参照URLとviewBoxを保って静止WebPを内包します。実画面でのcrop・静止状態の最終確認は残っています。
 - 本作品の5参照propsは通常 `selectionImageSource`、`selectionImagePosterSource`、`backgroundImageSource`、`backgroundImagePosterSource` の4件で、選択画像があるため `iconImageSource` はnullです。アイコン素材自体も定義に保持され、選択画像がない場合は既存のアイコンfallback規則に従います。single/carousel両方式、動きを減らす設定、実ファイルのdecode・crop・静止状態は受入時に確認します。
 - `PortfolioLinksLauncherSeeder` は作品定義9件を全走査するため、新品の空DBを初期化するときは全9件を登録します。既存DBへみまもりイナリだけを追加する場合は、通常Seederが既存行を再設定するため実行せず、`MimamoriInariPortfolioLinkSeeder` を明示実行します。専用Seederを `DatabaseSeeder` や既存Seederから自動呼び出す登録はありません。専用Seederの実DB実行はまだ行っていません。
 - production Seederは[Links Launcherの正本](links-launcher.md)に従い、本人担当と別確認の条件を維持します。本番登録やナビゲーション変更はこのロードマップ記録では実行しません。
@@ -119,7 +119,7 @@
 
 1. 新しい行事キーは `EventType` にcaseを追加します。Config参照は `EventType::from` を使うため、Configへの追記だけでは登録になりません。
 2. 既存の5方式で表せる行事なら、対応する計算方式と条件をConfigへ追加し、Domainテストで日付・適格条件・回数・同日順を固定します。新しい計算方式が必要なら、既存の責務境界に従ってStrategy、`CalculationType`、Factoryの対応も合わせて設計します。
-3. 現在の15行事はConfigの `image_key` と画面の素材マッピング・SVGへ接続しています。行事追加時は `EventType`、Config、公開TypeScript型、素材マッピングとSVGを合わせ、表示名・行事キーとの対応をテストします。
+3. 現在の15行事はConfigの `image_key` と画面の静的画像マッピングへ接続しています。行事追加時は `EventType`、Config、公開TypeScript型、素材マッピングと画像を合わせ、表示名・行事キーとの対応をテストします。
 4. 外部暦フィールドを増やす場合は `CalendarYearDTO`、Repository契約と `ExternalCalendarDateStrategy` の対応を確認し、欠損・曖昧理由と年1回保証をテストします。HTTP adapterの変更では、提供元契約、厳密な応答検証、年別snapshotの整合性と独立検証も確認します。
 
 責務分割とDTOの一般規則は [architecture.md](../architecture.md)、テスト方針は [testing.md](../testing.md)、共通責務境界は [responsibility-boundaries.md](../ai/rules/responsibility-boundaries.md) を参照してください。

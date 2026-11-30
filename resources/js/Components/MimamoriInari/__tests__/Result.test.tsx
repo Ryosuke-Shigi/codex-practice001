@@ -79,6 +79,9 @@ const initialProps: MimamoriInariResultProps = {
     unavailableEvents: [],
 };
 
+const defaultArt = '/images/mimamoriinari/mascot/inari-default.svg';
+const pageTurn = '.inari-card-page-turn';
+
 let container: HTMLDivElement;
 let root: Root;
 
@@ -96,6 +99,8 @@ beforeEach(() => {
 afterEach(() => {
     act(() => root.unmount());
     container.remove();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
 });
 
@@ -108,18 +113,13 @@ function writtenText(element: Element): string {
 }
 
 function artworkReferences(scope: ParentNode = container) {
-    return Array.from(scope.querySelectorAll('img, use'), (element) => (
-        element.getAttribute('src')
-        ?? element.getAttribute('href')
-        ?? element.getAttribute('xlink:href')
-        ?? ''
-    ));
+    return Array.from(scope.querySelectorAll('img[src]'), (image) => image.getAttribute('src') ?? '');
 }
 
-function sceneReferences(card: Element) {
-    return Array.from(card.querySelectorAll('svg use'), (element) => (
-        element.getAttribute('href') ?? element.getAttribute('xlink:href') ?? ''
-    ));
+function eventImage(card: Element, key: string) {
+    return card.querySelector<HTMLImageElement>(
+        'img[src="/images/mimamoriinari/events/' + key + '.webp"]',
+    );
 }
 
 function finishArtworkLoads() {
@@ -145,10 +145,12 @@ function mockCardVisibility() {
         disconnect() {}
     });
 
-    return (card: Element, ...visibility: boolean[]) => {
-        const observation = Array.from(observations).find(([target]) => card.contains(target));
+    return (scope: Element, ...visibility: boolean[]) => {
+        const observation = Array.from(observations).find(([target]) => (
+            scope.contains(target) && (scope.matches('article') || !target.closest('article'))
+        ));
         if (!observation) {
-            throw new Error('カードの表示範囲を監視していません');
+            throw new Error('指定した要素の表示範囲を監視していません');
         }
         const [target, notify] = observation;
         const records = visibility.map((isIntersecting) => ({
@@ -172,6 +174,44 @@ function expectBirthdayAndHinamatsuriInOrder() {
     expect(writtenText(cards[1])).toContain('あと28日');
 }
 
+function mockCarouselEnvironment(initiallyReduced = false) {
+    class MediaQuery extends EventTarget {
+        constructor(public matches: boolean) { super(); }
+
+        set(matches: boolean) {
+            this.matches = matches;
+            act(() => { this.dispatchEvent(Object.assign(new Event('change'), { matches })); });
+        }
+    }
+
+    let hidden = false;
+    const reduced = new MediaQuery(initiallyReduced);
+    const compact = new MediaQuery(true);
+    vi.stubGlobal('matchMedia', (query: string) => (
+        query.includes('prefers-reduced-motion') ? reduced : compact
+    ));
+    vi.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden);
+    vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => hidden ? 'hidden' : 'visible');
+
+    return {
+        setVisibility: mockCardVisibility(),
+        setHidden(value: boolean) {
+            hidden = value;
+            act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+        },
+        setReduced: (value: boolean) => reduced.set(value),
+        setCompact: (value: boolean) => compact.set(value),
+    };
+}
+
+function carouselRegion() {
+    const region = container.querySelector('section[aria-label="記念日の一覧"]');
+    if (!region) {
+        throw new Error('記念日の一覧がありません');
+    }
+    return region;
+}
+
 function resultButton(label: string): HTMLButtonElement {
     const button = Array.from(container.querySelectorAll('button'))
         .find((element) => writtenText(element) === label);
@@ -186,10 +226,6 @@ describe('MimamoriInari Result', () => {
         const events = [birthday, setsubun, hinamatsuri];
         renderResult({ events });
         const text = writtenText(container);
-        const heading = Array.from(container.querySelectorAll('h2, [role="heading"]'))
-            .find((element) => writtenText(element) === 'これからの記念日');
-        expect(heading).toBeDefined();
-        expect(document.activeElement).toBe(heading);
         expect(text).toContain('4歳0か月');
 
         let previous = -1;
@@ -204,11 +240,7 @@ describe('MimamoriInari Result', () => {
         expect(text).not.toMatch(/(?:null|undefined|0回目|0かいめの節分)/u);
         finishArtworkLoads();
         for (const { imageKey } of events) {
-            expect(
-                artworkReferences().some(
-                    (ref) => ref.split('#')[0] === `/images/mimamoriinari/events/${imageKey}.svg`,
-                ),
-            ).toBe(true);
+            expect(eventImage(container, imageKey)).not.toBeNull();
         }
 
         const reinput = Array.from(container.querySelectorAll('a'))
@@ -223,34 +255,33 @@ describe('MimamoriInari Result', () => {
         expect(prefetch ?? false).toBe(false);
     });
 
-    it('shows the result title in the app illustration and focuses the semantic heading', () => {
+    it('focuses the single visible result heading and shows the static header illustration', () => {
         renderResult();
 
+        const appHeadings = Array.from(container.querySelectorAll('h1, [role="heading"][aria-level="1"]'));
+        expect(appHeadings.map((heading) => [heading.tagName, writtenText(heading)]))
+            .toEqual([['H1', 'みまもりイナリ']]);
+        const headerArt = container.querySelector('img[src="/images/mimamoriinari/headers/result-header-art.webp"]');
+        expect(headerArt?.getAttribute('alt')).toBe('');
+
         const title = 'これからの記念日';
-        const svgLabels = Array.from(container.querySelectorAll('svg text'));
-        const appLabel = svgLabels.find((label) => writtenText(label) === 'みまもりイナリ');
-        const resultLabels = svgLabels.filter((label) => writtenText(label) === title);
-        expect(resultLabels).toHaveLength(1);
-
-        const titleSvg = resultLabels[0].closest('svg');
-        expect(titleSvg).toBeTruthy();
-        expect(titleSvg).toBe(appLabel?.closest('svg'));
-        expect(titleSvg?.closest('[aria-hidden="true"]')).toBeTruthy();
-
-        const headings = Array.from(container.querySelectorAll('h2'))
+        const headings = Array.from(container.querySelectorAll<HTMLHeadingElement>('h2, [role="heading"][aria-level="2"]'))
             .filter((heading) => writtenText(heading) === title);
         expect(headings).toHaveLength(1);
-        expect(headings[0].closest('svg, [hidden], [aria-hidden="true"]')).toBeNull();
-        expect(headings[0].tabIndex).toBe(-1);
-        expect(document.activeElement).toBe(headings[0]);
+        const [heading] = headings;
+        expect(heading.tagName).toBe('H2');
+        expect(heading.closest('[hidden], [aria-hidden="true"], .sr-only')).toBeNull();
+        expect(getComputedStyle(heading).display).not.toBe('none');
+        expect(getComputedStyle(heading).visibility).toBe('visible');
+        expect(heading.tabIndex).toBe(-1);
+        expect(document.activeElement).toBe(heading);
 
         const age = Array.from(container.querySelectorAll('p'))
             .find((element) => writtenText(element) === '4歳0か月');
-        if (!age || !titleSvg) {
+        if (!age) {
             throw new Error('結果の見出しと年齢が揃っていません');
         }
-        expect(age.closest('svg')).toBeNull();
-        expect(titleSvg.compareDocumentPosition(age) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+        expect(heading.compareDocumentPosition(age) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
     });
 
     it('keeps available cards visible alongside partial calendar notices', () => {
@@ -279,7 +310,7 @@ describe('MimamoriInari Result', () => {
         expect(text).toContain('2026年');
         expect(text).not.toContain('invalid_response');
         expect(text).not.toContain('date_unavailable');
-        expect(artworkReferences().some((ref) => /\/events\/(?:setsubun|tsukimi)\.svg/u.test(ref))).toBe(false);
+        expect(artworkReferences().some((ref) => /\/events\/(?:setsubun|tsukimi)[.-]/u.test(ref))).toBe(false);
     });
 
     it('renders each supported artwork path in the corresponding event card', () => {
@@ -308,61 +339,62 @@ describe('MimamoriInari Result', () => {
             displayName: key,
         }));
         renderResult({ events });
-        finishArtworkLoads();
 
         const cards = Array.from(container.querySelectorAll('article'));
         expect(cards).toHaveLength(imageKeys.length);
         for (const [index, key] of imageKeys.entries()) {
             const card = cards[index];
             expect(writtenText(card)).toContain(key);
-            const paths = new Set(sceneReferences(card)
-                .filter((reference) => reference.includes('/events/'))
-                .map((reference) => reference.split('#')[0]));
-            expect([...paths]).toEqual([`/images/mimamoriinari/events/${key}.svg`]);
+            const image = eventImage(card, key);
+            expect(image?.width).toBe(960);
+            expect(image?.height).toBe(640);
+            expect(image?.srcset.split(',').map((candidate) => candidate.trim()).sort()).toEqual([
+                '/images/mimamoriinari/events/' + key + '-480.webp 480w',
+                '/images/mimamoriinari/events/' + key + '.webp 960w',
+            ]);
         }
     });
 
     it('starts event artwork requests on first view and keeps ordered card details on load and error', () => {
         const setCardVisibility = mockCardVisibility();
-        const firstPath = '/images/mimamoriinari/events/birthday.svg';
-        const secondPath = '/images/mimamoriinari/events/hinamatsuri.svg';
         const loading = 'イラストを読み込んでいます…';
 
         renderResult({ events: [birthday, hinamatsuri] });
         expectBirthdayAndHinamatsuriInOrder();
         const [first, second] = Array.from(container.querySelectorAll('article'));
-        expect(artworkReferences(first).some((path) => path.includes('/events/'))).toBe(false);
-        expect(artworkReferences(second).some((path) => path.includes('/events/'))).toBe(false);
+        expect(artworkReferences(first)).toEqual([defaultArt]);
+        expect(artworkReferences(second)).toEqual([defaultArt]);
 
         setCardVisibility(first, false);
-        expect(artworkReferences(first).some((path) => path.includes('/events/'))).toBe(false);
+        expect(artworkReferences(first)).toEqual([defaultArt]);
         setCardVisibility(first, true);
-        const firstImage = first.querySelector(`img[src="${firstPath}"]`);
+        const firstImage = eventImage(first, 'birthday');
         if (!firstImage) {
             throw new Error('表示されたカードのイラストが読み込みを開始しません');
         }
         const art = firstImage.closest('[aria-hidden="true"]');
         expect(art?.textContent).toContain(loading);
         expect(first.querySelector('[aria-live], [role="status"], [role="alert"]')).toBeNull();
-        expect(sceneReferences(first).some((path) => path.startsWith(firstPath))).toBe(false);
-        expect(artworkReferences(second).some((path) => path.includes('/events/'))).toBe(false);
+        expect(artworkReferences(first)).toContain(defaultArt);
+        expect(artworkReferences(second)).toEqual([defaultArt]);
 
         setCardVisibility(first, false);
-        expect(first.querySelector(`img[src="${firstPath}"]`)).toBe(firstImage);
+        expect(eventImage(first, 'birthday')).toBe(firstImage);
         setCardVisibility(first, true);
-        expect(first.querySelector(`img[src="${firstPath}"]`)).toBe(firstImage);
+        expect(eventImage(first, 'birthday')).toBe(firstImage);
         act(() => { firstImage.dispatchEvent(new Event('load')); });
-        expect(sceneReferences(first)).toEqual([`${firstPath}#scene-base`, `${firstPath}#scene-motion`]);
+        expect(eventImage(first, 'birthday')).toBe(firstImage);
+        expect(artworkReferences(first)).toEqual(['/images/mimamoriinari/events/birthday.webp']);
         expect(writtenText(first)).not.toContain(loading);
         expectBirthdayAndHinamatsuriInOrder();
 
         setCardVisibility(second, true);
-        const secondImage = second.querySelector(`img[src="${secondPath}"]`);
+        const secondImage = eventImage(second, 'hinamatsuri');
         if (!secondImage) {
             throw new Error('表示された二枚目のイラストが読み込みを開始しません');
         }
         act(() => { secondImage.dispatchEvent(new Event('error')); });
-        expect(artworkReferences(second)).toEqual(['/images/mimamoriinari/mascot/inari-default.svg']);
+        expect(artworkReferences(second)).toEqual([defaultArt]);
         expect(writtenText(second)).not.toContain(loading);
         expectBirthdayAndHinamatsuriInOrder();
     });
@@ -372,13 +404,12 @@ describe('MimamoriInari Result', () => {
         renderResult({ events: [birthday, hinamatsuri] });
         expectBirthdayAndHinamatsuriInOrder();
         const [first, second] = Array.from(container.querySelectorAll('article'));
-        const firstPath = '/images/mimamoriinari/events/birthday.svg';
-        const secondPath = '/images/mimamoriinari/events/hinamatsuri.svg';
-
         setCardVisibility(first, false, true);
         setCardVisibility(second, true, false);
-        expect(first.querySelector(`img[src="${firstPath}"]`)).not.toBeNull();
-        expect(second.querySelector(`img[src="${secondPath}"]`)).not.toBeNull();
+        const firstImage = eventImage(first, 'birthday');
+        const secondImage = eventImage(second, 'hinamatsuri');
+        expect(firstImage).not.toBeNull();
+        expect(secondImage).not.toBeNull();
 
         function expectLatestVisibility() {
             expect(first.querySelector('[data-in-view]')?.getAttribute('data-in-view')).toBe('true');
@@ -391,15 +422,14 @@ describe('MimamoriInari Result', () => {
         expectLatestVisibility();
 
         finishArtworkLoads();
-        expect(sceneReferences(first)).toEqual([`${firstPath}#scene-base`, `${firstPath}#scene-motion`]);
-        expect(sceneReferences(second)).toEqual([`${secondPath}#scene-base`, `${secondPath}#scene-motion`]);
+        expect(eventImage(first, 'birthday')).toBe(firstImage);
+        expect(eventImage(second, 'hinamatsuri')).toBe(secondImage);
         expectLatestVisibility();
         expectBirthdayAndHinamatsuriInOrder();
     });
 
-    it('keeps the event details and default fox when the artwork key is unrecognized', () => {
-        const garbledKey = 'https://example.invalid/unknown-inari.svg' as MimamoriInariEvent['imageKey'];
-        renderResult({ events: [{ ...birthday, imageKey: garbledKey }] });
+    it.each(['https://example.invalid/unknown-inari.webp', 'constructor'])('keeps the event details and default fox for unrecognized artwork key %s', (key) => {
+        renderResult({ events: [{ ...birthday, imageKey: key as MimamoriInariEvent['imageKey'] }] });
         const card = container.querySelector('article');
         if (!card) {
             throw new Error('記念日カードがありません');
@@ -407,16 +437,17 @@ describe('MimamoriInari Result', () => {
 
         expect(writtenText(card)).toContain(birthday.displayName);
         expect(writtenText(card)).toMatch(/2026(?:年|[-/])0?2(?:月|[-/])0?3日?/u);
-        expect(artworkReferences(card)).toEqual(['/images/mimamoriinari/mascot/inari-default.svg']);
+        expect(artworkReferences(card)).toEqual([defaultArt]);
     });
 
-    it('stops at both card boundaries and toggles motion without visiting another page', () => {
+    it('stops at both card boundaries and navigates cards without visiting another page', () => {
         renderResult({ events: [birthday, setsubun, hinamatsuri] });
         const previous = resultButton('前へ');
         const next = resultButton('次へ');
-        const motion = resultButton('絵の動きを止める');
-        const region = motion.closest('section');
-        expect(region?.getAttribute('aria-label')).toBe('記念日の一覧');
+        const region = carouselRegion();
+        expect(region.contains(previous)).toBe(true);
+        expect(region.contains(next)).toBe(true);
+        expect(Array.from(container.querySelectorAll('button'), writtenText)).not.toContain('絵の動きを止める');
 
         expect(previous.disabled).toBe(true);
         expect(next.disabled).toBe(false);
@@ -437,19 +468,76 @@ describe('MimamoriInari Result', () => {
         expect(next.disabled).toBe(false);
         act(() => previous.click());
         expect(previous.disabled).toBe(true);
-
-        expect(motion.getAttribute('aria-pressed')).toBe('false');
-        expect(region?.getAttribute('data-motion-paused')).toBe('false');
-        act(() => motion.click());
-        expect(motion.getAttribute('aria-pressed')).toBe('true');
-        expect(region?.getAttribute('data-motion-paused')).toBe('true');
-        act(() => motion.click());
-        expect(motion.getAttribute('aria-pressed')).toBe('false');
-        expect(region?.getAttribute('data-motion-paused')).toBe('false');
 
         expect(visit).not.toHaveBeenCalled();
         expect(get).not.toHaveBeenCalled();
         expect(post).not.toHaveBeenCalled();
+    });
+
+    it('finishes a card turn within three seconds and still follows subsequent scrolling', () => {
+        vi.useFakeTimers();
+        const environment = mockCarouselEnvironment();
+        renderResult({ events: [birthday, setsubun, hinamatsuri] });
+        const region = carouselRegion();
+        const next = resultButton('次へ');
+        environment.setVisibility(region, true);
+        expect(region.querySelector(pageTurn)).toBeNull();
+
+        act(() => next.click());
+        expect(region.querySelector(pageTurn)).not.toBeNull();
+        act(() => { vi.advanceTimersByTime(3000); });
+        expect(region.querySelector(pageTurn)).toBeNull();
+        environment.setVisibility(region, false);
+        environment.setVisibility(region, true);
+        expect(region.querySelector(pageTurn)).toBeNull();
+
+        const list = region.querySelector('ol');
+        if (!list) {
+            throw new Error('記念日カードの順序付きリストがありません');
+        }
+        vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 100));
+        Array.from(list.children).forEach((card, index) => {
+            vi.spyOn(card, 'getBoundingClientRect').mockReturnValue(new DOMRect((index - 2) * 200, 0, 200, 100));
+        });
+        act(() => { list.dispatchEvent(new Event('scroll')); });
+        expect(next.disabled).toBe(true);
+        expect(resultButton('前へ').disabled).toBe(false);
+        expect(Array.from(list.querySelectorAll('h3'), (heading) => heading.textContent))
+            .toEqual([birthday.displayName, setsubun.displayName, hinamatsuri.displayName]);
+    });
+
+    it.each(['offscreen', 'hidden', 'reduced', 'orientation'] as const)('ends an active turn on %s without replay', (reason) => {
+        const environment = mockCarouselEnvironment();
+        renderResult({ events: [birthday, hinamatsuri] });
+        const region = carouselRegion();
+        environment.setVisibility(region, true);
+        act(() => resultButton('次へ').click());
+        expect(region.querySelector(pageTurn)).not.toBeNull();
+
+        const change = {
+            offscreen: (value: boolean) => environment.setVisibility(region, true, !value),
+            hidden: environment.setHidden,
+            reduced: environment.setReduced,
+            orientation: (value: boolean) => environment.setCompact(!value),
+        }[reason];
+        change(true);
+        expect(region.querySelector(pageTurn)).toBeNull();
+        change(false);
+        expect(region.querySelector(pageTurn)).toBeNull();
+        expect(resultButton('次へ').disabled).toBe(true);
+        expectBirthdayAndHinamatsuriInOrder();
+    });
+
+    it('keeps card navigation available without animation when reduced motion is enabled', () => {
+        const environment = mockCarouselEnvironment(true);
+        renderResult({ events: [birthday, hinamatsuri] });
+        const region = carouselRegion();
+        environment.setVisibility(region, true);
+        act(() => resultButton('次へ').click());
+        expect(resultButton('次へ').disabled).toBe(true);
+        expect(region.querySelector(pageTurn)).toBeNull();
+        environment.setReduced(false);
+        expect(region.querySelector(pageTurn)).toBeNull();
     });
 
     it('renders an empty state without synthetic event art or cards', () => {

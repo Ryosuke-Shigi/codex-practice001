@@ -1,23 +1,23 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { MimamoriInariEvent, MimamoriInariEventKey, MimamoriInariUnavailableEvent } from '../../Pages/MimamoriInari/types';
-import { compactLayoutQuery } from './InariHeader';
+import { compactLayoutQuery, useInariDecoration } from './InariHeader';
 
 const eventArtwork = {
-    oshichiya: '/images/mimamoriinari/events/oshichiya.svg',
-    omiyamairi: '/images/mimamoriinari/events/omiyamairi.svg',
-    okuizome: '/images/mimamoriinari/events/okuizome.svg',
-    half_birthday: '/images/mimamoriinari/events/half_birthday.svg',
-    first_birthday: '/images/mimamoriinari/events/first_birthday.svg',
-    birthday: '/images/mimamoriinari/events/birthday.svg',
-    new_year: '/images/mimamoriinari/events/new_year.svg',
-    setsubun: '/images/mimamoriinari/events/setsubun.svg',
-    hinamatsuri: '/images/mimamoriinari/events/hinamatsuri.svg',
-    childrens_day: '/images/mimamoriinari/events/childrens_day.svg',
-    tanabata: '/images/mimamoriinari/events/tanabata.svg',
-    tsukimi: '/images/mimamoriinari/events/tsukimi.svg',
-    halloween: '/images/mimamoriinari/events/halloween.svg',
-    shichigosan: '/images/mimamoriinari/events/shichigosan.svg',
-    christmas: '/images/mimamoriinari/events/christmas.svg',
+    oshichiya: '/images/mimamoriinari/events/oshichiya',
+    omiyamairi: '/images/mimamoriinari/events/omiyamairi',
+    okuizome: '/images/mimamoriinari/events/okuizome',
+    half_birthday: '/images/mimamoriinari/events/half_birthday',
+    first_birthday: '/images/mimamoriinari/events/first_birthday',
+    birthday: '/images/mimamoriinari/events/birthday',
+    new_year: '/images/mimamoriinari/events/new_year',
+    setsubun: '/images/mimamoriinari/events/setsubun',
+    hinamatsuri: '/images/mimamoriinari/events/hinamatsuri',
+    childrens_day: '/images/mimamoriinari/events/childrens_day',
+    tanabata: '/images/mimamoriinari/events/tanabata',
+    tsukimi: '/images/mimamoriinari/events/tsukimi',
+    halloween: '/images/mimamoriinari/events/halloween',
+    shichigosan: '/images/mimamoriinari/events/shichigosan',
+    christmas: '/images/mimamoriinari/events/christmas',
 } satisfies Record<MimamoriInariEventKey, string>;
 
 function EventCard({ event }: { event: MimamoriInariEvent }) {
@@ -54,24 +54,24 @@ function EventCard({ event }: { event: MimamoriInariEvent }) {
                 {status !== 'loaded' && (
                     <img className="inari-card-mascot" src="/images/mimamoriinari/mascot/inari-default.svg" alt="" width="640" height="540" />
                 )}
-                {art && hasRequestedArtwork && !status && (
-                    <>
-                        <img
-                            key={art}
-                            className="inari-art-request"
-                            src={art}
-                            alt=""
-                            onLoad={() => setArtworkResult({ src: art, status: 'loaded' })}
-                            onError={() => setArtworkResult({ src: art, status: 'error' })}
-                        />
-                        <span className="inari-art-loading">イラストを読み込んでいます…</span>
-                    </>
+                {art && hasRequestedArtwork && status !== 'error' && (
+                    <img
+                        key={art}
+                        className="inari-art-request"
+                        data-loaded={status === 'loaded'}
+                        srcSet={art + '-480.webp 480w, ' + art + '.webp 960w'}
+                        sizes="(orientation: landscape) and (max-height: 500px) 240px, (orientation: landscape) and (min-width: 1120px) 285px, (orientation: landscape) and (min-width: 900px) 25vw, (min-width: 1120px) 570px, 52vw"
+                        src={art + '.webp'}
+                        alt=""
+                        width="960"
+                        height="640"
+                        decoding="async"
+                        onLoad={() => setArtworkResult({ src: art, status: 'loaded' })}
+                        onError={() => setArtworkResult({ src: art, status: 'error' })}
+                    />
                 )}
-                {art && status === 'loaded' && (
-                    <svg viewBox="0 0 720 480" aria-hidden="true">
-                        <use href={art + '#scene-base'} />
-                        <use className="inari-scene-detail" href={art + '#scene-motion'} />
-                    </svg>
+                {art && hasRequestedArtwork && !status && (
+                    <span className="inari-art-loading">イラストを読み込んでいます…</span>
                 )}
             </div>
             <div className="inari-card-copy">
@@ -98,11 +98,15 @@ function scrollToCard(list: HTMLOListElement, index: number) {
     }
 }
 
-function useCarousel(listRef: RefObject<HTMLOListElement | null>, regionRef: RefObject<HTMLElement | null>, length: number) {
+function useCarousel(
+    listRef: RefObject<HTMLOListElement | null>,
+    regionRef: RefObject<HTMLElement | null>,
+    length: number,
+    playPageTurn: () => void,
+) {
     const activeRef = useRef(0);
     const restoring = useRef(false);
     const [activeIndex, setActiveIndex] = useState(0);
-    const [pageTurn, setPageTurn] = useState(0);
 
     function setActive(index: number, horizontalChange: boolean) {
         if (index === activeRef.current) {
@@ -111,7 +115,7 @@ function useCarousel(listRef: RefObject<HTMLOListElement | null>, regionRef: Ref
         activeRef.current = index;
         setActiveIndex(index);
         if (horizontalChange) {
-            setPageTurn((turn) => turn + 1);
+            playPageTurn();
         }
     }
 
@@ -176,7 +180,7 @@ function useCarousel(listRef: RefObject<HTMLOListElement | null>, regionRef: Ref
         };
     }, [listRef]);
 
-    return { activeIndex, move, onScroll, pageTurn };
+    return { activeIndex, move, onScroll };
 }
 
 export default function MilestoneCards({ events, unavailableEvents }: {
@@ -185,34 +189,30 @@ export default function MilestoneCards({ events, unavailableEvents }: {
 }) {
     const listRef = useRef<HTMLOListElement>(null);
     const regionRef = useRef<HTMLElement>(null);
-    const [paused, setPaused] = useState(false);
-    const { activeIndex, move, onScroll, pageTurn } = useCarousel(listRef, regionRef, events.length);
+    const listContainerRef = useRef<HTMLDivElement>(null);
+    const { decorationId, playDecoration, finishDecoration } = useInariDecoration(listContainerRef, 'card');
+    const { activeIndex, move, onScroll } = useCarousel(listRef, regionRef, events.length, playDecoration);
 
     return (
-        <section ref={regionRef} className="inari-card-region" aria-label="記念日の一覧" data-motion-paused={paused} onScroll={onScroll}>
-            {events.length > 0 && (
-                <div className="inari-card-controls">
-                    <button type="button" className="inari-secondary inari-motion-toggle" aria-pressed={paused} onClick={() => setPaused((value) => !value)}>
-                        絵の動きを止める
-                    </button>
-                    {events.length > 1 && (
-                        <div className="inari-carousel-controls">
-                            <button type="button" className="inari-secondary" onClick={() => move(-1)} disabled={activeIndex === 0}>前へ</button>
-                            <button type="button" className="inari-secondary" onClick={() => move(1)} disabled={activeIndex >= events.length - 1}>次へ</button>
-                        </div>
-                    )}
+        <section ref={regionRef} className="inari-card-region" aria-label="記念日の一覧" onScroll={onScroll}>
+            {events.length > 1 && (
+                <div className="inari-carousel-controls">
+                    <button type="button" className="inari-secondary" onClick={() => move(-1)} disabled={activeIndex === 0}>前へ</button>
+                    <button type="button" className="inari-secondary" onClick={() => move(1)} disabled={activeIndex >= events.length - 1}>次へ</button>
                 </div>
             )}
-            {events.length > 0 ? (
-                <div className="inari-card-list-container">
+            <div ref={listContainerRef} className="inari-card-list-container">
+                {events.length > 0 ? (
                     <ol className="inari-card-list" ref={listRef} onScroll={onScroll}>
                         {events.map((event) => <li key={event.id}><EventCard event={event} /></li>)}
                     </ol>
-                    {pageTurn > 0 && <span className="inari-card-page-turn" key={pageTurn} aria-hidden="true" />}
-                </div>
-            ) : (
-                <p className="inari-empty">表示できる記念日はありません。</p>
-            )}
+                ) : (
+                    <p className="inari-empty">表示できる記念日はありません。</p>
+                )}
+                {events.length > 1 && decorationId !== undefined && (
+                    <span className="inari-card-page-turn" key={decorationId} aria-hidden="true" onAnimationEnd={finishDecoration} />
+                )}
+            </div>
             {unavailableEvents.length > 0 && (
                 <aside className="inari-unavailable" aria-labelledby="inari-unavailable-heading">
                     <h3 id="inari-unavailable-heading">日付を確認できなかった記念日</h3>

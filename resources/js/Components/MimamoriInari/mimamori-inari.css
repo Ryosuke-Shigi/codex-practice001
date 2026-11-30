@@ -22,10 +22,14 @@
     --inari-paper: #fff9ed;
     --inari-line: #e6b7cb;
     --inari-focus: #185886;
+    position: relative;
+    isolation: isolate;
     box-sizing: border-box;
     min-height: 100dvh;
     color: var(--inari-ink);
-    background: #fae7eb url('/images/mimamoriinari/backgrounds/storybook-paper.svg') center / cover fixed;
+    background:
+        url('/images/mimamoriinari/backgrounds/ribbon-accent.webp') center bottom / min(52%, 19rem) auto no-repeat,
+        #fae7eb url('/images/mimamoriinari/backgrounds/storybook-paper.svg') center / cover fixed;
     font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Yu Gothic', 'Meiryo', system-ui, sans-serif;
     padding: 12px clamp(12px, 3vw, 40px) 20px;
 }
@@ -35,9 +39,30 @@
     outline-offset: 3px;
 }
 
-.inari-page::after,
-.inari-card-page-turn::after {
+.inari-page::before,
+.inari-page::after {
     content: '';
+    position: absolute;
+    inset-block-end: 0;
+    z-index: -1;
+    width: clamp(5rem, 19vw, 14rem);
+    aspect-ratio: 1;
+    background: url('/images/mimamoriinari/backgrounds/flowers-left.webp') center / contain no-repeat;
+    opacity: 0.48;
+    pointer-events: none;
+}
+
+.inari-page::before {
+    inset-inline-start: 0;
+}
+
+.inari-page::after {
+    inset-inline-end: 0;
+    transform: scaleX(-1);
+}
+
+.inari-page-arrival,
+.inari-card-page-turn::after {
     inset: 0 0 0 auto;
     width: clamp(36px, 14%, 112px);
     border-radius: 55% 0 0 45%;
@@ -48,17 +73,9 @@
     opacity: 0;
 }
 
-.inari-page::after {
+.inari-page-arrival {
     position: fixed;
     z-index: 2;
-}
-
-.inari-page[data-document-hidden='true']::after,
-.inari-input:has(.inari-motion-toggle[aria-pressed='true'])::after,
-.inari-result:has(.inari-card-region[data-motion-paused='true'])::after,
-.inari-result[data-document-hidden='true'] .inari-card-page-turn,
-.inari-card-region[data-motion-paused='true'] .inari-card-page-turn {
-    visibility: hidden;
 }
 
 @keyframes inari-paper-turn {
@@ -67,59 +84,57 @@
 }
 
 .inari-header {
+    position: relative;
     width: min(100%, 540px);
+    aspect-ratio: 900 / 360;
     align-self: center;
     margin-inline: auto;
 }
 
-.inari-header h1 {
-    margin: 0;
-}
-
-.inari-header svg {
+.inari-header-art,
+.inari-header-art img {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
+    pointer-events: none;
+}
+
+.inari-header-art img {
+    object-fit: contain;
+}
+
+.inari-header-title,
+.inari-header-subtitle {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: max-content;
+    max-width: 86%;
+    margin: 0;
+    text-align: center;
+    font-weight: 700;
+    line-height: 1.08;
 }
 
 .inari-header-title {
-    fill: #522c50;
-    paint-order: stroke fill;
-    stroke: #fff6e5;
-    stroke-width: 3px;
-    stroke-linejoin: round;
-    font-weight: 700;
-    font-size: 69px;
-    letter-spacing: 3px;
+    top: 63%;
+    color: #522c50;
+    font-size: clamp(1.25rem, 7.25vw, 2.55rem);
+    letter-spacing: 0.025em;
+    text-shadow: 0 1px 2px #fff6e5;
+}
+
+.inari-result .inari-header-title {
+    top: 59%;
+    font-size: clamp(1.2rem, 6.25vw, 2.15rem);
 }
 
 .inari-header-subtitle {
-    fill: var(--inari-plum);
-    font-size: 42px;
-    font-weight: 700;
-}
-
-.inari-input .inari-header-art {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: inari-header-sway 8s ease-in-out infinite;
-    animation-play-state: paused;
-}
-
-.inari-input[data-motion-paused='false'] .inari-header-art {
-    animation-play-state: running;
-}
-
-@keyframes inari-header-sway {
-    25% { transform: translateY(-2px) rotate(-0.12deg); }
-    75% { transform: translateY(2px) rotate(0.12deg); }
-}
-
-.inari-input-controls {
-    display: flex;
-    justify-content: flex-end;
-    width: min(100%, 480px);
-    margin-inline: auto;
+    top: 79%;
+    color: var(--inari-plum);
+    font-size: clamp(1rem, 4.3vw, 1.45rem);
 }
 
 .inari-form {
@@ -233,8 +248,7 @@
     background: #632246;
 }
 
-.inari-secondary:hover:not(:disabled),
-.inari-secondary[aria-pressed='true'] {
+.inari-secondary:hover:not(:disabled) {
     background: #f8dcec;
 }
 
@@ -270,6 +284,7 @@
 .inari-result .inari-header {
     flex: none;
     width: min(100%, 430px);
+    aspect-ratio: 900 / 420;
 }
 
 .inari-result-summary,
@@ -309,18 +324,10 @@
     scrollbar-color: #b77194 #fff1ed;
 }
 
-.inari-card-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 8px;
-}
-
 .inari-carousel-controls {
     display: none;
     gap: 8px;
+    margin-bottom: 8px;
 }
 
 .inari-card-list {
@@ -333,19 +340,21 @@
 }
 
 .inari-card-list-container {
+    --inari-compact-card-width: 30rem;
     position: relative;
 }
 
 .inari-card-page-turn {
+    display: none;
     position: absolute;
     inset: 0;
     z-index: 1;
     overflow: hidden;
     pointer-events: none;
-    visibility: hidden;
 }
 
 .inari-card-page-turn::after {
+    content: '';
     position: absolute;
 }
 
@@ -372,8 +381,7 @@
     background: linear-gradient(155deg, #f9e6f3, #ffe7cc);
 }
 
-.inari-card-art img,
-.inari-card-art svg {
+.inari-card-art img {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -386,8 +394,13 @@
 }
 
 .inari-art-request {
+    object-fit: contain;
     opacity: 0;
     pointer-events: none;
+}
+
+.inari-art-request[data-loaded='true'] {
+    opacity: 1;
 }
 
 .inari-art-loading {
@@ -454,22 +467,6 @@
     margin: 4px 0 0 1.1em;
 }
 
-.inari-scene-detail {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: inari-detail-sway 3.6s ease-in-out infinite alternate;
-    animation-play-state: paused;
-}
-
-.inari-result[data-document-hidden='false'] .inari-card-region[data-motion-paused='false'] .inari-card-art[data-in-view='true'] .inari-scene-detail {
-    animation-play-state: running;
-}
-
-@keyframes inari-detail-sway {
-    from { transform: translate(0, 0) rotate(-2deg); }
-    to { transform: translate(3px, -4px) rotate(3deg); }
-}
-
 @media (min-width: 900px) and (orientation: landscape) {
     .inari-card-list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -486,16 +483,32 @@
         width: min(100%, 570px);
     }
 
-    .inari-header-title {
-        font-size: 58px;
+    .inari-header {
+        aspect-ratio: 900 / 130;
+    }
+
+    .inari-result .inari-header {
+        aspect-ratio: 900 / 160;
+    }
+
+    .inari-header-art img {
+        /* The compact originals use a centered 3:1 transparent canvas. */
+        object-fit: cover;
+    }
+
+    .inari-header-title,
+    .inari-result .inari-header-title {
+        top: 28%;
+        font-size: clamp(1.2rem, 4vw, 2rem);
+    }
+
+    .inari-result .inari-header-title {
+        left: 54%;
     }
 
     .inari-header-subtitle {
-        font-size: 28px;
-    }
-
-    .inari-input-controls {
-        width: min(100%, 690px);
+        top: 66%;
+        font-size: clamp(1rem, 2.7vw, 1.35rem);
     }
 
     .inari-form {
@@ -541,7 +554,7 @@
 
     .inari-card {
         grid-template-columns: minmax(0, 50%) minmax(0, 1fr);
-        max-width: 30rem;
+        max-width: var(--inari-compact-card-width);
         margin-inline: auto;
     }
 
@@ -551,22 +564,31 @@
     }
 
     .inari-card-page-turn {
-        visibility: visible;
+        display: block;
+        width: min(100%, var(--inari-compact-card-width));
+        margin-inline: auto;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 340px) {
+    .inari-result {
+        height: auto;
+        overflow: visible;
+    }
+
+    .inari-card-region {
+        container-type: normal;
+        overflow: visible;
+    }
+
+    .inari-card-art {
+        max-height: none;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .inari-input .inari-header-art,
-    .inari-scene-detail {
+    .inari-page-arrival,
+    .inari-card-page-turn::after {
         animation: none;
-    }
-
-    .inari-page::after,
-    .inari-card-page-turn {
-        visibility: hidden;
-    }
-
-    .inari-motion-toggle {
-        display: none;
     }
 }

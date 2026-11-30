@@ -1,6 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import InariHeader, { useDocumentHidden } from '../../Components/MimamoriInari/InariHeader';
+import InariHeader from '../../Components/MimamoriInari/InariHeader';
 import type { MimamoriInariIndexProps } from './types';
 
 type IndexProps = MimamoriInariIndexProps & {
@@ -8,7 +8,6 @@ type IndexProps = MimamoriInariIndexProps & {
 };
 
 export default function Index({ asOfDate, maxAgeYears, errors }: IndexProps) {
-    const headerRef = useRef<HTMLElement>(null);
     const formRef = useRef<HTMLFormElement>(null);
     const dateRef = useRef<HTMLInputElement>(null);
     const firstGenderRef = useRef<HTMLInputElement>(null);
@@ -17,25 +16,8 @@ export default function Index({ asOfDate, maxAgeYears, errors }: IndexProps) {
     const [birthDate, setBirthDate] = useState('');
     const [gender, setGender] = useState<'' | 'male' | 'female'>('');
     const [pending, setPending] = useState(false);
-    const [manualPause, setManualPause] = useState(false);
-    const [headerInView, setHeaderInView] = useState(() => typeof IntersectionObserver !== 'function');
-    const documentHidden = useDocumentHidden();
     const dateError = errors?.birth_date;
     const genderError = errors?.gender;
-
-    useEffect(() => {
-        if (!headerRef.current || typeof IntersectionObserver !== 'function') {
-            return;
-        }
-        const observer = new IntersectionObserver((entries) => {
-            const latestEntry = entries[entries.length - 1];
-            if (latestEntry) {
-                setHeaderInView(latestEntry.isIntersecting);
-            }
-        });
-        observer.observe(headerRef.current);
-        return () => observer.disconnect();
-    }, []);
 
     const clearInput = useCallback(() => {
         // A pagehide snapshot may precede React's next update.
@@ -104,18 +86,9 @@ export default function Index({ asOfDate, maxAgeYears, errors }: IndexProps) {
     }
 
     return (
-        <main
-            className="inari-page inari-input"
-            data-document-hidden={documentHidden}
-            data-motion-paused={manualPause || documentHidden || !headerInView}
-        >
+        <main className="inari-page inari-input">
             <Head title="みまもりイナリ" />
-            <InariHeader headerRef={headerRef} />
-            <div className="inari-input-controls">
-                <button type="button" className="inari-secondary inari-motion-toggle" aria-pressed={manualPause} onClick={() => setManualPause((paused) => !paused)}>
-                    絵の動きを止める
-                </button>
-            </div>
+            <InariHeader />
             <form ref={formRef} method="post" action="/mimamori-inari" className="inari-form" autoComplete="off" onSubmit={submit} aria-busy={pending}>
                 <p className="inari-catchcopy">ちいさな成長に、おおきなお祝いを。</p>
                 <p className="inari-intro">満{maxAgeYears}歳未満のお子さまの、これからの記念日を見つけよう。</p>
@@ -154,7 +127,7 @@ export default function Index({ asOfDate, maxAgeYears, errors }: IndexProps) {
                 <button className="inari-primary inari-submit" type="submit" disabled={pending}>記念日を見つける</button>
                 {pending && (
                     <p className="inari-loading" role="status">
-                        <img src="/images/mimamoriinari/loading/inari-loading.svg" alt="" />
+                        <img src="/images/mimamoriinari/loading/inari-loading.webp" alt="" width="256" height="256" />
                         記念日を探しています…
                     </p>
                 )}
