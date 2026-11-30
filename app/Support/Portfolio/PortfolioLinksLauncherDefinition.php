@@ -103,6 +103,19 @@ final class PortfolioLinksLauncherDefinition
             'background_color' => '#111827',
             'sphere_color' => '#f97316',
         ],
+        'mimamori-inari' => [
+            'link_key' => 'b0cbc855-8170-452f-85e9-fd636de3c288',
+            'title' => 'みまもりイナリ',
+            'description' => '満8歳未満のお子さまの、これからの行事と成長記念日を見つけるアプリです。',
+            'lucide_icon_name' => 'CalendarDays',
+            'background_color' => '#f5d9e3',
+            'sphere_color' => '#8ab7d0',
+            'selection_image_reference' => '/images/mimamoriinari/links-launcher/selection.svg',
+            'selection_image_poster_reference' => '/images/mimamoriinari/links-launcher/selection.svg',
+            'background_image_reference' => '/images/mimamoriinari/links-launcher/background.svg',
+            'background_image_poster_reference' => '/images/mimamoriinari/links-launcher/background.svg',
+            'icon_image_reference' => '/images/mimamoriinari/links-launcher/icon.svg',
+        ],
     ];
 
     /**
@@ -124,8 +137,10 @@ final class PortfolioLinksLauncherDefinition
             return null;
         }
 
-        return $projectId === 'logs'
-            ? '/projects/logs'
-            : '/projects?project='.rawurlencode($projectId).'&view=stages';
+        return match ($projectId) {
+            'logs' => '/projects/logs',
+            'mimamori-inari' => '/mimamori-inari',
+            default => '/projects?project='.rawurlencode($projectId).'&view=stages',
+        };
     }
 }
