@@ -2,7 +2,7 @@
 
 - Status: active
 - Scope: `Ryosuke-Shigi/codex-practice001` / MimamoriInari Domain + 暦adapter + HTTP + React UI / image assets
-- Last reviewed: 2026-12-01
+- Last reviewed: 2026-12-02
 
 ## 目的と現在の段階
 
@@ -61,15 +61,18 @@
 
 - `Index.tsx` は誕生日・性別の入力、POST送信と入力破棄を、`Result.tsx` は年齢・行事propsの表示と再入力を扱います。`InariHeader.tsx`、`MilestoneCards.tsx` と機能CSSは見出し・行事カード・局所motionを担います。
 - 入力は固定POST本文で送信します。HTML formにもPOST方式と固定actionを明示し、通常のInertia送信は `preserveState: false` です。共通sessionとCSRFを維持し、`useForm` / remember / storage / queryへ生年月日・性別を保存しません。派生結果の一時的な履歴と生入力は区別します。
+- 生年月日は年・月・日の3つの選択欄を使います。初期値はサーバーが渡すJSTの `asOfDate` と女の子です。`maxAgeYears` と既存の `addYearsNoOverflow` による満年齢判定に合わせ、未来日・満年齢上限以上・実在しない日付は候補に含めません。年月の変更後も有効な値は維持し、無効になった月日だけを候補範囲内へ補正します。送信本文は従来どおり `birth_date` と `gender` だけです。
+- 初期値と入力破棄後の空欄は区別します。送信開始・画面離脱時は選択値・DOM・既定選択を消し、送信完了だけを理由に初期値へ戻しません。送信開始前のキャンセルでは入力を維持します。BFCache復帰時は入力を消して固定URLへ空のGETを一度送り、`replace: true` / `preserveState: false` で最新のサーバー日付を取得するまで送信を止めます。通常の表示時には追加GETを送りません。再入力GETでは、その時点の本日と女の子を初期表示します。以下の過去の空欄・性別未選択という測定記録は、変更前の画面を対象とします。
 - 入力エラーは該当欄へ関連付け、最初のエラーへfocusします。結果headerは静的WebP画像を使い、アプリ名と副題を正確な可視HTML見出しとして一度ずつ示します。結果到着時は副題見出しへfocusし、その直下に年齢を示します。再入力は固定URLへのGETです。ブラウザーBackが必ず入力画面へ戻るとは扱いません。
 - 行事名、日付、順序、残日数、取得不能通知はBackendの公開propsを表示し、カード操作でその内容を並べ替えたり推測で補ったりしません。暦API欠損時も確定した行事を維持し、取得不能な月日や空一覧のカードは作りません。
-- 採用原版PNG25点を `public/images/mimamoriinari/` の既存6用途directoryへ採用し、原本を保全して40点のWebP表示用派生を追加しています。15行事はallowlistに基づく静的WebPで、960px版と480px版を用意し、IntersectionObserverで初回表示時に要求します。読み込み成功後は同じ画像を保ち、読み込み中・失敗時は既定の青狐SVGを表示します。
+- 採用原版PNG25点と40点のWebP派生を保全します。15行事はallowlistに基づく960px／480pxの静止WebPをIntersectionObserverで初回可視時に読み込みます。静止画像の読み込み中・失敗時は既定の青狐SVGを表示します。絵柄部分は `EventArtwork.tsx` が所有し、初回の可視区間に静止画像が読み込めた場合だけ `events/motion/` の対応する自己完結SVGを要求します。SVGは既採用WebPの画素を埋め込み、房・旗・豆・短冊・紅葉などの部位や、灯り・月などの内部照度だけを有限2600ms・1回変化させます。顔や原画を描き直さず、部位の原位置は同じ原画内の無地紙面を局所転用して補完します。15行事それぞれに480px／960pxのSVGと、原画SHA・部位・有限時間を記録するmanifestを用意します。
 - 入力heroは既存の `links-launcher/selection.webp` を同じURLのまま使います。装飾画像として空のaltと `contain` を指定し、縦画面ではフォーム上に200px、幅のある横画面ではフォーム横に220px、低い横画面では112pxで配置します。画像が取得できない場合は枠ごと除き、フォームを中央へ戻します。入力欄のstate・focus・送信処理は維持し、代替画像の追加要求は行いません。
-- 書体はFontsource配布のZen Maru Gothic 5.3.1から400/700をsame-originで配信し、OFL 1.1の `LICENSE.txt` を同梱します。実行時の外部font通信は追加しません。出典は[Fontsource](https://fontsource.org/fonts/zen-maru-gothic/about)と[Google Fonts原本](https://github.com/googlefonts/zen-marugothic)です。導入文は「ちいさな成長に、おおきなお祝いを。」です。
-- 入力・結果画面の停止ボタンと無限装飾motionは廃止しました。header、行事画像、背景は静止画です。到着時とcompact横表示での行事切替時の紙めくりは有限400msで、animationendと450msのfallback timerで片付けます。動きを減らす設定、document非表示、画面外、compact breakpoint、端末の向きが変わった場合は進行中の演出を終わらせ、復帰しても再生しません。OS設定そのものによる実動作は未確認です。844×390の実画面測定では、カード480pxに対し紙めくりも480px幅で中央に配置され、カードとの位置差は1px未満でした。装飾幅67.1875px、duration400ms、pointer-events:noneを確認し、完了後にDOMから消えました。カード送り演出はpointer操作を遮りません。Launcher用icon・selection・backgroundは既存SVG URLとviewBoxを維持し、各SVG内へ静的WebPを埋め込みます。実DB適用、Launcher登録、crop・navigation受入は後続です。
+- 書体はFontsource配布のZen Maru Gothic 5.3.1から400/700をsame-originで配信し、OFL 1.1の `LICENSE.txt` を同梱します。実行時の外部font通信は追加しません。出典は[Fontsource](https://fontsource.org/fonts/zen-maru-gothic/about)と[Google Fonts原本](https://github.com/googlefonts/zen-marugothic)です。入力の文言は「ちいさな成長に、おおきなお祝いを」「これからの記念日を見よう」です。
+- 入力・結果画面の停止ボタンと無限装飾motionは廃止しました。headerと背景は静止画です。絵柄内部の2600msの動きは、到着時・compact横表示の行事切替時に使う400msの紙めくりとは独立しています。絵柄SVGは読み込み完了まで静止画像の上へ表示せず、正常終了または2700msのfallback timerで除去します。初回可視区間を離れた場合、document非表示、動き軽減設定、取得失敗時も静止画像へ戻り、復帰・再表示で再演しません。最初から画面外なら待機し、IntersectionObserverがない場合は静止表示だけにします。SVG内の部位動作とUIの寿命制御を分け、外部SVGのイベントを画像要素から直接取得できるとは扱いません。紙めくりは有限400msで、animationendと450msのfallback timerで片付けます。動きを減らす設定、document非表示、画面外、compact breakpoint、端末の向きが変わった場合は進行中の演出を終わらせ、復帰しても再生しません。OS設定そのものによる実動作は未確認です。844×390の実画面測定では、カード480pxに対し紙めくりも480px幅で中央に配置され、カードとの位置差は1px未満でした。装飾幅67.1875px、duration400ms、pointer-events:noneを確認し、完了後にDOMから消えました。カード送り演出はpointer操作を遮りません。Launcher用icon・selection・backgroundは既存SVG URLとviewBoxを維持し、各SVG内へ静的WebPを埋め込みます。実DB適用、Launcher登録、crop・navigation受入は後続です。
 - mobile縦・tablet縦は1列、tablet横・PCは最大幅付き2列、compactなmobile横は横スクロールと有限の前後操作です。過去の5 viewport確認は、その時点のUIを対象とする履歴です。画像差替え後は入力・結果両Pageを全5 viewportで確認し、全10 viewの横幅overflowはありませんでした。390/768幅で1列、1024/1440幅で2列、844×390でカード480px中央配置を実測しました。再入力GET後の生年月日欄は空で性別選択なし、console errorは0件、Zen Maru Gothic 700のdocument.fonts.checkはtrueでした。OSの動き軽減設定での実動、touch操作、Formal Browser受入、Launcherでの画像crop/navigation確認は未実施です。
 - 入力heroの用途変更後は、入力画面を390×844、844×390、768×1024、1024×768、1440×900で確認し、全5 viewで横overflowがなく、青狐全体とフォームが表示されました。390×844では入力・結果への遷移・結果見出しfocus・再入力GET後の日付空欄と性別未選択を確認しました。結果画面の全5 viewportを今回再検証したことは意味しません。通常Browserのconsole errorは0件でした。
 - Pageテストは `Components/MimamoriInari/__tests__/` に置きます。既存のPages探索にテストを配信ページとして含めないため、Pageの隣へは置きません。入力hero追加後の対象UIテスト32件は成功しました。画像失敗時にhero枠が消え、入力済みの日付・性別・focusと送信処理を保つ回帰ケースを含みます。JavaScript全体74ファイル・524テストも `--maxWorkers=2` で成功し、型検査とproduction buildも成功しました。既定並列数での全体実行では既存LinksLauncher integration testが20秒timeoutになり、単独実行では通過しましたが、負荷との因果関係は確定していません。PHP637 tests / 6742 assertionsはBackend変更のない過去の結果で、今回再実行していません。通常Browserの実測とFormal Browser受入は別の証拠です。
+- 年月日選択・初期値・文言の追加後は、入力画面25テスト、JavaScript全体75ファイル・554テスト、型検査とproduction buildが成功しました。閏日・2100年・可変年齢上限の候補、月日補正、POST形、送信・離脱時の破棄、BFCacheイベント処理をテストしています。通常Browserでは380×844、390×844、844×390、1280×720で3欄のラベルと高さ44px、年→月→日のTab移動、横overflowなし、文言と初期値を確認しました。390×844では候補操作から結果表示、絵柄SVGの読み込みと有限終了、再入力GET後の本日・女の子を確認し、console error / warningとHTTP errorは0件でした。実際のBFCache格納・復帰、OS設定、touch、読み上げ音声はこの追加確認では未測定です。復帰GETが失敗した場合は空欄・送信不可を維持し、明示的な再読み込みか新しいGETで回復します。
 
 ## 素材・画面・作品登録の追加ロードマップ
 
@@ -93,7 +96,7 @@
 
 ### 採用済みの制作判断と後続の未決事項
 
-- `mascot/`、`headers/`、`events/`、`backgrounds/`、`loading/`、`links-launcher/` の既存6下位directoryを維持します。独立した選択アニメーションは採用せず、Launcher画像と背景は既存SVG参照の中へ静止WebPを保持します。
+- `mascot/`、`headers/`、`events/`、`backgrounds/`、`loading/`、`links-launcher/` の既存6下位directoryを維持します。絵柄の動作用SVG派生とmanifestは `events/motion/` へ追加し、既存PNG・WebPを上書きしません。独立した選択アニメーションは採用せず、Launcher画像と背景は既存SVG参照の中へ静止WebPを保持します。
 - 採用原版PNG25点と40点のWebP表示用派生を追加しました。既定の青狐と紙面は既存SVGを維持します。入力heroは本人承認により採用済みのLauncher選択画像を再利用し、新しい素材は追加していません。別途生成済み原版の保全・受領は、この製品組込みと分けて残件とします。PNG/WebPの静止比較では新たな指摘はありません。入力hero追加前の入力・結果10画面の独立した静止確認ではHigh / Mediumの指摘はなく、390×844で再入力リンクの末尾1文字が折り返すLowの任意改善候補があります。入力hero追加後の5入力画面と390×844の結果画面の独立した静止確認でも、新たな指摘はありません。独立担当による追加前後の画像現物の直接比較は未成立です。アニメーションの美しさ・滑らかさ・自然さは判定していません。OSの動き軽減・touch・Formal Browser、およびLauncher内crop/navigation受入は残っています。
 - `projectId=mimamori-inari`、作品UUID `b0cbc855-8170-452f-85e9-fd636de3c288`、`/mimamori-inari` への直結、および定義上の9件目としての追加は採用し実装済みです。priorityは既存定義を変更せず、新規項目を9番目に置きます。実DBへの反映と公開順の実測は未実施です。
 
