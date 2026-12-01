@@ -13,6 +13,8 @@ use Tests\TestCase;
 
 class PortfolioLinksLauncherSeederTest extends TestCase
 {
+    private const MIMAMORI_INARI_LINK_KEY = 'b0cbc855-8170-452f-85e9-fd636de3c288';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -34,7 +36,7 @@ class PortfolioLinksLauncherSeederTest extends TestCase
     {
         $this->seed(PortfolioLinksLauncherSeeder::class);
 
-        // 現行ProjectHub/projectData.tsの表示順と既存遷移先を保つ。
+        // 既存8作品の順・遷移先・UUIDを保ち、みまもりイナリを末尾へ追加する。
         $titles = [
             'API Discovery Hub',
             'DanceShortsRadar',
@@ -44,6 +46,7 @@ class PortfolioLinksLauncherSeederTest extends TestCase
             '工事発注管理',
             'イベント・カードカレンダー',
             'アプリログ',
+            'みまもりイナリ',
         ];
         $destinations = [
             '/projects?project=api-discovery-hub&view=stages',
@@ -54,6 +57,18 @@ class PortfolioLinksLauncherSeederTest extends TestCase
             '/projects?project=construction-order&view=stages',
             '/projects?project=event-card-calendar&view=stages',
             '/projects/logs',
+            '/mimamori-inari',
+        ];
+        $linkKeys = [
+            'fc17a8ad-71ee-4267-9b13-199de53588bd',
+            '85120ed9-0e99-4ebd-b718-79d2ec92afae',
+            '2c5862b2-2d33-44dc-96e9-774258515151',
+            '0005d739-0dbd-451b-a0bf-85391fd2ca52',
+            'da18de98-536e-400e-b43c-ec62eea8a101',
+            '750108e6-c508-427a-9470-fa3772d4b8e2',
+            '37f167be-6f93-48eb-9385-edfaa5d88b8c',
+            '0f174154-65ed-4747-8fda-6ebb25057468',
+            self::MIMAMORI_INARI_LINK_KEY,
         ];
         $radarLink = Link::query()->where('title', 'DanceShortsRadar')->sole();
         $analyzerLink = Link::query()->where('title', 'DanceShortsAnalyzer')->sole();
@@ -66,6 +81,7 @@ class PortfolioLinksLauncherSeederTest extends TestCase
                 ->where('selectedLinkKey', $radarLink->link_key)
                 ->has('linkList.links', count($titles))
                 ->where('linkList.links', fn ($links): bool => array_column($links->all(), 'destinationUrl') === $destinations
+                    && array_column($links->all(), 'linkKey') === $linkKeys
                     && array_column(array_column($links->all(), 'displayValues'), 'title') === $titles)
                 ->where('linkList.links.5.displayValues.selectionDisplayType', 'sphere')
                 ->where('linkList.links.5.displayValues.backgroundColor', '#12201c')
@@ -80,6 +96,20 @@ class PortfolioLinksLauncherSeederTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $props) => $props
                 ->where('selectedLinkKey', $analyzerLink->link_key)
+                ->etc()
+            );
+    }
+
+    public function test_an_unknown_project_keeps_the_existing_first_link_selection(): void
+    {
+        $this->assertNull(PortfolioLinksLauncherDefinition::linkKeyForProject('unknown-project'));
+        $this->assertNull(PortfolioLinksLauncherDefinition::destinationUrlForProject('unknown-project'));
+        $this->seed(PortfolioLinksLauncherSeeder::class);
+
+        $this->get('/portfolio/links-launcher?project=unknown-project')
+            ->assertOk()
+            ->assertInertia(fn (Assert $props) => $props
+                ->where('selectedLinkKey', 'fc17a8ad-71ee-4267-9b13-199de53588bd')
                 ->etc()
             );
     }
@@ -145,6 +175,50 @@ class PortfolioLinksLauncherSeederTest extends TestCase
         $this->assertNull(Link::query()->where('title', 'Japan Quake Wave Map')->sole()->background_effect_name);
     }
 
+    public function test_mimamori_inari_is_selected_with_its_adopted_static_assets(): void
+    {
+        $this->seed(PortfolioLinksLauncherSeeder::class);
+
+        $assetRoot = '/images/mimamoriinari/links-launcher/';
+        $selection = $assetRoot.'selection.svg';
+        $background = $assetRoot.'background.svg';
+        $icon = $assetRoot.'icon.svg';
+
+        $this->get('/portfolio/links-launcher?project=mimamori-inari')
+            ->assertOk()
+            ->assertInertia(fn (Assert $props) => $props
+                ->where('selectedLinkKey', self::MIMAMORI_INARI_LINK_KEY)
+                ->where('linkList.links.8.linkKey', self::MIMAMORI_INARI_LINK_KEY)
+                ->where('linkList.links.8.destinationUrl', '/mimamori-inari')
+                ->where('linkList.links.8.displayValues.selectionDisplayType', 'image')
+                ->where('linkList.links.8.displayValues.selectionImageSource', $selection)
+                ->where('linkList.links.8.displayValues.selectionImagePosterSource', $selection)
+                ->where('linkList.links.8.displayValues.backgroundImageSource', $background)
+                ->where('linkList.links.8.displayValues.backgroundImagePosterSource', $background)
+                ->where('linkList.links.8.displayValues.iconImageSource', null)
+                ->etc()
+            );
+
+        $link = Link::query()->where('link_key', self::MIMAMORI_INARI_LINK_KEY)->sole();
+        $this->assertSame($icon, $link->icon_image_reference);
+        foreach ([$selection, $background, $icon] as $source) {
+            $this->assertFileExists(public_path(ltrim($source, '/')));
+        }
+
+        // 選択画像がない場合だけ、同梱アイコンを公開する既存の代替表示を確認する。
+        $link->update(['selection_image_reference' => null]);
+        $this->get('/portfolio/links-launcher?project=mimamori-inari')
+            ->assertOk()
+            ->assertInertia(fn (Assert $props) => $props
+                ->where('selectedLinkKey', self::MIMAMORI_INARI_LINK_KEY)
+                ->where('linkList.links.8.displayValues.selectionDisplayType', 'sphere')
+                ->where('linkList.links.8.displayValues.selectionImageSource', null)
+                ->where('linkList.links.8.displayValues.selectionImagePosterSource', null)
+                ->where('linkList.links.8.displayValues.iconImageSource', $icon)
+                ->etc()
+            );
+    }
+
     public function test_reseeding_preserves_keys_unchanged_timestamps_and_soft_deleted_records(): void
     {
         $this->seed(PortfolioLinksLauncherSeeder::class);
@@ -152,6 +226,7 @@ class PortfolioLinksLauncherSeederTest extends TestCase
         $launcher = LinksLauncher::query()->where('links_launcher_key', PortfolioLinksLauncherDefinition::LINKS_LAUNCHER_KEY)->sole();
         $removedLink = $launcher->links()->where('title', 'LumiLab')->sole();
         $removedLink->delete();
+        $launcher->links()->where('title', '工事発注管理')->sole()->update(['is_visible' => false]);
         $customLink = $launcher->links()->create(['title' => '初期定義外のLink']);
         $launcher->delete();
         $previousState = $this->linkState($launcher);
@@ -166,8 +241,8 @@ class PortfolioLinksLauncherSeederTest extends TestCase
         }
 
         $this->assertDatabaseCount('links_launchers', 1);
-        $this->assertDatabaseCount('link_pages', 8);
-        $this->assertDatabaseCount('links', 9);
+        $this->assertDatabaseCount('link_pages', 9);
+        $this->assertDatabaseCount('links', 10);
         $this->assertSame($previousState, $this->linkState($launcher));
         $this->assertSame($previousLauncherUpdate, $launcher->refresh()->getRawOriginal('updated_at'));
         $this->assertSame($previousLauncherDeletion, $launcher->getRawOriginal('deleted_at'));
@@ -203,7 +278,7 @@ class PortfolioLinksLauncherSeederTest extends TestCase
             'deleted_at' => null,
         ]);
         $this->assertDatabaseCount('links_launchers', 1);
-        $this->assertDatabaseCount('links', 8);
+        $this->assertDatabaseCount('links', 9);
         $previousState = $this->linkState($launcher);
         $previousLauncherUpdate = $launcher->refresh()->getRawOriginal('updated_at');
         $previousLauncherDeletion = $launcher->getRawOriginal('deleted_at');
@@ -220,7 +295,35 @@ class PortfolioLinksLauncherSeederTest extends TestCase
         $this->assertSame($previousLauncherDeletion, $launcher->getRawOriginal('deleted_at'));
     }
 
-    /** @return array<string, array{id: int, updatedAt: string, deletedAt: ?string}> */
+    public function test_reseeding_does_not_republish_a_hidden_or_deleted_mimamori_inari_link(): void
+    {
+        $this->seed(PortfolioLinksLauncherSeeder::class);
+
+        $this->assertDatabaseHas('links', ['link_key' => self::MIMAMORI_INARI_LINK_KEY, 'is_visible' => true]);
+        $launcher = LinksLauncher::query()->where('links_launcher_key', PortfolioLinksLauncherDefinition::LINKS_LAUNCHER_KEY)->sole();
+        $link = $launcher->links()->where('link_key', self::MIMAMORI_INARI_LINK_KEY)->sole();
+        $link->update(['is_visible' => false]);
+        $hiddenState = $this->linkState($launcher);
+
+        $this->travel(1)->hour();
+        try {
+            $this->seed(PortfolioLinksLauncherSeeder::class);
+            $this->assertSame($hiddenState, $this->linkState($launcher));
+
+            $link->delete();
+            $deletedState = $this->linkState($launcher);
+            $this->travel(1)->hour();
+
+            $this->seed(PortfolioLinksLauncherSeeder::class);
+            $this->assertSame($deletedState, $this->linkState($launcher));
+        } finally {
+            $this->travelBack();
+        }
+
+        $this->assertSoftDeleted($link);
+    }
+
+    /** @return array<string, array{id: int, updatedAt: string, deletedAt: ?string, visible: bool}> */
     private function linkState(LinksLauncher $launcher): array
     {
         return $launcher->links()
@@ -232,6 +335,7 @@ class PortfolioLinksLauncherSeederTest extends TestCase
                     'id' => $link->getKey(),
                     'updatedAt' => $link->getRawOriginal('updated_at'),
                     'deletedAt' => $link->getRawOriginal('deleted_at'),
+                    'visible' => $link->is_visible,
                 ],
             ])
             ->all();

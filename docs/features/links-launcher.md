@@ -65,7 +65,7 @@ Migrationは `database/migrations/2026_11_23_000000_create_links_lanchar_tables.
 | resources/js/Components/ProjectHub/projectSelectInitialization.ts | 初期Pageが `Projects/Select` の場合に、初回navigate完了まで旧一覧の互換訪問を待機する |
 | resources/js/Pages/Projects/Select.tsx | 旧一覧URLと段階URLの互換入口。旧一覧は実URLを検査して最新Portfolio propsを取得し、段階URLは段階画面を構成する |
 | app/Http/Controllers/Portfolio/PortfolioProjectEntryController.php | Portfolio本体と旧作品IDを共通入力へ変換 |
-| app/Support/Portfolio/PortfolioLinksLauncherDefinition.php | 初期UUID・現行8項目・実URL・素材対応 |
+| app/Support/Portfolio/PortfolioLinksLauncherDefinition.php | 初期UUID・定義9項目・実URL・素材対応 |
 | database/seeders/PortfolioLinksLauncherSeeder.php | 初期定義の反映・明示UUIDの論理削除 |
 
 URL解決はLinkDestinationUrlResolverに対するLinksLauncherDestinationUrlResolverとPageDestinationUrlResolverのポリモーフィズム。前者は取得済みUUIDからnamed routeを生成、後者は保存URLを返す。DBを再取得しない。未設定・削除先はNULL。page URLはルート相対またはHTTP(S)を許可し、制御文字・バックスラッシュ・プロトコル相対・他schemeを返さない。
@@ -75,7 +75,7 @@ URL解決はLinkDestinationUrlResolverに対するLinksLauncherDestinationUrlRes
 propsはlinksLauncher、selectedLinkKey、linkList.links、navigation.topUrl。LinkDTOはlinkKey、解決済みdestinationUrl、displayValues。表示フラグ・内部ID・参照ID・生の日時・ModelをReactへ渡さず、DTOとReactで取得・再ソート・URL生成をやり直さない。
 サイトTOPはサイト側のDIで指定し、現在のPortfolioでは名前付きwelcomeルートの相対URLを使う。共通本体はnavigation.topUrlを受け取り、PortfolioのURLを固定しない。TOPの指定をDB・query・referrer・履歴から推測しない。
 選択画像を最優先する。シングルビューの画像表示では球体・重ねアイコン・球体影を出さず、矩形領域にcontainで全景を表示する。カルーセルの選択画像は選択球を満たす円形clip内に中央coverで表示し、画像のcropを許容する。控えめな前面ハイライトと輪郭はカルーセル画像にだけ適用し、タイトルfallbackには適用しない。画像なしの球体では従来のsphereColor・sphereShadowColor・alpha・gradientを維持する。画像がない場合は指定色か一覧単位の補完色、アイコン画像・指定Lucide・既定Linkアイコンの順に使う。カルーセルのiconImageは約70%、Lucideと既定Linkアイコンは約80%をcontain表示する。補完タイトル・色・影・既定値をDBへ書き戻さない。
-素材はpublic/images/links-launcher/portfolio/<作品ID>/に同梱。4作品の選択画像は高解像度の透過PNGを埋め込んだ自己完結SVGで、4秒周期の浮遊または棒グラフの動きを補間する。背景は従来のGIF、アイコンは透過PNGを維持する。動きを減らす設定では、同じ画角・素材を使いアニメーション要素を含まない明示されたSVG静止版へ切り替え、浮遊・タイピング・背景演出を止める。背景の静止版は従来のPNGを使う。ファイル名から静止版を推測しない。主画像なしなら静止版だけで画像表示を有効にしない。
+従来4作品の素材はpublic/images/links-launcher/portfolio/<作品ID>/に同梱し、各作品の既存SVG/GIF/PNGと静止版の契約を維持します。みまもりイナリの素材rootはpublic/images/mimamoriinari/links-launcher/で、icon 512px・selection 800px・background 1600×900pxの静止SVGを使い、selection/backgroundは同じ静止ファイルをposter参照にも指定します。
 隣接プレビューは静止版を優先し、通常設定で静止版がなければ主画像を使う。動きを減らす設定で静止版がなければ、枠内の静的タイトルを表示する。
 シングルビューの選択画像は矩形containで全景を保ち、説明は暗い下地で可読性を確保。シングルビューの画像なし表示は現行配色・標準球体・Lucideを使う。
 選択中の説明は前面・下部の独立レイヤーに置き、作品ボタン・左右矢印の配置領域には説明量に依存しない余白を確保する。同じ画面サイズでは説明なし・短文・複数行や文字送り中の行数で操作位置を変えない。長文は改行を保った欄内の縦スクロールで全文を読めるようにし、説明欄にはキーボードでも移動できる。説明欄内のタッチ操作を作品切替へ伝播させない。
@@ -96,7 +96,7 @@ asset version更新からの復帰は、旧・正式URLのいずれも最新の�
 
 ## 初期データと削除
 
-初期定義のUUIDを入口・互換対応・Seederで共有し、毎回生成しない。Seederは削除済みを含め同じUUIDで照合し、内容不変なら保存しない。削除済みを自動復元せず、定義からの欠落を削除命令にしない。
+初期定義のUUIDを入口・互換対応・Seederで共有し、毎回生成しない。現行Portfolio定義は従来8件にみまもりイナリを加えた9件です。全Portfolio Seederは定義の9件を順に処理し、削除済みを含め同じUUIDで照合します。内容不変なら保存せず、削除済みを自動復元せず、定義からの欠落を削除命令にしません。新品の空DBでは全9件を初期化できます。既存DBへみまもりイナリだけを追加するときは、既存値を再設定する全Portfolio Seederを使わず、専用Seederを明示実行します。専用Seederは `DatabaseSeeder` や既存Seederから自動呼び出しされません。
 削除はDefinitionのDELETED_LINK_KEYS / DELETED_LINKS_LAUNCHER_KEYSへUUIDを明示（初期空）。Seederへ値として指定した場合も未削除の対象だけを論理削除し、既に削除済みの日時・所属を再実行で変えない。管理画面・外部API・Queue・Job・Schedulerは追加しない。
 
 ## 検証と適用
@@ -105,7 +105,7 @@ asset version更新からの復帰は、旧・正式URLのいずれも最新の�
 
 - tests/Feature/LinksLauncher/LinksLauncherSchemaTest.php: 制約・UUID・削除境界。
 - tests/Feature/LinksLauncher/ShowLinksLauncherTest.php: HTTP・props・所属・順序・状態・URL・補完・両入口のサイトTOP注入と差し替え。
-- tests/Feature/LinksLauncher/PortfolioLinksLauncherSeederTest.php: 初期8項目・素材・再実行・明示削除。
+- tests/Feature/LinksLauncher/PortfolioLinksLauncherSeederTest.php: 従来の初期8項目・素材・再実行・明示削除。
 - tests/Unit/LinksLauncher/LinkDisplayResolverTest.php: 一覧単位の補完色・指定色の保持・画像の除外。
 - resources/js/Components/LinksLauncher/linksLauncherCarouselLayout.test.ts: 指定された低いstageの5条件と実測したstage高の組み合わせで操作点遮蔽条件を検査し、評価対象の球中心と従来配置で可視・操作できた球内上下左右点の維持、単調・周期的なC1位置写像、微小resize、0/1件と球appearanceを確認する。
 - resources/js/Components/LinksLauncher/LinksLauncherView.test.tsx: 初期カルーセル・方式切替と保持範囲・球の直接選択と回転終了・空と循環・入力とfocus・素材と静止版・通常HTML遷移と他通信への非干渉・購読解除・サイト指定TOPと履歴の戻るの重複判定・説明欄へのキーボード到達と可視本文・タッチ操作の分離を検査する。カルーセルでは最大scale 3.2と回転途中のscale、従来のopacity、実画像へのmodifierと静止fallback、シングルビューへのmodifier非適用、未計測時のCSS配置と同一計測の安定性、回転中resizeでの角度・選択・focus維持、single時の計測解除と遅延通知の無効化を確認する。
@@ -129,12 +129,26 @@ asset version更新からの復帰は、旧・正式URLのいずれも最新の�
 
 全Migrationと起動の検証は隔離した空DBで行う。既存DBで全Migration・fresh・refresh・resetを検証目的に実行しない。旧DBの検証は固定旧版から作った別のfixtureで行い、新規作成後と同じ最終スキーマ、全保存値、論理削除、画像prefix更新、途中停止からの明示再開、再実行時の無変更を照合する。画像参照は削除済み行を含む限定prefix更新とし、通常Seederで日時を書き換えない。
 
-以下は未適用環境向けの対象Migrationと専用Seederの操作例。実際の本番適用は別確認・別権限で行い、Seederは本人が担当する。
+以下は適用先に応じたMigrationとSeederの操作例です。production Seederは本人が担当し、本番適用は別確認・別権限で行います。みまもりイナリの専用Seederは実DBへ未適用です。
+
+### 新品の空DBを初期化する場合
+
+全Portfolio定義9件を登録します。Migration未適用なら先に次のMigrationを実行します。
 
 ```sh
 docker compose exec php-fpm php artisan migrate --path=database/migrations/2026_11_23_000000_create_links_lanchar_tables.php --step
 docker compose exec php-fpm php artisan db:seed --class=PortfolioLinksLauncherSeeder
 ```
+
+### 既存DBへみまもりイナリだけを追加する場合
+
+既存値を再設定する全Portfolio Seederは実行せず、専用Seederを明示します。これは実DBへまだ実行していません。
+
+```sh
+docker compose exec php-fpm php artisan db:seed --class=MimamoriInariPortfolioLinkSeeder
+```
+
+専用Seederは単一transactionでLauncher行をlockし、既存8件の存在と所属、新規UUID・URLの衝突を確認します。新規Linkの追加条件は、既存の公開中・未削除行すべてでpriorityが非NULLかつ9未満であり、priorityとupdated_atの両方が一致する完全同順位の組がないことです。priorityの負値・0も条件を満たします。非公開・削除済み行のpriorityはこの判定から除外して保持します。新規LinkとPageの2件だけをINSERTし、旧行のUPDATE・削除・復元はしません。既存の本作Linkが定義どおりなら、末尾条件を再判定せず無変更で終了します。MySQLのURL列はunique制約ではなく、並行writer不在の確認も必要です。SQLiteの隔離テストだけでは実DBのlock動作を証明しません。適用前後の照合と実DB確認は別工程です。
 
 upは新規3テーブル、downは逆順に削除。MySQL DDLはautocommitのため、失敗時は部分適用を確認してから復旧を判断する。投入後のrollbackはデータを失うので自動実行しない。本番の環境・適用手順は別確認で、Seederは本人が担当する。
 Browserの描画・履歴・モバイルはコードと単体テストだけでは合格としない。組込みBrowserの観測、Formal Browser evidence、本人確認を区別し、未取得を成功扱いしない。

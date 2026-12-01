@@ -51,6 +51,8 @@ use App\Repositories\Earthquake\JmaEarthquakeDetailXmlRepository;
 use App\Repositories\Earthquake\JmaEarthquakeXmlRepository;
 use App\Repositories\LinksLauncher\LinksLauncherRepository;
 use App\Repositories\LinksLauncher\LinksLauncherRepositoryInterface;
+use App\Repositories\MimamoriInari\CalendarRepositoryInterface;
+use App\Repositories\MimamoriInari\ShirugearCalendarRepository;
 use App\Repositories\Operations\ServerHealth\DiskUsageRepository;
 use App\Repositories\Operations\ServerHealth\DiskUsageRepositoryInterface;
 use App\Repositories\Operations\ServerHealth\MySqlUsageRepository;
@@ -89,6 +91,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ApiCatalogCacheRepositoryInterface::class, ApiCatalogCacheRepository::class);
         $this->app->bind(ApiCatalogNoteRepositoryInterface::class, ApiCatalogNoteRepository::class);
         $this->app->bind(ApiCatalogSyncStatusRepositoryInterface::class, ApiCatalogSyncStatusRepository::class);
+
+        $this->app->bind(CalendarRepositoryInterface::class, ShirugearCalendarRepository::class);
 
         /*
          * ApiPreview 側は開発補助画面専用の依存です。
