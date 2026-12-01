@@ -1,0 +1,780 @@
+{
+  "schemaVersion": 1,
+  "type": "adopted-source-pixel-svg-motion",
+  "durationMs": 2600,
+  "repeatCount": 1,
+  "eventCount": 15,
+  "assetCount": 30,
+  "totalBytes": 3444460,
+  "sourcePolicy": "Existing adopted 480/960 WebP bytes embedded without raster redraw. Original PNG/WebP files unchanged.",
+  "events": [
+    {
+      "key": "oshichiya",
+      "subject": "赤い房",
+      "durationMs": 2600,
+      "repeatCount": 1,
+      "parts": [
+        {
+          "id": "tassels",
+          "shape": "<rect x=\"309\" y=\"83\" width=\"25\" height=\"34\"/>",
+          "kind": "rotate",
+          "pivot": [
+            321.2,
+            86.8
+          ],
+          "values": [
+            0,
+            2,
+            -1.4,
+            0
+          ],
+          "sample": [
+            294,
+            105,
+            8,
+            8
+          ],
+          "maskStrategy": "source-color-alpha, local closing 1.2px; clear dilation 1.0px; original RGB unchanged"
+        }
+      ],
+      "variants": [
+        {
+          "path": "oshichiya-480.svg",
+          "width": 480,
+          "height": 320,
+          "bytes": 35927,
+          "sha256": "d0ee56e9234c9b45c1a6d063ce39df23e26a2d79d40b952f2ebaacc7dc535041",
+          "source": "oshichiya-480.webp",
+          "sourceSHA256": "e7b961ca05b4b0f8c1a26371710e2967c91bdae4dc61d9d512a36ebe86a0b24d",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 2
+        },
+        {
+          "path": "oshichiya.svg",
+          "width": 960,
+          "height": 640,
+          "bytes": 131891,
+          "sha256": "8bf35fa97fe0c94edd9d496eac131d56ff75de2e89ae4ba4bb07a206119d0de2",
+          "source": "oshichiya.webp",
+          "sourceSHA256": "b82164c7e36467a3a5a5774f7f596142519e63b8522fdaf99010522413910165",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 2
+        }
+      ]
+    },
+    {
+      "key": "omiyamairi",
+      "subject": "灯籠の灯り",
+      "durationMs": 2600,
+      "repeatCount": 1,
+      "parts": [
+        {
+          "id": "lantern",
+          "shape": "<path d=\"M386.2 141.2H394.8V146.6H386.2Z M397.3 141.2H405.5V146.6H397.3Z M408 141.2H415.7V146.6H408Z M386.2 150H394.8V164H386.2Z M397.3 150H405.5V164H397.3Z M408 150H415.7V164H408Z\"/>",
+          "kind": "glow",
+          "peak": 1.2
+        }
+      ],
+      "variants": [
+        {
+          "path": "omiyamairi-480.svg",
+          "width": 480,
+          "height": 320,
+          "bytes": 55561,
+          "sha256": "5215e265e7261a410a42341d63b2212669ecf32ec38947cf2584e6ced7bb5b7c",
+          "source": "omiyamairi-480.webp",
+          "sourceSHA256": "456d5ee9ce9d43213e67257bad974f31f97a558d8a8c094c275113fd1c4ddc9c",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 4
+        },
+        {
+          "path": "omiyamairi.svg",
+          "width": 960,
+          "height": 640,
+          "bytes": 198425,
+          "sha256": "56486b4f2478bea146d8af0ce5d5bc978d629fae07e46576c43994121f742605",
+          "source": "omiyamairi.webp",
+          "sourceSHA256": "fc55d8b5dc98dd0fe08ff24383ed60e9cc5059c2426aa70a6b8aada5e037534b",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 4
+        }
+      ]
+    },
+    {
+      "key": "okuizome",
+      "subject": "喜びの金色線",
+      "durationMs": 2600,
+      "repeatCount": 1,
+      "parts": [
+        {
+          "id": "joy-lines",
+          "shape": "<rect x=\"224.5\" y=\"33.5\" width=\"49\" height=\"52\"/>",
+          "kind": "scale",
+          "pivot": [
+            235,
+            81
+          ],
+          "values": [
+            1,
+            1.08,
+            0.99,
+            1
+          ],
+          "sample": [
+            280,
+            63,
+            8,
+            8
+          ],
+          "maskStrategy": "source-color-alpha, local closing 1.2px; clear dilation 1.0px; original RGB unchanged"
+        }
+      ],
+      "variants": [
+        {
+          "path": "okuizome-480.svg",
+          "width": 480,
+          "height": 320,
+          "bytes": 52581,
+          "sha256": "47d2236f785614d50b0ea5293e38242beb17d725c49bb632787cf1f089a1ce55",
+          "source": "okuizome-480.webp",
+          "sourceSHA256": "80dc96a163197aced2ae6c3704e2973f11e3efe28e9923cab3d37716327997e1",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 2
+        },
+        {
+          "path": "okuizome.svg",
+          "width": 960,
+          "height": 640,
+          "bytes": 190137,
+          "sha256": "f404dcdb176a833242b973d83effccac5c41d03fe71c683f4ee3665c45f9d28d",
+          "source": "okuizome.webp",
+          "sourceSHA256": "d2d455ef56d659e48195b7c200c678f822ac5ce04b4d5978939ca595ddfd5732",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 2
+        }
+      ]
+    },
+    {
+      "key": "half_birthday",
+      "subject": "三角旗",
+      "durationMs": 2600,
+      "repeatCount": 1,
+      "parts": [
+        {
+          "id": "flag",
+          "shape": "<rect x=\"270\" y=\"14\" width=\"27\" height=\"35\"/>",
+          "kind": "rotate",
+          "pivot": [
+            283.9,
+            22.1
+          ],
+          "values": [
+            0,
+            2,
+            -1.5,
+            0
+          ],
+          "sample": [
+            282,
+            92,
+            9,
+            8
+          ],
+          "maskStrategy": "source-color-alpha, local closing 1.2px; clear dilation 1.0px; original RGB unchanged"
+        }
+      ],
+      "variants": [
+        {
+          "path": "half_birthday-480.svg",
+          "width": 480,
+          "height": 320,
+          "bytes": 44832,
+          "sha256": "b0370f3a2212df0c0fe6261c01786b56be1b1f19a28f8d9e4f065f18ccbf1cf9",
+          "source": "half_birthday-480.webp",
+          "sourceSHA256": "956d4a0c8902abae77ede35c3aa53dcbc403b972867e0d880f57505368035086",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 2
+        },
+        {
+          "path": "half_birthday.svg",
+          "width": 960,
+          "height": 640,
+          "bytes": 154276,
+          "sha256": "d73dcc3568f256cb3ae0365fdd4f1aff166689229fedaaee0610fe5899dabd20",
+          "source": "half_birthday.webp",
+          "sourceSHA256": "aa852c1088e82c20933043b62b0e1a685ad234da050a6770d23f9caf117dcbbf",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 2
+        }
+      ]
+    },
+    {
+      "key": "first_birthday",
+      "subject": "祝いの扇",
+      "durationMs": 2600,
+      "repeatCount": 1,
+      "parts": [
+        {
+          "id": "fan",
+          "shape": "<path d=\"M340.8 234.2 Q363 211 389.5 221.2 Q410 231.5 424 259.5 L369 275 Z\"/>",
+          "kind": "rotate",
+          "pivot": [
+            369,
+            270
+          ],
+          "values": [
+            0,
+            -2,
+            1.2,
+            0
+          ],
+          "sample": [
+            426,
+            270,
+            6,
+            6
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "path": "first_birthday-480.svg",
+          "width": 480,
+          "height": 320,
+          "bytes": 49855,
+          "sha256": "51ee83d6b0da542371482c6b8a77068f7beec1b2518121ff366ad1cdaeb11228",
+          "source": "first_birthday-480.webp",
+          "sourceSHA256": "99de4572ea81057e50cca85ecb89546a1e02d8515b17d79eca23905bb83b4913",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 2
+        },
+        {
+          "path": "first_birthday.svg",
+          "width": 960,
+          "height": 640,
+          "bytes": 197407,
+          "sha256": "ab3b8ded3824ff7c83bfd897dfe7331c4bd8e1cf8baa70c00d95f5e2abce3b33",
+          "source": "first_birthday.webp",
+          "sourceSHA256": "339f31d47ac127148e3377c77ab3dbb3733465916059d14d59d937fb446b99bf",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 2
+        }
+      ]
+    },
+    {
+      "key": "birthday",
+      "subject": "黄色いリボン片",
+      "durationMs": 2600,
+      "repeatCount": 1,
+      "parts": [
+        {
+          "id": "ribbon",
+          "shape": "<rect x=\"324\" y=\"98\" width=\"77\" height=\"46\"/>",
+          "kind": "rotate",
+          "pivot": [
+            361,
+            123
+          ],
+          "values": [
+            0,
+            2,
+            -1.8,
+            0
+          ],
+          "sample": [
+            451,
+            122,
+            7,
+            7
+          ],
+          "maskStrategy": "source-color-alpha, local closing 1.2px; clear dilation 1.0px; original RGB unchanged"
+        }
+      ],
+      "variants": [
+        {
+          "path": "birthday-480.svg",
+          "width": 480,
+          "height": 320,
+          "bytes": 45237,
+          "sha256": "0a92e177e6d9e62fe16581698ca292d461219d3bb51b2cb43ad650e407784c2a",
+          "source": "birthday-480.webp",
+          "sourceSHA256": "8e55911c8cf89bdc5b045c340e681c7378793538b22bd2ea72e66f9180e54922",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 2
+        },
+        {
+          "path": "birthday.svg",
+          "width": 960,
+          "height": 640,
+          "bytes": 151409,
+          "sha256": "21002dba2cd8b5feb10e2c359b72e330caa8d8dc5f2639ccc2ddcd1faa0d60fe",
+          "source": "birthday.webp",
+          "sourceSHA256": "d69e040052e1f3fc7894d833cd093e7483b4688f6b7ea3a55a5e691390a1caab",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 2
+        }
+      ]
+    },
+    {
+      "key": "new_year",
+      "subject": "竹の切り口",
+      "durationMs": 2600,
+      "repeatCount": 1,
+      "parts": [
+        {
+          "id": "bamboo-top",
+          "shape": "<ellipse cx=\"313.8\" cy=\"50.8\" rx=\"8.4\" ry=\"15.5\"/>",
+          "kind": "glow",
+          "peak": 1.17,
+          "times": "0;0.25;0.50;1"
+        },
+        {
+          "id": "bamboo-left",
+          "shape": "<ellipse cx=\"292.4\" cy=\"95\" rx=\"7.4\" ry=\"13.1\"/>",
+          "kind": "glow",
+          "peak": 1.17,
+          "times": "0;0.38;0.65;1"
+        },
+        {
+          "id": "bamboo-right",
+          "shape": "<ellipse cx=\"331.6\" cy=\"106.3\" rx=\"7.4\" ry=\"12.3\"/>",
+          "kind": "glow",
+          "peak": 1.17,
+          "times": "0;0.5;0.78;1"
+        }
+      ],
+      "variants": [
+        {
+          "path": "new_year-480.svg",
+          "width": 480,
+          "height": 320,
+          "bytes": 57895,
+          "sha256": "c8fe36a1ff70582ae9352a2e3dab25825b9f53e1ce78d72395a20439ddd332ce",
+          "source": "new_year-480.webp",
+          "sourceSHA256": "bdab15930ba6a31c912c2578e7a8e9a922e44ce75fdc3208b5e34a03cf7b6b29",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 12
+        },
+        {
+          "path": "new_year.svg",
+          "width": 960,
+          "height": 640,
+          "bytes": 207487,
+          "sha256": "76928bb5d83e16b130e8794605ac0f18a2eab6ac1b43b8fb298e3a764e673823",
+          "source": "new_year.webp",
+          "sourceSHA256": "5b0e934226917e5ef67bff514c6a934e68a5db406fc25d21d5bd4cf26617c887",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 12
+        }
+      ]
+    },
+    {
+      "key": "setsubun",
+      "subject": "空中の豆",
+      "durationMs": 2600,
+      "repeatCount": 1,
+      "parts": [
+        {
+          "id": "bean-a",
+          "shape": "<ellipse cx=\"319.8\" cy=\"115.8\" rx=\"9.9\" ry=\"7.800000000000001\" transform=\"rotate(-35 319.8 115.8)\" />",
+          "kind": "translate",
+          "values": [
+            "0 0",
+            "3 -4.8",
+            "1 -1.8",
+            "0 0"
+          ],
+          "sample": [
+            317,
+            101,
+            4,
+            4
+          ],
+          "maskStrategy": "source-color-alpha, local closing 1.2px; clear dilation 1.0px; original RGB unchanged"
+        },
+        {
+          "id": "bean-b",
+          "shape": "<ellipse cx=\"336.8\" cy=\"131.3\" rx=\"10.9\" ry=\"8.0\" transform=\"rotate(-15 336.8 131.3)\" />",
+          "kind": "translate",
+          "values": [
+            "0 0",
+            "4 -3.7",
+            "1 -1.2",
+            "0 0"
+          ],
+          "sample": [
+            321,
+            127,
+            4,
+            4
+          ],
+          "maskStrategy": "source-color-alpha, local closing 1.2px; clear dilation 1.0px; original RGB unchanged"
+        },
+        {
+          "id": "bean-c",
+          "shape": "<ellipse cx=\"309.6\" cy=\"143.1\" rx=\"9.7\" ry=\"7.6\" transform=\"rotate(-30 309.6 143.1)\" />",
+          "kind": "translate",
+          "values": [
+            "0 0",
+            "3.3 -3.8",
+            "0.8 -1",
+            "0 0"
+          ],
+          "sample": [
+            295,
+            143,
+            4,
+            4
+          ],
+          "maskStrategy": "source-color-alpha, local closing 1.2px; clear dilation 1.0px; original RGB unchanged"
+        }
+      ],
+      "variants": [
+        {
+          "path": "setsubun-480.svg",
+          "width": 480,
+          "height": 320,
+          "bytes": 52124,
+          "sha256": "06640f885d0a86252ec693e10abe7ea3065f4a44213eebc43a5f78524fd9ff2a",
+          "source": "setsubun-480.webp",
+          "sourceSHA256": "f22dbbbb66033230e3ea0d2f5a86599fc7ff7519ef9b1f3e73eff68b9eb2b59b",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 6
+        },
+        {
+          "path": "setsubun.svg",
+          "width": 960,
+          "height": 640,
+          "bytes": 184088,
+          "sha256": "d4a3dbfd209505159397bda2b48d0240d26e4e6d46e01ecc55dbda5417757787",
+          "source": "setsubun.webp",
+          "sourceSHA256": "b1204b91e0e2f77cf0afe8569acc1d59bdaac83d69935caca6291be2bed2a4f6",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 6
+        }
+      ]
+    },
+    {
+      "key": "hinamatsuri",
+      "subject": "ぼんぼり",
+      "durationMs": 2600,
+      "repeatCount": 1,
+      "parts": [
+        {
+          "id": "bonbori",
+          "shape": "<ellipse cx=\"418\" cy=\"96\" rx=\"21.5\" ry=\"17.5\"/>",
+          "kind": "glow",
+          "peak": 1.16
+        }
+      ],
+      "variants": [
+        {
+          "path": "hinamatsuri-480.svg",
+          "width": 480,
+          "height": 320,
+          "bytes": 45088,
+          "sha256": "fe0d39a1b4b7bc5af048f529511c91383cd869754ee9d7cbc484c0d055e93cd8",
+          "source": "hinamatsuri-480.webp",
+          "sourceSHA256": "e339f761a5fdeccb2a0c4ce322fb89a108c8fb542d0c4515bb63254c34ff8cc0",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 4
+        },
+        {
+          "path": "hinamatsuri.svg",
+          "width": 960,
+          "height": 640,
+          "bytes": 178920,
+          "sha256": "f424db18f2511b9930e70b585d90e1cb223a1a1391141fc22deaf94adc9dedb1",
+          "source": "hinamatsuri.webp",
+          "sourceSHA256": "7f4891c9e9e3cc0fb5068c6f4899210807980048b7303e9782df1a093aea0338",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 4
+        }
+      ]
+    },
+    {
+      "key": "childrens_day",
+      "subject": "青鯉の尾びれ先端",
+      "durationMs": 2600,
+      "repeatCount": 1,
+      "parts": [
+        {
+          "id": "koi-fin",
+          "shape": "<path d=\"M388.8 100.8 L404.9 95.3 Q405.8 97.3 402 101.5 L394 108.3 L388 105.2 Z\"/>",
+          "kind": "rotate",
+          "pivot": [
+            389,
+            101
+          ],
+          "values": [
+            0,
+            1.3,
+            -1,
+            0
+          ],
+          "sample": [
+            425,
+            102,
+            8,
+            8
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "path": "childrens_day-480.svg",
+          "width": 480,
+          "height": 320,
+          "bytes": 40413,
+          "sha256": "2642449889bae32c15e028300bd6bce5e3024e32c5f0168b105e1d5fe672ebd1",
+          "source": "childrens_day-480.webp",
+          "sourceSHA256": "ac488417a1e3f489699a4129aed37c2b7a3c95129f3b768daf9fc76f3640f294",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 2
+        },
+        {
+          "path": "childrens_day.svg",
+          "width": 960,
+          "height": 640,
+          "bytes": 136981,
+          "sha256": "7bc5bc98198ed1d4a5f9a5ac389ada69ec7065efd89a436c1c205638243a59ec",
+          "source": "childrens_day.webp",
+          "sourceSHA256": "349db0cc4b78ffa1b3d1a894c3cd96ef0e910b3f07335c0485494fb3aa05860a",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 2
+        }
+      ]
+    },
+    {
+      "key": "tanabata",
+      "subject": "上側の短冊",
+      "durationMs": 2600,
+      "repeatCount": 1,
+      "parts": [
+        {
+          "id": "wish-paper",
+          "shape": "<path d=\"M254.5 76 L274.4 79.2 L264.8 124 L243 119.5 Z\"/>",
+          "kind": "rotate",
+          "pivot": [
+            262.6,
+            81.7
+          ],
+          "values": [
+            0,
+            1.8,
+            -1.5,
+            0
+          ],
+          "sample": [
+            235,
+            92,
+            5,
+            6
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "path": "tanabata-480.svg",
+          "width": 480,
+          "height": 320,
+          "bytes": 42533,
+          "sha256": "7ccea0542c61f606e8318d0682013f492201b958b67606582bf52b4daf44ace2",
+          "source": "tanabata-480.webp",
+          "sourceSHA256": "633a2f97fabfe4a31829adc95dd6cbeab32ae6d9a2f0eae3207a28d7c86896e4",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 2
+        },
+        {
+          "path": "tanabata.svg",
+          "width": 960,
+          "height": 640,
+          "bytes": 163573,
+          "sha256": "11ede7a4c5be344829239b17b322451739d399ea9ee86c8e36ad3f085d01ebd4",
+          "source": "tanabata.webp",
+          "sourceSHA256": "78b97bf90a939a00879b3a650b8ff4e6fd02e544a42ebcf5fa6ec376a5c04d32",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 2
+        }
+      ]
+    },
+    {
+      "key": "tsukimi",
+      "subject": "月明かり",
+      "durationMs": 2600,
+      "repeatCount": 1,
+      "parts": [
+        {
+          "id": "moonlight",
+          "shape": "<ellipse cx=\"351.8\" cy=\"81.4\" rx=\"28\" ry=\"25\"/>",
+          "kind": "glow",
+          "peak": 1.12,
+          "feather": 4
+        }
+      ],
+      "variants": [
+        {
+          "path": "tsukimi-480.svg",
+          "width": 480,
+          "height": 320,
+          "bytes": 51493,
+          "sha256": "4b212c6528ecd38f387c1f2a477d08d64ba0be790bd8df2b5572abf436b3f670",
+          "source": "tsukimi-480.webp",
+          "sourceSHA256": "1314554e91783fbf3151a1fa8b7f8a0098ea4f1f9bdf6af6838643f9f06117f2",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 4
+        },
+        {
+          "path": "tsukimi.svg",
+          "width": 960,
+          "height": 640,
+          "bytes": 186365,
+          "sha256": "a7aae95990a74452ba558f0b786419b0de7c73eaee960fc62e1479dd9cbb7493",
+          "source": "tsukimi.webp",
+          "sourceSHA256": "39ceeff10445c2243857caf3b00c7a03032ded07f329d726c38f951834946244",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 4
+        }
+      ]
+    },
+    {
+      "key": "halloween",
+      "subject": "かぼちゃの顔の明かり",
+      "durationMs": 2600,
+      "repeatCount": 1,
+      "parts": [
+        {
+          "id": "pumpkin-light",
+          "shape": "<path d=\"M275 224 L281 212 L292 226 Z M315 225 L326 211 L336 225 Z M303 227L310 240L296 240Z M277 240Q306 250 333 239L329 251Q306 263 282 253Z\"/>",
+          "kind": "glow",
+          "peak": 1.2,
+          "lightOnly": true
+        }
+      ],
+      "variants": [
+        {
+          "path": "halloween-480.svg",
+          "width": 480,
+          "height": 320,
+          "bytes": 55227,
+          "sha256": "cb56ec4cc5b801069ce81411d5dbd355ca1697a2a70e90cb0cbcdeac860899b7",
+          "source": "halloween-480.webp",
+          "sourceSHA256": "4ce6613997f319179142c0ce1381a99ad5cd1d4767cd37708d9db662d8d8610f",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 4
+        },
+        {
+          "path": "halloween.svg",
+          "width": 960,
+          "height": 640,
+          "bytes": 200799,
+          "sha256": "d59fa088d803b798e9247a5cf2f62b70c280cd1302e990263eea1ba21d71f73b",
+          "source": "halloween.webp",
+          "sourceSHA256": "ff83a4325e7e31bc58ed9a00ea2aca7afda3e9ae8c5e2c8a3b323be7b4bf7dc6",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 4
+        }
+      ]
+    },
+    {
+      "key": "shichigosan",
+      "subject": "紅葉",
+      "durationMs": 2600,
+      "repeatCount": 1,
+      "parts": [
+        {
+          "id": "maple",
+          "shape": "<rect x=\"360\" y=\"234\" width=\"54\" height=\"45\"/>",
+          "kind": "rotate",
+          "pivot": [
+            389,
+            259
+          ],
+          "values": [
+            0,
+            -2,
+            1.8,
+            0
+          ],
+          "sample": [
+            389,
+            230,
+            4,
+            4
+          ],
+          "maskStrategy": "red-object alpha 12*(R-G)-3.6 excludes measured warm ground; local closing 1.2px; foreground expansion .8px / clear2px"
+        }
+      ],
+      "variants": [
+        {
+          "path": "shichigosan-480.svg",
+          "width": 480,
+          "height": 320,
+          "bytes": 59569,
+          "sha256": "1dbb4c2c4a369e0ff5fd6b981c368c490e58175e12026303da1d757b5079acfc",
+          "source": "shichigosan-480.webp",
+          "sourceSHA256": "5d333502da3ca73df75352969b84f29c56c208abb36338a024928309cce7f182",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 2
+        },
+        {
+          "path": "shichigosan.svg",
+          "width": 960,
+          "height": 640,
+          "bytes": 218165,
+          "sha256": "0f848192a7e56b65a163570bcaf35cee033026842d126f4f22aad1bda9e12791",
+          "source": "shichigosan.webp",
+          "sourceSHA256": "05e07be06810882c0a9e46e07bc5e61cd99269e6b83f44177f51020be409879c",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 2
+        }
+      ]
+    },
+    {
+      "key": "christmas",
+      "subject": "ツリーの電飾",
+      "durationMs": 2600,
+      "repeatCount": 1,
+      "parts": [
+        {
+          "id": "lights-a",
+          "shape": "<circle cx=\"355.5\" cy=\"92\" r=\"3\"/><circle cx=\"338.3\" cy=\"128.4\" r=\"3.2\"/><circle cx=\"368.3\" cy=\"172.5\" r=\"3.1\"/>",
+          "kind": "glow",
+          "peak": 1.22,
+          "times": "0;0.30;0.58;1"
+        },
+        {
+          "id": "lights-b",
+          "shape": "<circle cx=\"379.7\" cy=\"99.4\" r=\"3\"/><circle cx=\"368.5\" cy=\"135.8\" r=\"3.3\"/><circle cx=\"403.6\" cy=\"175.7\" r=\"3.1\"/>",
+          "kind": "glow",
+          "peak": 1.22,
+          "times": "0;0.50;0.78;1"
+        }
+      ],
+      "variants": [
+        {
+          "path": "christmas-480.svg",
+          "width": 480,
+          "height": 320,
+          "bytes": 53617,
+          "sha256": "c5b93c242a0e9dd1cb4b402ee187b4326d9449b2dceeb1a625203e8a487b5e7a",
+          "source": "christmas-480.webp",
+          "sourceSHA256": "b662b14cfe33a6b533ecf45a5d1f97a1646ae74057fa49543456d859c146f538",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 8
+        },
+        {
+          "path": "christmas.svg",
+          "width": 960,
+          "height": 640,
+          "bytes": 202585,
+          "sha256": "9341670e4ff2ef018663c64815ce77741399bd2e48e1a89c5ca672de5788e754",
+          "source": "christmas.webp",
+          "sourceSHA256": "c56250851931199680ed18178109d0f9b13f964f09c36ec3f789a87198ca4d5f",
+          "sourceEmbeddedExactly": true,
+          "animationTracks": 8
+        }
+      ]
+    }
+  ]
+}
