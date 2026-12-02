@@ -454,18 +454,6 @@
     opacity: 1;
 }
 
-.inari-art-motion[data-loaded='true'] {
-    animation: inari-art-lifetime 2600ms linear;
-}
-
-/* The artwork moves inside the SVG. This CSS animation only signals its lifetime. */
-@keyframes inari-art-lifetime {
-    from,
-    to {
-        opacity: 1;
-    }
-}
-
 .inari-art-loading {
     position: absolute;
     inset: auto 4px 4px;
@@ -681,6 +669,5 @@
 
     .inari-art-motion[data-loaded='true'] {
         display: none;
-        animation: none;
     }
 }

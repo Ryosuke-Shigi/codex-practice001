@@ -1,7 +1,9 @@
-import { useEffect, useReducer, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { MimamoriInariEventKey } from '../../Pages/MimamoriInari/types';
 
 const artworkDirectory = '/images/mimamoriinari/events';
+// Bump this when replacing the animation at the same public asset paths.
+const motionAssetVersion = '15';
 const artworkKeys = {
     oshichiya: true,
     omiyamairi: true,
@@ -22,67 +24,7 @@ const artworkKeys = {
 
 const artworkSizes = '(orientation: landscape) and (max-height: 500px) 240px, (orientation: landscape) and (min-width: 1120px) 285px, (orientation: landscape) and (min-width: 900px) 25vw, (min-width: 1120px) 570px, 52vw';
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
-const motionLifetime = 'inari-art-lifetime';
-const motionFallbackMs = 2700;
-
-type ArtworkState = {
-    readonly visible: boolean;
-    readonly requested: boolean;
-    readonly still: 'pending' | 'loaded' | 'error';
-    readonly motion: 'waiting' | 'loading' | 'playing' | 'finished';
-};
-
-type ArtworkAction =
-    | { type: 'intersection'; visibility: readonly boolean[] }
-    | { type: 'still-loaded' | 'motion-loaded'; motionAllowed: boolean }
-    | { type: 'still-error' | 'finish-motion' };
-
-function initialArtworkState(hasArtwork: boolean): ArtworkState {
-    const canObserve = typeof IntersectionObserver === 'function';
-    return {
-        visible: false,
-        requested: !canObserve,
-        still: 'pending',
-        motion: hasArtwork && canObserve ? 'waiting' : 'finished',
-    };
-}
-
-function artworkReducer(state: ArtworkState, action: ArtworkAction): ArtworkState {
-    switch (action.type) {
-        case 'intersection': {
-            let { visible, requested, motion } = state;
-            for (const intersects of action.visibility) {
-                // An exit consumes the first interval even if the same batch re-enters.
-                if (visible && !intersects) {
-                    motion = 'finished';
-                }
-                visible = intersects;
-                requested ||= intersects;
-            }
-            return visible === state.visible && requested === state.requested && motion === state.motion
-                ? state
-                : { ...state, visible, requested, motion };
-        }
-        case 'still-loaded':
-            if (state.still !== 'pending') {
-                return state;
-            }
-            return {
-                ...state,
-                still: 'loaded',
-                motion: state.motion === 'waiting' && state.visible && action.motionAllowed ? 'loading' : 'finished',
-            };
-        case 'still-error':
-            return { ...state, still: 'error', motion: 'finished' };
-        case 'motion-loaded':
-            if (state.motion !== 'loading') {
-                return state;
-            }
-            return { ...state, motion: state.visible && action.motionAllowed ? 'playing' : 'finished' };
-        case 'finish-motion':
-            return state.motion === 'finished' ? state : { ...state, motion: 'finished' };
-    }
-}
+type StillStatus = 'pending' | 'loaded' | 'error';
 
 export default function EventArtwork({ imageKey }: { readonly imageKey: MimamoriInariEventKey }) {
     const artworkKey = Object.prototype.hasOwnProperty.call(artworkKeys, imageKey) ? imageKey : undefined;
@@ -91,19 +33,26 @@ export default function EventArtwork({ imageKey }: { readonly imageKey: Mimamori
 
 function ArtworkSlot({ artworkKey }: { readonly artworkKey: MimamoriInariEventKey | undefined }) {
     const artRef = useRef<HTMLDivElement>(null);
-    const preferenceRef = useRef<MediaQueryList | undefined>(undefined);
-    const [state, dispatch] = useReducer(artworkReducer, artworkKey !== undefined, initialArtworkState);
+    const [view, setView] = useState({ visible: false, requested: typeof IntersectionObserver !== 'function' });
+    const [still, setStill] = useState<StillStatus>('pending');
+    const [motionAllowed, setMotionAllowed] = useState(false);
+    const [motionFailed, setMotionFailed] = useState(false);
 
     useEffect(() => {
         const target = artRef.current;
         if (!target || typeof IntersectionObserver !== 'function') {
             return;
         }
-
         const observer = new IntersectionObserver((entries) => {
-            if (entries.length > 0) {
-                dispatch({ type: 'intersection', visibility: entries.map((entry) => entry.isIntersecting) });
+            const latest = entries[entries.length - 1];
+            if (!latest) {
+                return;
             }
+            const visible = latest.isIntersecting && latest.intersectionRatio >= 0.05;
+            setView((previous) => ({
+                visible,
+                requested: previous.requested || entries.some((entry) => entry.isIntersecting),
+            }));
         }, { threshold: 0.05 });
         observer.observe(target);
 
@@ -112,51 +61,29 @@ function ArtworkSlot({ artworkKey }: { readonly artworkKey: MimamoriInariEventKe
         }
 
         const preference = window.matchMedia?.(reducedMotionQuery);
-        preferenceRef.current = preference;
-        const onVisibility = () => {
-            if (document.hidden) {
-                dispatch({ type: 'finish-motion' });
-            }
-        };
-        const onPreference = (event: MediaQueryListEvent) => {
-            if (event.matches) {
-                dispatch({ type: 'finish-motion' });
-            }
-        };
-        document.addEventListener('visibilitychange', onVisibility);
-        preference?.addEventListener('change', onPreference);
-        if (document.hidden || preference?.matches) {
-            dispatch({ type: 'finish-motion' });
-        }
+        const updateMotion = () => setMotionAllowed(!document.hidden && !preference?.matches);
+        document.addEventListener('visibilitychange', updateMotion);
+        preference?.addEventListener('change', updateMotion);
+        updateMotion();
         return () => {
             observer.disconnect();
-            document.removeEventListener('visibilitychange', onVisibility);
-            preference?.removeEventListener('change', onPreference);
-            preferenceRef.current = undefined;
+            document.removeEventListener('visibilitychange', updateMotion);
+            preference?.removeEventListener('change', updateMotion);
         };
     }, [artworkKey]);
 
-    useEffect(() => {
-        if (state.motion !== 'playing') {
-            return;
-        }
-        const timeout = window.setTimeout(() => dispatch({ type: 'finish-motion' }), motionFallbackMs);
-        return () => window.clearTimeout(timeout);
-    }, [state.motion]);
-
-    const motionAllowed = () => !document.hidden && !preferenceRef.current?.matches;
     const stillPath = artworkKey && artworkDirectory + '/' + artworkKey;
     const motionPath = artworkKey && artworkDirectory + '/motion/' + artworkKey;
 
     return (
-        <div ref={artRef} className="inari-card-art" data-in-view={state.visible} aria-hidden="true">
-            {state.still !== 'loaded' && (
+        <div ref={artRef} className="inari-card-art" data-in-view={view.visible} aria-hidden="true">
+            {still !== 'loaded' && (
                 <img className="inari-card-mascot" src="/images/mimamoriinari/mascot/inari-default.svg" alt="" width="640" height="540" />
             )}
-            {stillPath && state.requested && state.still !== 'error' && (
+            {stillPath && view.requested && still !== 'error' && (
                 <img
                     className="inari-art-request"
-                    data-loaded={state.still === 'loaded'}
+                    data-loaded={still === 'loaded'}
                     srcSet={stillPath + '-480.webp 480w, ' + stillPath + '.webp 960w'}
                     sizes={artworkSizes}
                     src={stillPath + '.webp'}
@@ -164,33 +91,46 @@ function ArtworkSlot({ artworkKey }: { readonly artworkKey: MimamoriInariEventKe
                     width="960"
                     height="640"
                     decoding="async"
-                    onLoad={() => dispatch({ type: 'still-loaded', motionAllowed: motionAllowed() })}
-                    onError={() => dispatch({ type: 'still-error' })}
+                    onLoad={() => setStill('loaded')}
+                    onError={() => setStill('error')}
                 />
             )}
-            {stillPath && state.requested && state.still === 'pending' && (
+            {stillPath && view.requested && still === 'pending' && (
                 <span className="inari-art-loading">イラストを読み込んでいます…</span>
             )}
-            {motionPath && (state.motion === 'loading' || state.motion === 'playing') && (
-                <img
-                    className="inari-art-motion"
-                    data-loaded={state.motion === 'playing'}
-                    srcSet={motionPath + '-480.svg 480w, ' + motionPath + '.svg 960w'}
-                    sizes={artworkSizes}
-                    src={motionPath + '.svg'}
-                    alt=""
-                    width="960"
-                    height="640"
-                    decoding="async"
-                    onLoad={() => dispatch({ type: 'motion-loaded', motionAllowed: motionAllowed() })}
-                    onError={() => dispatch({ type: 'finish-motion' })}
-                    onAnimationEnd={(event) => {
-                        if (state.motion === 'playing' && event.target === event.currentTarget && event.animationName === motionLifetime) {
-                            dispatch({ type: 'finish-motion' });
-                        }
-                    }}
+            {motionPath && still === 'loaded' && view.visible && motionAllowed && !motionFailed && (
+                <LoopArtwork
+                    path={motionPath}
+                    assetVersion={artworkKey === 'tanabata' ? '14' : motionAssetVersion}
+                    onError={() => setMotionFailed(true)}
                 />
             )}
         </div>
+    );
+}
+
+function LoopArtwork({ path, assetVersion, onError }: {
+    readonly path: string;
+    readonly assetVersion: string;
+    readonly onError: () => void;
+}) {
+    const [loaded, setLoaded] = useState(false);
+    const version = '.svg?v=' + assetVersion;
+    const compactSource = path + '-480' + version;
+    const fullSource = path + version;
+    return (
+        <img
+            className="inari-art-motion"
+            data-loaded={loaded}
+            srcSet={compactSource + ' 480w, ' + fullSource + ' 960w'}
+            sizes={artworkSizes}
+            src={fullSource}
+            alt=""
+            width="960"
+            height="640"
+            decoding="async"
+            onLoad={() => setLoaded(true)}
+            onError={onError}
+        />
     );
 }

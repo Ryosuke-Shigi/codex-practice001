@@ -32,7 +32,6 @@ const hinamatsuri: MimamoriInariEvent = {
 
 const artworkDirectory = '/images/mimamoriinari/events';
 const mascotPath = '/images/mimamoriinari/mascot/inari-default.svg';
-const motionLifetime = 'inari-art-lifetime';
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 
 let container: HTMLDivElement;
@@ -153,12 +152,6 @@ function playMotion(card: Element) {
     return image;
 }
 
-function endAnimation(target: Element, animationName = motionLifetime) {
-    act(() => {
-        target.dispatchEvent(Object.assign(new Event('animationend', { bubbles: true }), { animationName }));
-    });
-}
-
 function expectStaticOnly(card: Element, image: HTMLImageElement) {
     expect(staticImage(card)).toBe(image);
     expect(image.dataset.loaded).toBe('true');
@@ -170,161 +163,80 @@ function expectMascotOnly(card: Element) {
 }
 
 describe('milestone card artwork', () => {
-    it('requests motion after the first visible WebP loads, then ends only on its own lifecycle event', () => {
+    it('keeps the responsive motion layer playing across multiple cycles', () => {
         vi.useFakeTimers();
         const environment = mockEnvironment();
         const [card] = renderCards();
-        environment.show(card, false);
         expectMascotOnly(card);
-
-        environment.show(card, false, true);
-        environment.show(card);
-        expect(card.querySelector('[data-in-view]')?.getAttribute('data-in-view')).toBe('true');
+        environment.show(card, true);
         const still = staticImage(card);
-        expect(still.dataset.loaded).toBe('false');
-        expect(still.getAttribute('src')).toBe(`${artworkDirectory}/birthday.webp`);
-        expect(still.srcset).toBe(`${artworkDirectory}/birthday-480.webp 480w, ${artworkDirectory}/birthday.webp 960w`);
-        expect(still.sizes).toBe('(orientation: landscape) and (max-height: 500px) 240px, (orientation: landscape) and (min-width: 1120px) 285px, (orientation: landscape) and (min-width: 900px) 25vw, (min-width: 1120px) 570px, 52vw');
-        expect(card.textContent).toContain('イラストを読み込んでいます…');
         expect(motionImage(card)).toBeNull();
-
         imageEvent(still, 'load');
-        expect(still.dataset.loaded).toBe('true');
-        expect(card.querySelector('.inari-card-mascot, .inari-art-loading')).toBeNull();
-        const motion = motionRequest(card);
-        expect(motion.getAttribute('src')).toBe(`${artworkDirectory}/motion/birthday.svg`);
-        expect(motion.srcset).toBe(`${artworkDirectory}/motion/birthday-480.svg 480w, ${artworkDirectory}/motion/birthday.svg 960w`);
+        const motion = playMotion(card);
+        expect(motion.srcset).toBe(artworkDirectory + '/motion/birthday-480.svg?v=15 480w, '
+            + artworkDirectory + '/motion/birthday.svg?v=15 960w');
         expect(motion.sizes).toBe(still.sizes);
-        expect([motion.width, motion.height]).toEqual([still.width, still.height]);
-        expect(motion.closest('[aria-hidden="true"]')).not.toBeNull();
         expect(motion.alt).toBe('');
-        playMotion(card);
-        expect(staticImage(card)).toBe(still);
-
-        endAnimation(motion, 'unrelated-animation');
-        endAnimation(still);
-        // Simulate an event reaching the overlay from a different target.
-        const otherTarget = motion.appendChild(document.createElement('span'));
-        endAnimation(otherTarget);
-        otherTarget.remove();
+        expect(motion.closest('[aria-hidden="true"]')).not.toBeNull();
+        act(() => {
+            vi.advanceTimersByTime(8000);
+            motion.dispatchEvent(Object.assign(new Event('animationend', { bubbles: true }),
+                { animationName: 'inari-art-lifetime' }));
+        });
         expect(motionImage(card)).toBe(motion);
-
-        endAnimation(motion);
-        expectStaticOnly(card, still);
-        expect(vi.getTimerCount()).toBe(0);
-        environment.show(card, false);
-        environment.show(card, true);
-        expectStaticOnly(card, still);
+        expect(motion.dataset.loaded).toBe('true');
+        expect(still.dataset.loaded).toBe('true');
     });
 
-    it('uses the 2700ms fallback from motion load when no lifecycle event arrives', () => {
-        vi.useFakeTimers();
+    it.each(['loading', 'playing'] as const)('stops %s offscreen and can play again on return', (phase) => {
         const environment = mockEnvironment();
         const [card] = renderCards();
         environment.show(card, true);
         const still = staticImage(card);
         imageEvent(still, 'load');
-        const motion = motionRequest(card);
-
-        act(() => { vi.advanceTimersByTime(2700); });
-        expect(motionImage(card)).toBe(motion);
-        expect(motion.dataset.loaded).toBe('false');
-
-        playMotion(card);
-        act(() => { vi.advanceTimersByTime(2699); });
-        expect(motionImage(card)).toBe(motion);
-        act(() => { vi.advanceTimersByTime(1); });
-        expectStaticOnly(card, still);
-    });
-
-    it.each(['loading', 'playing'] as const)('abandons %s motion on leaving the first visible interval', (phase) => {
-        const environment = mockEnvironment();
-        const [card] = renderCards();
-        environment.show(card, true);
-        const still = staticImage(card);
-        imageEvent(still, 'load');
-        const motion = phase === 'playing' ? playMotion(card) : motionRequest(card);
-
+        const first = phase === 'loading' ? motionRequest(card) : playMotion(card);
         environment.show(card, false);
         expectStaticOnly(card, still);
         environment.show(card, true);
-        imageEvent(motion, 'load');
-        expectStaticOnly(card, still);
+        const next = playMotion(card);
+        expect(next).not.toBe(first);
     });
 
-    it('does not request motion if the first visible interval ends before the WebP loads', () => {
+    it('waits for visibility even if the still image loads after leaving the viewport', () => {
         const environment = mockEnvironment();
         const [card] = renderCards();
-        environment.show(card, true);
+        environment.show(card, true, false);
         const still = staticImage(card);
-        environment.show(card, false);
-        expect(staticImage(card)).toBe(still);
-        environment.show(card, true);
         imageEvent(still, 'load');
         expectStaticOnly(card, still);
+        environment.show(card, false, true);
+        expect(playMotion(card).dataset.loaded).toBe('true');
     });
 
-    it.each([
-        { records: [true, false], latest: 'false' },
-        { records: [true, false, true], latest: 'true' },
-    ])('keeps the WebP request and latest visibility for a batch ending $latest after an exit', ({ records, latest }) => {
-        const environment = mockEnvironment();
-        const [card] = renderCards();
-        environment.show(card, ...records);
-        const still = staticImage(card);
-
-        environment.show(card);
-        expect(card.querySelector('[data-in-view]')?.getAttribute('data-in-view')).toBe(latest);
-        imageEvent(still, 'load');
-        expectStaticOnly(card, still);
-        environment.show(card, true);
-        expectStaticOnly(card, still);
-    });
-
-    it.each(['hidden', 'reduced'] as const)('keeps static artwork when initially %s, even if the setting clears before first view', (setting) => {
+    it.each(['hidden', 'reduced'] as const)('keeps the still artwork while initially %s', (setting) => {
         const environment = mockEnvironment({ [setting]: true });
         const [card] = renderCards();
-        environment.setHidden(false);
-        environment.setReduced(false);
         environment.show(card, true);
         const still = staticImage(card);
         imageEvent(still, 'load');
         expectStaticOnly(card, still);
+        if (setting === 'hidden') environment.setHidden(false);
+        else environment.setReduced(false);
+        expect(playMotion(card).dataset.loaded).toBe('true');
     });
 
-    it.each(['hidden', 'reduced'] as const)('abandons motion once %s while the static WebP is still loading', (setting) => {
-        const environment = mockEnvironment();
-        const [card] = renderCards();
-        environment.show(card, true);
-        const still = staticImage(card);
-        const setPreference = setting === 'hidden' ? environment.setHidden : environment.setReduced;
-        setPreference(true);
-        setPreference(false);
-        imageEvent(still, 'load');
-        expectStaticOnly(card, still);
-    });
-
-    it.each([
-        { setting: 'hidden', phase: 'loading' },
-        { setting: 'hidden', phase: 'playing' },
-        { setting: 'reduced', phase: 'loading' },
-        { setting: 'reduced', phase: 'playing' },
-    ])('stops $phase motion once $setting and does not restart when the setting clears', ({ setting, phase }) => {
+    it.each(['hidden', 'reduced'] as const)('returns to still artwork when %s and resumes when allowed', (setting) => {
         const environment = mockEnvironment();
         const [card] = renderCards();
         environment.show(card, true);
         const still = staticImage(card);
         imageEvent(still, 'load');
-        const motion = phase === 'playing' ? playMotion(card) : motionRequest(card);
-        const setPreference = setting === 'hidden' ? environment.setHidden : environment.setReduced;
-
-        setPreference(true);
+        const first = playMotion(card);
+        const change = setting === 'hidden' ? environment.setHidden : environment.setReduced;
+        change(true);
         expectStaticOnly(card, still);
-        setPreference(false);
-        imageEvent(motion, 'load');
-        environment.show(card, false);
-        environment.show(card, true);
-        expectStaticOnly(card, still);
+        change(false);
+        expect(playMotion(card)).not.toBe(first);
     });
 
     it('loads the static WebP without IntersectionObserver and never requests motion', () => {
@@ -365,7 +277,7 @@ describe('milestone card artwork', () => {
         expect(unknown.querySelector('.inari-art-loading')).toBeNull();
     });
 
-    it('releases the observer, lifecycle listeners and fallback timer on unmount', () => {
+    it('releases the observer and lifecycle listeners on unmount', () => {
         vi.useFakeTimers();
         const environment = mockEnvironment();
         const addVisibility = vi.spyOn(document, 'addEventListener');
@@ -380,7 +292,7 @@ describe('milestone card artwork', () => {
         const preferenceListeners = addPreference.mock.calls.filter(([type]) => type === 'change');
         expect(visibilityListeners.length).toBeGreaterThan(0);
         expect(preferenceListeners.length).toBeGreaterThan(0);
-        expect(vi.getTimerCount()).toBeGreaterThan(0);
+        expect(vi.getTimerCount()).toBe(0);
 
         act(() => root.render(null));
         expect(container.contains(motion)).toBe(false);
@@ -400,14 +312,14 @@ describe('milestone card artwork', () => {
         environment.show(first, true);
         const firstStill = staticImage(first);
         imageEvent(firstStill, 'load');
-        const firstMotion = playMotion(first);
+        playMotion(first);
         expectMascotOnly(second);
 
         environment.show(second, true);
         const secondStill = staticImage(second);
         imageEvent(secondStill, 'load');
         const secondMotion = playMotion(second);
-        endAnimation(firstMotion);
+        environment.show(first, false);
         expectStaticOnly(first, firstStill);
         expect(motionImage(second)).toBe(secondMotion);
         expect(secondMotion.dataset.loaded).toBe('true');
@@ -439,9 +351,12 @@ describe('milestone card artwork', () => {
         expect(cards.map((card) => {
             const image = motionImage(card);
             return [image?.getAttribute('src'), image?.srcset];
-        })).toEqual(keys.map((key) => [
-            `${artworkDirectory}/motion/${key}.svg`,
-            `${artworkDirectory}/motion/${key}-480.svg 480w, ${artworkDirectory}/motion/${key}.svg 960w`,
-        ]));
+        })).toEqual(keys.map((key) => {
+            const version = key === 'tanabata' ? '14' : '15';
+            return [
+                `${artworkDirectory}/motion/${key}.svg?v=${version}`,
+                `${artworkDirectory}/motion/${key}-480.svg?v=${version} 480w, ${artworkDirectory}/motion/${key}.svg?v=${version} 960w`,
+            ];
+        }));
     });
 });

@@ -1,780 +1,1544 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 5,
   "type": "adopted-source-pixel-svg-motion",
-  "durationMs": 2600,
-  "repeatCount": 1,
+  "durationMs": 3600,
+  "repeatCount": "indefinite",
   "eventCount": 15,
   "assetCount": 30,
-  "totalBytes": 3444460,
+  "totalBytes": 16658072,
   "sourcePolicy": "Existing adopted 480/960 WebP bytes embedded without raster redraw. Original PNG/WebP files unchanged.",
   "events": [
     {
       "key": "oshichiya",
-      "subject": "赤い房",
-      "durationMs": 2600,
-      "repeatCount": 1,
-      "parts": [
-        {
-          "id": "tassels",
-          "shape": "<rect x=\"309\" y=\"83\" width=\"25\" height=\"34\"/>",
-          "kind": "rotate",
-          "pivot": [
-            321.2,
-            86.8
-          ],
-          "values": [
-            0,
-            2,
-            -1.4,
-            0
-          ],
-          "sample": [
-            294,
-            105,
-            8,
-            8
-          ],
-          "maskStrategy": "source-color-alpha, local closing 1.2px; clear dilation 1.0px; original RGB unchanged"
-        }
-      ],
+      "subject": "行事を楽しむきつね",
+      "durationMs": 3600,
+      "repeatCount": "indefinite",
       "variants": [
         {
           "path": "oshichiya-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 35927,
-          "sha256": "d0ee56e9234c9b45c1a6d063ce39df23e26a2d79d40b952f2ebaacc7dc535041",
+          "bytes": 176635,
+          "sha256": "dbf3c4c0b5754ea68f832aa4b7caab2f1a9b88f49959f994099fca2a11417ec4",
           "source": "oshichiya-480.webp",
           "sourceSHA256": "e7b961ca05b4b0f8c1a26371710e2967c91bdae4dc61d9d512a36ebe86a0b24d",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2
+          "animationTracks": 2,
+          "foregroundBounds": [
+            36,
+            116,
+            131,
+            170
+          ],
+          "bakedMatte": true
         },
         {
           "path": "oshichiya.svg",
           "width": 960,
           "height": 640,
-          "bytes": 131891,
-          "sha256": "8bf35fa97fe0c94edd9d496eac131d56ff75de2e89ae4ba4bb07a206119d0de2",
+          "bytes": 645527,
+          "sha256": "9f67ae8ae735872496aa2163517cd53e97a18a7e46369f64d66b8a452f728b84",
           "source": "oshichiya.webp",
           "sourceSHA256": "b82164c7e36467a3a5a5774f7f596142519e63b8522fdaf99010522413910165",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2
+          "animationTracks": 2,
+          "foregroundBounds": [
+            36,
+            116,
+            131,
+            170
+          ],
+          "bakedMatte": true
         }
-      ]
+      ],
+      "naturalMotion": {
+        "tailAndRoot": [
+          129,
+          240,
+          8.1,
+          "M64 155 Q79 137 102 146 Q120 152 133 177 Q128 187 140 206 Q131 223 137 247 Q114 270 89 251 Q63 239 63 210 Q63 189 75 169 Q75 162 64 155Z"
+        ],
+        "foliage": [
+          [
+            115.0,
+            51.0,
+            9.2,
+            "M114 54Q126 47 131 44 Q126 37 133 31 Q144 24 150 36 L150 43 Q159 41 164 44 Q162 36 169 34 Q178 34 179 42 Q185 45 181 51 Q174 55 162 49 Q154 50 150 50 Q158 55 154 62 Q148 68 142 57 L140 49 Q130 49 115 54Z"
+          ]
+        ],
+        "foreground": "M134 132Q111 133 119 152Q124 162 132 174L126 184L135 192L132 203Q125 212 123 235Q123 251 135 267H232V125Z",
+        "hangingDecorations": [],
+        "stars": [],
+        "lightSources": [],
+        "tailRangeDegrees": [
+          -8.1,
+          8.1
+        ]
+      },
+      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
+      "assetRevision": 15
     },
     {
       "key": "omiyamairi",
-      "subject": "灯籠の灯り",
-      "durationMs": 2600,
-      "repeatCount": 1,
-      "parts": [
-        {
-          "id": "lantern",
-          "shape": "<path d=\"M386.2 141.2H394.8V146.6H386.2Z M397.3 141.2H405.5V146.6H397.3Z M408 141.2H415.7V146.6H408Z M386.2 150H394.8V164H386.2Z M397.3 150H405.5V164H397.3Z M408 150H415.7V164H408Z\"/>",
-          "kind": "glow",
-          "peak": 1.2
-        }
-      ],
+      "subject": "行事を楽しむきつね",
+      "durationMs": 3600,
+      "repeatCount": "indefinite",
       "variants": [
         {
           "path": "omiyamairi-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 55561,
-          "sha256": "5215e265e7261a410a42341d63b2212669ecf32ec38947cf2584e6ced7bb5b7c",
+          "bytes": 232140,
+          "sha256": "9fca47a5f8daa6327022e4da30a45ec70eccb0a30efc689416ee0b694cac5ba2",
           "source": "omiyamairi-480.webp",
           "sourceSHA256": "456d5ee9ce9d43213e67257bad974f31f97a558d8a8c094c275113fd1c4ddc9c",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 4
+          "animationTracks": 5,
+          "foregroundBounds": [
+            33,
+            129,
+            132,
+            161
+          ],
+          "bakedMatte": true
         },
         {
           "path": "omiyamairi.svg",
           "width": 960,
           "height": 640,
-          "bytes": 198425,
-          "sha256": "56486b4f2478bea146d8af0ce5d5bc978d629fae07e46576c43994121f742605",
+          "bytes": 834504,
+          "sha256": "eef302bf73c231e04cc9aa79a710f99313d83040edb31bfc06cff0790e8158b4",
           "source": "omiyamairi.webp",
           "sourceSHA256": "fc55d8b5dc98dd0fe08ff24383ed60e9cc5059c2426aa70a6b8aada5e037534b",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 4
+          "animationTracks": 5,
+          "foregroundBounds": [
+            33,
+            129,
+            132,
+            161
+          ],
+          "bakedMatte": true
         }
-      ]
+      ],
+      "naturalMotion": {
+        "tailAndRoot": [
+          119,
+          244,
+          8.1,
+          "M59 168 Q74 148 99 158 Q116 164 129 186 Q123 198 140 211 Q120 224 131 254 Q104 275 77 252 Q57 239 59 211 Q59 190 67 179 Q70 173 59 168Z"
+        ],
+        "foliage": [
+          [
+            77.0,
+            53.0,
+            9.2,
+            "M76 52Q83 53 93 60 Q101 55 107 65 Q122 61 120 72 Q123 82 110 83 Q107 94 96 90 Q87 87 92 77 Q82 76 86 67 Q81 60 76 54Z"
+          ]
+        ],
+        "foreground": "M144 134Q126 138 121 151Q119 169 125 186L122 194L133 205Q119 216 115 242Q116 259 129 270H234V129Z",
+        "hangingDecorations": [],
+        "stars": [],
+        "lightSources": [
+          {
+            "id": "path-lantern",
+            "kind": "lantern",
+            "region": [
+              400,
+              152,
+              13,
+              15
+            ],
+            "periodMs": 3350,
+            "repeatCount": "indefinite"
+          }
+        ],
+        "tailRangeDegrees": [
+          -8.1,
+          8.1
+        ]
+      },
+      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
+      "assetRevision": 15
     },
     {
       "key": "okuizome",
-      "subject": "喜びの金色線",
-      "durationMs": 2600,
-      "repeatCount": 1,
-      "parts": [
-        {
-          "id": "joy-lines",
-          "shape": "<rect x=\"224.5\" y=\"33.5\" width=\"49\" height=\"52\"/>",
-          "kind": "scale",
-          "pivot": [
-            235,
-            81
-          ],
-          "values": [
-            1,
-            1.08,
-            0.99,
-            1
-          ],
-          "sample": [
-            280,
-            63,
-            8,
-            8
-          ],
-          "maskStrategy": "source-color-alpha, local closing 1.2px; clear dilation 1.0px; original RGB unchanged"
-        }
-      ],
+      "subject": "行事を楽しむきつね",
+      "durationMs": 3600,
+      "repeatCount": "indefinite",
       "variants": [
         {
           "path": "okuizome-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 52581,
-          "sha256": "47d2236f785614d50b0ea5293e38242beb17d725c49bb632787cf1f089a1ce55",
+          "bytes": 224622,
+          "sha256": "50faf9cf5c82dbadc9ec2cf2876dfb115b00193a4f570a454a1f7ea0e0b1778e",
           "source": "okuizome-480.webp",
           "sourceSHA256": "80dc96a163197aced2ae6c3704e2973f11e3efe28e9923cab3d37716327997e1",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2
+          "animationTracks": 2,
+          "foregroundBounds": [
+            8,
+            88,
+            162,
+            180
+          ],
+          "bakedMatte": true
         },
         {
           "path": "okuizome.svg",
           "width": 960,
           "height": 640,
-          "bytes": 190137,
-          "sha256": "f404dcdb176a833242b973d83effccac5c41d03fe71c683f4ee3665c45f9d28d",
+          "bytes": 823846,
+          "sha256": "e59f9e1c9ab2bd7226f227de56f0e7890780e67b3d2313d69ff23e2e42089ab3",
           "source": "okuizome.webp",
           "sourceSHA256": "d2d455ef56d659e48195b7c200c678f822ac5ce04b4d5978939ca595ddfd5732",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2
+          "animationTracks": 2,
+          "foregroundBounds": [
+            8,
+            88,
+            162,
+            180
+          ],
+          "bakedMatte": true
         }
-      ]
+      ],
+      "naturalMotion": {
+        "tailAndRoot": [
+          113,
+          220,
+          9.1,
+          "M39 121 Q63 113 82 132 Q98 147 111 166 Q106 178 139 187 Q118 207 132 232 Q112 239 97 237 Q60 240 47 214 Q34 193 42 166 Q49 141 39 121Z"
+        ],
+        "foliage": [
+          [
+            98.0,
+            35.0,
+            9.2,
+            "M98 36Q114 28 127 27 Q127 21 132 22 Q137 16 144 22 Q152 21 157 25 Q161 30 154 34 Q149 34 144 31 L135 31 Q146 35 144 43 Q142 51 133 49 Q126 48 128 41 L132 34 Q119 31 99 37Z"
+          ]
+        ],
+        "foreground": "M140 108Q124 113 121 133Q120 147 112 156L110 163L113 170L107 178L127 187Q111 196 109 214Q106 228 122 243H237V105Z",
+        "hangingDecorations": [],
+        "stars": [],
+        "lightSources": [],
+        "tailRangeDegrees": [
+          -9.1,
+          9.1
+        ]
+      },
+      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
+      "assetRevision": 15
     },
     {
       "key": "half_birthday",
-      "subject": "三角旗",
-      "durationMs": 2600,
-      "repeatCount": 1,
-      "parts": [
-        {
-          "id": "flag",
-          "shape": "<rect x=\"270\" y=\"14\" width=\"27\" height=\"35\"/>",
-          "kind": "rotate",
-          "pivot": [
-            283.9,
-            22.1
-          ],
-          "values": [
-            0,
-            2,
-            -1.5,
-            0
-          ],
-          "sample": [
-            282,
-            92,
-            9,
-            8
-          ],
-          "maskStrategy": "source-color-alpha, local closing 1.2px; clear dilation 1.0px; original RGB unchanged"
-        }
-      ],
+      "subject": "行事を楽しむきつね",
+      "durationMs": 3600,
+      "repeatCount": "indefinite",
       "variants": [
         {
           "path": "half_birthday-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 44832,
-          "sha256": "b0370f3a2212df0c0fe6261c01786b56be1b1f19a28f8d9e4f065f18ccbf1cf9",
+          "bytes": 246270,
+          "sha256": "27438222c3df80ddedcf7e8f9d997a8656d7e48ed58b75f49cfeed91c0caadcc",
           "source": "half_birthday-480.webp",
           "sourceSHA256": "956d4a0c8902abae77ede35c3aa53dcbc403b972867e0d880f57505368035086",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2
+          "animationTracks": 2,
+          "foregroundBounds": [
+            13,
+            86,
+            150,
+            194
+          ],
+          "bakedMatte": true
         },
         {
           "path": "half_birthday.svg",
           "width": 960,
           "height": 640,
-          "bytes": 154276,
-          "sha256": "d73dcc3568f256cb3ae0365fdd4f1aff166689229fedaaee0610fe5899dabd20",
+          "bytes": 883838,
+          "sha256": "4ce1a60c1da100154cf8192f41ae6cb39b47eb1b5955e78b11a5a482c37ee070",
           "source": "half_birthday.webp",
           "sourceSHA256": "aa852c1088e82c20933043b62b0e1a685ad234da050a6770d23f9caf117dcbbf",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2
+          "animationTracks": 2,
+          "foregroundBounds": [
+            13,
+            86,
+            150,
+            194
+          ],
+          "bakedMatte": true
         }
-      ]
+      ],
+      "naturalMotion": {
+        "tailAndRoot": [
+          118,
+          229,
+          7.1,
+          "M46 125 Q63 111 83 125 Q104 140 114 161 Q129 174 131 191 Q120 211 126 232 Q112 250 92 248 Q74 237 73 222 Q59 205 45 204 Q43 184 51 164 Q57 142 46 125Z"
+        ],
+        "foliage": [
+          [
+            48.0,
+            52.0,
+            9.2,
+            "M47 51 Q56 54 64 52 Q58 45 62 38 Q68 32 77 35 Q86 39 87 49 Q87 54 78 57 Q87 60 82 69 Q78 76 69 71 Q62 76 57 70 Q52 63 61 58 L62 56 Q56 55 48 54Z"
+          ]
+        ],
+        "foreground": "M143 134Q123 131 117 148Q121 167 127 179L123 186L131 197Q116 209 113 225Q111 245 125 267H259V123Z M21 218Q35 205 48 214Q48 200 61 200Q73 204 73 217Q85 214 92 229L85 255L72 278H24Z",
+        "hangingDecorations": [],
+        "stars": [],
+        "lightSources": [],
+        "tailRangeDegrees": [
+          -3.8,
+          10.4
+        ]
+      },
+      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
+      "assetRevision": 15
     },
     {
       "key": "first_birthday",
-      "subject": "祝いの扇",
-      "durationMs": 2600,
-      "repeatCount": 1,
-      "parts": [
-        {
-          "id": "fan",
-          "shape": "<path d=\"M340.8 234.2 Q363 211 389.5 221.2 Q410 231.5 424 259.5 L369 275 Z\"/>",
-          "kind": "rotate",
-          "pivot": [
-            369,
-            270
-          ],
-          "values": [
-            0,
-            -2,
-            1.2,
-            0
-          ],
-          "sample": [
-            426,
-            270,
-            6,
-            6
-          ]
-        }
-      ],
+      "subject": "行事を楽しむきつね",
+      "durationMs": 3600,
+      "repeatCount": "indefinite",
       "variants": [
         {
           "path": "first_birthday-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 49855,
-          "sha256": "51ee83d6b0da542371482c6b8a77068f7beec1b2518121ff366ad1cdaeb11228",
+          "bytes": 207898,
+          "sha256": "d4d1a9148365e6f088f50d5882ededd048eaefacc5eac092f2e52dcb2edf3a7f",
           "source": "first_birthday-480.webp",
           "sourceSHA256": "99de4572ea81057e50cca85ecb89546a1e02d8515b17d79eca23905bb83b4913",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2
+          "animationTracks": 2,
+          "foregroundBounds": [
+            12,
+            58,
+            158,
+            178
+          ],
+          "bakedMatte": true
         },
         {
           "path": "first_birthday.svg",
           "width": 960,
           "height": 640,
-          "bytes": 197407,
-          "sha256": "ab3b8ded3824ff7c83bfd897dfe7331c4bd8e1cf8baa70c00d95f5e2abce3b33",
+          "bytes": 799054,
+          "sha256": "caf24f7a66eb4e723c98c8e11d8ff54ce4b820fd243fd153f569951fab77110c",
           "source": "first_birthday.webp",
           "sourceSHA256": "339f31d47ac127148e3377c77ab3dbb3733465916059d14d59d937fb446b99bf",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2
+          "animationTracks": 2,
+          "foregroundBounds": [
+            12,
+            58,
+            158,
+            178
+          ],
+          "bakedMatte": true
         }
-      ]
+      ],
+      "naturalMotion": {
+        "tailAndRoot": [
+          114,
+          183,
+          9.1,
+          "M47 95 Q68 83 87 94 Q99 103 110 120 Q107 136 140 149 Q117 166 127 198 Q100 211 79 200 Q51 191 44 163 Q40 132 51 116 Q54 102 47 95Z"
+        ],
+        "foliage": [
+          [
+            417.0,
+            55.0,
+            9.2,
+            "M416 54 Q414 63 406 72 Q415 69 420 76 Q421 84 412 87 Q409 89 407 84 Q402 88 396 95 Q400 105 391 108 Q385 115 379 106 Q372 112 366 104 Q354 100 361 92 Q361 83 371 83 Q376 76 384 82 Q391 81 396 88 Q409 70 416 54Z"
+          ]
+        ],
+        "foreground": "M133 97Q121 101 104 116L98 128L105 139L102 150L127 157Q107 169 103 182Q105 196 114 209H220V91Z",
+        "hangingDecorations": [],
+        "stars": [],
+        "lightSources": [],
+        "tailRangeDegrees": [
+          -9.1,
+          9.1
+        ]
+      },
+      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
+      "assetRevision": 15
     },
     {
       "key": "birthday",
-      "subject": "黄色いリボン片",
-      "durationMs": 2600,
-      "repeatCount": 1,
-      "parts": [
-        {
-          "id": "ribbon",
-          "shape": "<rect x=\"324\" y=\"98\" width=\"77\" height=\"46\"/>",
-          "kind": "rotate",
-          "pivot": [
-            361,
-            123
-          ],
-          "values": [
-            0,
-            2,
-            -1.8,
-            0
-          ],
-          "sample": [
-            451,
-            122,
-            7,
-            7
-          ],
-          "maskStrategy": "source-color-alpha, local closing 1.2px; clear dilation 1.0px; original RGB unchanged"
-        }
-      ],
+      "subject": "行事を楽しむきつね",
+      "durationMs": 3600,
+      "repeatCount": "indefinite",
       "variants": [
         {
           "path": "birthday-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 45237,
-          "sha256": "0a92e177e6d9e62fe16581698ca292d461219d3bb51b2cb43ad650e407784c2a",
+          "bytes": 266032,
+          "sha256": "4e474d1baac0ea64119b03b3e6ea2b7f64fc073b69c9ba317dd7e41d57b84e31",
           "source": "birthday-480.webp",
           "sourceSHA256": "8e55911c8cf89bdc5b045c340e681c7378793538b22bd2ea72e66f9180e54922",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2
+          "animationTracks": 2,
+          "foregroundBounds": [
+            58,
+            98,
+            143,
+            181
+          ],
+          "bakedMatte": true
         },
         {
           "path": "birthday.svg",
           "width": 960,
           "height": 640,
-          "bytes": 151409,
-          "sha256": "21002dba2cd8b5feb10e2c359b72e330caa8d8dc5f2639ccc2ddcd1faa0d60fe",
+          "bytes": 954160,
+          "sha256": "473ab8a16fb3c9b54351e2ecea6b39e86066354bbfe921ce08bfefe1cc3a6592",
           "source": "birthday.webp",
           "sourceSHA256": "d69e040052e1f3fc7894d833cd093e7483b4688f6b7ea3a55a5e691390a1caab",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2
+          "animationTracks": 2,
+          "foregroundBounds": [
+            58,
+            98,
+            143,
+            181
+          ],
+          "bakedMatte": true
         }
-      ]
+      ],
+      "naturalMotion": {
+        "tailAndRoot": [
+          145,
+          230,
+          7.0,
+          "M88 133 Q110 121 131 139 Q143 147 152 162 Q146 174 171 186 Q156 201 160 224 Q158 248 144 249 Q127 241 117 225 L118 198 Q106 191 99 188 Q100 162 96 149Z"
+        ],
+        "foliage": [
+          [
+            35.0,
+            46.0,
+            9.2,
+            "M34 44Q44 49 48 56 Q54 56 59 62 Q65 69 64 80 Q55 81 49 75 Q43 70 44 64 Q44 60 42 56 Q41 62 37 64 Q34 71 27 70 Q20 67 22 61 Q23 54 31 52 Q31 48 34 44Z"
+          ]
+        ],
+        "foreground": "M157 104Q143 114 150 140L152 157L149 169L164 179Q146 196 145 220Q148 241 166 257H273V101Z M34 187Q47 167 62 171Q67 170 74 182Q80 170 90 170Q104 171 106 187L113 192L117 211V281H33Z",
+        "hangingDecorations": [],
+        "stars": [],
+        "lightSources": [],
+        "tailRangeDegrees": [
+          -3.4,
+          10.6
+        ]
+      },
+      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
+      "assetRevision": 15
     },
     {
       "key": "new_year",
-      "subject": "竹の切り口",
-      "durationMs": 2600,
-      "repeatCount": 1,
-      "parts": [
-        {
-          "id": "bamboo-top",
-          "shape": "<ellipse cx=\"313.8\" cy=\"50.8\" rx=\"8.4\" ry=\"15.5\"/>",
-          "kind": "glow",
-          "peak": 1.17,
-          "times": "0;0.25;0.50;1"
-        },
-        {
-          "id": "bamboo-left",
-          "shape": "<ellipse cx=\"292.4\" cy=\"95\" rx=\"7.4\" ry=\"13.1\"/>",
-          "kind": "glow",
-          "peak": 1.17,
-          "times": "0;0.38;0.65;1"
-        },
-        {
-          "id": "bamboo-right",
-          "shape": "<ellipse cx=\"331.6\" cy=\"106.3\" rx=\"7.4\" ry=\"12.3\"/>",
-          "kind": "glow",
-          "peak": 1.17,
-          "times": "0;0.5;0.78;1"
-        }
-      ],
+      "subject": "行事を楽しむきつね",
+      "durationMs": 3600,
+      "repeatCount": "indefinite",
       "variants": [
         {
           "path": "new_year-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 57895,
-          "sha256": "c8fe36a1ff70582ae9352a2e3dab25825b9f53e1ce78d72395a20439ddd332ce",
+          "bytes": 244953,
+          "sha256": "4e41f05a705fae244b9a8a2e9c93d0f426e10562338699c2c0dba0c6d7e3e09d",
           "source": "new_year-480.webp",
           "sourceSHA256": "bdab15930ba6a31c912c2578e7a8e9a922e44ce75fdc3208b5e34a03cf7b6b29",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 12
+          "animationTracks": 2,
+          "foregroundBounds": [
+            20,
+            83,
+            150,
+            187
+          ],
+          "bakedMatte": true
         },
         {
           "path": "new_year.svg",
           "width": 960,
           "height": 640,
-          "bytes": 207487,
-          "sha256": "76928bb5d83e16b130e8794605ac0f18a2eab6ac1b43b8fb298e3a764e673823",
+          "bytes": 903597,
+          "sha256": "5870bd7bd19ef84f54a233a42bc5b04fcdba77bb1a5f0c2d16550ecf70025526",
           "source": "new_year.webp",
           "sourceSHA256": "5b0e934226917e5ef67bff514c6a934e68a5db406fc25d21d5bd4cf26617c887",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 12
+          "animationTracks": 2,
+          "foregroundBounds": [
+            20,
+            83,
+            150,
+            187
+          ],
+          "bakedMatte": true
         }
-      ]
+      ],
+      "naturalMotion": {
+        "tailAndRoot": [
+          125,
+          222,
+          8.1,
+          "M49 126 Q66 103 87 117 Q107 128 118 145 Q127 166 141 184 Q128 205 107 230 Q90 251 74 231 Q54 213 53 197 Q49 170 61 149 Q61 136 49 126Z"
+        ],
+        "foliage": [
+          [
+            26.0,
+            58.0,
+            9.2,
+            "M26 57 Q40 63 46 72 Q51 66 57 73 Q64 70 69 76 Q74 84 65 87 Q58 91 54 85 Q46 88 41 85 Q33 82 39 75 Q34 67 25 60Z"
+          ]
+        ],
+        "foreground": "M142 108Q126 113 117 140L114 151L121 161L127 175Q108 192 99 211Q83 231 98 246H250V102Z",
+        "hangingDecorations": [],
+        "stars": [],
+        "lightSources": [],
+        "tailRangeDegrees": [
+          -8.1,
+          8.1
+        ]
+      },
+      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
+      "assetRevision": 15
     },
     {
       "key": "setsubun",
-      "subject": "空中の豆",
-      "durationMs": 2600,
-      "repeatCount": 1,
-      "parts": [
-        {
-          "id": "bean-a",
-          "shape": "<ellipse cx=\"319.8\" cy=\"115.8\" rx=\"9.9\" ry=\"7.800000000000001\" transform=\"rotate(-35 319.8 115.8)\" />",
-          "kind": "translate",
-          "values": [
-            "0 0",
-            "3 -4.8",
-            "1 -1.8",
-            "0 0"
-          ],
-          "sample": [
-            317,
-            101,
-            4,
-            4
-          ],
-          "maskStrategy": "source-color-alpha, local closing 1.2px; clear dilation 1.0px; original RGB unchanged"
-        },
-        {
-          "id": "bean-b",
-          "shape": "<ellipse cx=\"336.8\" cy=\"131.3\" rx=\"10.9\" ry=\"8.0\" transform=\"rotate(-15 336.8 131.3)\" />",
-          "kind": "translate",
-          "values": [
-            "0 0",
-            "4 -3.7",
-            "1 -1.2",
-            "0 0"
-          ],
-          "sample": [
-            321,
-            127,
-            4,
-            4
-          ],
-          "maskStrategy": "source-color-alpha, local closing 1.2px; clear dilation 1.0px; original RGB unchanged"
-        },
-        {
-          "id": "bean-c",
-          "shape": "<ellipse cx=\"309.6\" cy=\"143.1\" rx=\"9.7\" ry=\"7.6\" transform=\"rotate(-30 309.6 143.1)\" />",
-          "kind": "translate",
-          "values": [
-            "0 0",
-            "3.3 -3.8",
-            "0.8 -1",
-            "0 0"
-          ],
-          "sample": [
-            295,
-            143,
-            4,
-            4
-          ],
-          "maskStrategy": "source-color-alpha, local closing 1.2px; clear dilation 1.0px; original RGB unchanged"
-        }
-      ],
+      "subject": "行事を楽しむきつね",
+      "durationMs": 3600,
+      "repeatCount": "indefinite",
       "variants": [
         {
           "path": "setsubun-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 52124,
-          "sha256": "06640f885d0a86252ec693e10abe7ea3065f4a44213eebc43a5f78524fd9ff2a",
+          "bytes": 219231,
+          "sha256": "a127cdbe68450ac1d6b265eb38cf0e9b63e7ffb307f4688f7b56eb1c63f75ff4",
           "source": "setsubun-480.webp",
           "sourceSHA256": "f22dbbbb66033230e3ea0d2f5a86599fc7ff7519ef9b1f3e73eff68b9eb2b59b",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 6
+          "animationTracks": 2,
+          "foregroundBounds": [
+            18,
+            90,
+            174,
+            205
+          ],
+          "bakedMatte": true
         },
         {
           "path": "setsubun.svg",
           "width": 960,
           "height": 640,
-          "bytes": 184088,
-          "sha256": "d4a3dbfd209505159397bda2b48d0240d26e4e6d46e01ecc55dbda5417757787",
+          "bytes": 837187,
+          "sha256": "04a082ab31faf9fff91795f8364984e68061cae813a7f4c6181cd4c0a386e601",
           "source": "setsubun.webp",
           "sourceSHA256": "b1204b91e0e2f77cf0afe8569acc1d59bdaac83d69935caca6291be2bed2a4f6",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 6
+          "animationTracks": 2,
+          "foregroundBounds": [
+            18,
+            90,
+            174,
+            205
+          ],
+          "bakedMatte": true
         }
-      ]
+      ],
+      "naturalMotion": {
+        "tailAndRoot": [
+          146,
+          239,
+          8.1,
+          "M49 130 Q71 113 102 130 Q119 140 137 161 Q133 174 161 187 Q146 199 150 217 Q136 244 129 259 Q102 270 80 251 Q56 232 57 202 Q51 177 59 154 Q62 140 49 130Z"
+        ],
+        "foliage": [
+          [
+            71.0,
+            52.0,
+            9.2,
+            "M70 51 Q81 52 89 52 Q91 46 96 45 Q103 42 108 49 Q117 45 121 49 Q122 53 116 55 Q110 58 106 53 Q107 64 99 68 Q92 68 91 62 Q86 58 88 55 Q81 55 71 54Z"
+          ]
+        ],
+        "foreground": "M157 115Q143 116 134 141L129 151L133 163L146 177Q149 181 152 191Q139 203 135 223Q133 245 146 266H252V108Z",
+        "hangingDecorations": [],
+        "stars": [],
+        "lightSources": [],
+        "tailRangeDegrees": [
+          -8.1,
+          8.1
+        ]
+      },
+      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
+      "assetRevision": 15
     },
     {
       "key": "hinamatsuri",
-      "subject": "ぼんぼり",
-      "durationMs": 2600,
-      "repeatCount": 1,
-      "parts": [
-        {
-          "id": "bonbori",
-          "shape": "<ellipse cx=\"418\" cy=\"96\" rx=\"21.5\" ry=\"17.5\"/>",
-          "kind": "glow",
-          "peak": 1.16
-        }
-      ],
+      "subject": "行事を楽しむきつね",
+      "durationMs": 3600,
+      "repeatCount": "indefinite",
       "variants": [
         {
           "path": "hinamatsuri-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 45088,
-          "sha256": "fe0d39a1b4b7bc5af048f529511c91383cd869754ee9d7cbc484c0d055e93cd8",
+          "bytes": 211351,
+          "sha256": "b0bf08ed50e105071bcbae552f6700ee139091079dc63e0664e59c04d1347045",
           "source": "hinamatsuri-480.webp",
           "sourceSHA256": "e339f761a5fdeccb2a0c4ce322fb89a108c8fb542d0c4515bb63254c34ff8cc0",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 4
+          "animationTracks": 8,
+          "foregroundBounds": [
+            41,
+            112,
+            137,
+            165
+          ],
+          "bakedMatte": true
         },
         {
           "path": "hinamatsuri.svg",
           "width": 960,
           "height": 640,
-          "bytes": 178920,
-          "sha256": "f424db18f2511b9930e70b585d90e1cb223a1a1391141fc22deaf94adc9dedb1",
+          "bytes": 800539,
+          "sha256": "a2de1afae3941eb3d67e565ec734c8ee3542fda8c75bf0ea4872a78786fe9a51",
           "source": "hinamatsuri.webp",
           "sourceSHA256": "7f4891c9e9e3cc0fb5068c6f4899210807980048b7303e9782df1a093aea0338",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 4
+          "animationTracks": 8,
+          "foregroundBounds": [
+            41,
+            112,
+            137,
+            165
+          ],
+          "bakedMatte": true
         }
-      ]
+      ],
+      "naturalMotion": {
+        "tailAndRoot": [
+          144,
+          232,
+          8.1,
+          "M72 152 Q87 135 105 140 Q127 144 145 163 Q147 183 151 197 Q137 218 146 244 Q125 255 105 246 Q83 241 73 219 Q62 196 74 166 Q79 155 72 152Z"
+        ],
+        "foliage": [
+          [
+            66.0,
+            42.0,
+            9.2,
+            "M64 42 Q77 39 84 39 Q87 33 93 32 Q103 24 108 32 Q117 32 115 43 Q119 48 111 53 Q109 61 100 58 Q91 64 86 56 Q79 54 84 45 Q74 43 64 44Z"
+          ]
+        ],
+        "foreground": "M152 123Q132 132 139 154L139 168L147 179L145 193Q132 207 132 226Q133 240 148 254H244V119Z",
+        "hangingDecorations": [],
+        "stars": [],
+        "lightSources": [
+          {
+            "id": "left-bonbori",
+            "kind": "lantern",
+            "region": [
+              127,
+              95,
+              17,
+              19
+            ],
+            "periodMs": 3350,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "right-bonbori",
+            "kind": "lantern",
+            "region": [
+              417,
+              95,
+              18,
+              19
+            ],
+            "periodMs": 3350,
+            "repeatCount": "indefinite"
+          }
+        ],
+        "tailRangeDegrees": [
+          -8.1,
+          8.1
+        ]
+      },
+      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
+      "assetRevision": 15
     },
     {
       "key": "childrens_day",
-      "subject": "青鯉の尾びれ先端",
-      "durationMs": 2600,
-      "repeatCount": 1,
-      "parts": [
-        {
-          "id": "koi-fin",
-          "shape": "<path d=\"M388.8 100.8 L404.9 95.3 Q405.8 97.3 402 101.5 L394 108.3 L388 105.2 Z\"/>",
-          "kind": "rotate",
-          "pivot": [
-            389,
-            101
-          ],
-          "values": [
-            0,
-            1.3,
-            -1,
-            0
-          ],
-          "sample": [
-            425,
-            102,
-            8,
-            8
-          ]
-        }
-      ],
+      "subject": "行事を楽しむきつね",
+      "durationMs": 3600,
+      "repeatCount": "indefinite",
       "variants": [
         {
           "path": "childrens_day-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 40413,
-          "sha256": "2642449889bae32c15e028300bd6bce5e3024e32c5f0168b105e1d5fe672ebd1",
+          "bytes": 181247,
+          "sha256": "ab9ffac2e3d62b9ecb75f13a1735d8e476a46e2d453fd0e21a5e381b2eb99523",
           "source": "childrens_day-480.webp",
           "sourceSHA256": "ac488417a1e3f489699a4129aed37c2b7a3c95129f3b768daf9fc76f3640f294",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2
+          "animationTracks": 2,
+          "foregroundBounds": [
+            55,
+            120,
+            128,
+            149
+          ],
+          "bakedMatte": true
         },
         {
           "path": "childrens_day.svg",
           "width": 960,
           "height": 640,
-          "bytes": 136981,
-          "sha256": "7bc5bc98198ed1d4a5f9a5ac389ada69ec7065efd89a436c1c205638243a59ec",
+          "bytes": 634875,
+          "sha256": "890062abc9b7f07564311bc75959a459ec3d81b1b395eb807f23705a319737cc",
           "source": "childrens_day.webp",
           "sourceSHA256": "349db0cc4b78ffa1b3d1a894c3cd96ef0e910b3f07335c0485494fb3aa05860a",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2
+          "animationTracks": 2,
+          "foregroundBounds": [
+            55,
+            120,
+            128,
+            149
+          ],
+          "bakedMatte": true
         }
-      ]
+      ],
+      "naturalMotion": {
+        "tailAndRoot": [
+          143,
+          226,
+          8.1,
+          "M79 153 Q96 140 114 148 Q136 161 143 181 Q142 190 158 202 Q143 219 149 237 Q124 252 101 236 Q81 223 80 203 Q79 182 89 166 Q88 159 79 153Z"
+        ],
+        "foliage": [
+          [
+            399.0,
+            243.0,
+            9.2,
+            "M398 246 Q397 230 396 221 Q390 222 387 216 Q379 219 376 210 Q374 201 385 198 Q383 190 388 187 Q395 181 399 192 Q407 184 410 192 Q413 197 412 200 Q421 198 425 204 Q432 214 423 218 Q416 220 410 217 Q409 225 401 223 Q400 236 401 246Z"
+          ]
+        ],
+        "foreground": "M160 145Q143 144 138 161L141 175L137 186L148 199Q134 217 133 233Q135 245 147 254H244V136Z",
+        "hangingDecorations": [],
+        "stars": [],
+        "lightSources": [],
+        "tailRangeDegrees": [
+          -8.1,
+          8.1
+        ]
+      },
+      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
+      "assetRevision": 15
     },
     {
       "key": "tanabata",
-      "subject": "上側の短冊",
-      "durationMs": 2600,
-      "repeatCount": 1,
-      "parts": [
-        {
-          "id": "wish-paper",
-          "shape": "<path d=\"M254.5 76 L274.4 79.2 L264.8 124 L243 119.5 Z\"/>",
-          "kind": "rotate",
-          "pivot": [
-            262.6,
-            81.7
-          ],
-          "values": [
-            0,
-            1.8,
-            -1.5,
-            0
-          ],
-          "sample": [
-            235,
-            92,
-            5,
-            6
-          ]
-        }
-      ],
+      "subject": "七夕のきつね、竹と星",
+      "durationMs": 3600,
+      "repeatCount": "indefinite",
       "variants": [
         {
           "path": "tanabata-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 42533,
-          "sha256": "7ccea0542c61f606e8318d0682013f492201b958b67606582bf52b4daf44ace2",
+          "bytes": 334204,
+          "sha256": "c6cad89f2310d50ba3a86520e6132512a576d33c258ea4ed8ab92e6cff1248e4",
           "source": "tanabata-480.webp",
           "sourceSHA256": "633a2f97fabfe4a31829adc95dd6cbeab32ae6d9a2f0eae3207a28d7c86896e4",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2
+          "animationTracks": 27,
+          "foregroundBounds": [
+            46,
+            132,
+            145,
+            160
+          ],
+          "bakedMatte": true
         },
         {
           "path": "tanabata.svg",
           "width": 960,
           "height": 640,
-          "bytes": 163573,
-          "sha256": "11ede7a4c5be344829239b17b322451739d399ea9ee86c8e36ad3f085d01ebd4",
+          "bytes": 1072252,
+          "sha256": "cbf21d2500ac3f673e073e3266da9fb74c96c3d2ed9cdbe7cfc96876f081739f",
           "source": "tanabata.webp",
           "sourceSHA256": "78b97bf90a939a00879b3a650b8ff4e6fd02e544a42ebcf5fa6ec376a5c04d32",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2
+          "animationTracks": 27,
+          "foregroundBounds": [
+            46,
+            132,
+            145,
+            160
+          ],
+          "bakedMatte": true
         }
-      ]
+      ],
+      "naturalMotion": {
+        "tailAndRoot": [
+          155,
+          244,
+          7.0,
+          "M71.8 175.2 C78 166.1 90 158.5 102 159.3 C121 160.5 138.7 174.5 147 189.9 C151.7 198.7 159.9 206.6 174.8 211.2 C181.4 219.9 180.8 236.8 173.8 251.5 C168.4 258.4 154.3 263.2 143.9 264.5 C138.4 265.2 134.5 265.9 129.2 265.3 C111.6 264.4 99.8 257.4 92.2 246.1 C85.7 236.4 82.8 222.0 84.1 211.3 C85.5 201.8 85.2 193.8 79.9 188.8 Q75.6 185.3 71.0 189.0 Q72.7 182.1 77.4 177.8 Q75.0 175.8 71.8 175.2Z"
+        ],
+        "foliage": [
+          [
+            249.0,
+            58.0,
+            11.0,
+            "M253 58Q239 69 212 73L205 75Q219 56 237 55Q244 54 253 58Z"
+          ],
+          [
+            396.0,
+            159.0,
+            9.0,
+            "M396 159Q409 142 425 145L438 141Q428 155 411 157Z"
+          ],
+          [
+            64.0,
+            220.0,
+            9.0,
+            "M53 208Q58 203 64 205Q67 198 73 201Q81 203 76 210Q76 216 69 214Q64 220 57 217Q53 214 53 208Z"
+          ],
+          [
+            60.0,
+            246.0,
+            7.0,
+            "M51 233Q54 227 60 228Q62 223 68 228Q75 232 69 238Q67 244 60 239Q53 243 50 238Z"
+          ]
+        ],
+        "foreground": "M127 119Q122 131 131 151Q137 170 151 184L147 192L155 199L152 206L163 214Q151 225 144 237Q139 251 148 269H263V114Z",
+        "hangingDecorations": [
+          [
+            "pink-strip",
+            262,
+            65,
+            10,
+            "M261 63.5L263.3 63.7L262.8 77.3L274.2 79.4L263.4 124.1L242.5 119.4L252.8 76.2L261 77.5Z"
+          ],
+          [
+            "blue-strip",
+            308,
+            102,
+            10,
+            "M307.6 98L310 98L308.6 112.2L316 114.2L307.8 157.6L287.8 153.6L296.3 110.5L306.4 112.2Z"
+          ],
+          [
+            "peach-strip",
+            346,
+            147,
+            11,
+            "M345.2 143.9L347.9 144L347.3 157.1L358.3 159.9L347.4 210.1L324.7 206.4L336.1 156.2L345.2 157.2Z"
+          ],
+          [
+            "yellow-strip",
+            389,
+            78,
+            10,
+            "M387.6 77.5L390.4 77.1L392.1 92.3L401.2 91.4L411 133.8L391.1 139.4L380.5 96.5L389.4 93.9Z"
+          ]
+        ],
+        "stars": [
+          [
+            104.0,
+            61.0,
+            11.0,
+            12.0
+          ],
+          [
+            73.0,
+            88.0,
+            7.0,
+            9.0
+          ],
+          [
+            88.0,
+            133.0,
+            9.0,
+            10.0
+          ],
+          [
+            168.0,
+            46.0,
+            8.0,
+            9.0
+          ],
+          [
+            323.0,
+            90.0,
+            14.0,
+            15.0
+          ],
+          [
+            374.0,
+            204.0,
+            20.0,
+            23.0
+          ]
+        ],
+        "backgroundRepair": "Tail-free background reference used only within the old tail outline.",
+        "tailAttachment": "Single opaque silhouette continued behind the torso.",
+        "staticCleanup": "Remove the two tail slivers from the stationary foreground and correct the local background texture.",
+        "canopyCleanup": "Repaint the missing bamboo beneath the short strips. Isolate unoccluded leaves and keep their original proportions while they turn.",
+        "joinedBackdrop": "Hold the rebuilt canopy and sky fixed behind the separate ribbons and tail.",
+        "tailRangeDegrees": [
+          -7.0,
+          7.0
+        ],
+        "lightSources": [
+          {
+            "id": "star-0",
+            "kind": "star",
+            "region": [
+              104.0,
+              61.0,
+              11.0,
+              12.0
+            ],
+            "periodMs": 3600,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "star-1",
+            "kind": "star",
+            "region": [
+              73.0,
+              88.0,
+              7.0,
+              9.0
+            ],
+            "periodMs": 3600,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "star-2",
+            "kind": "star",
+            "region": [
+              88.0,
+              133.0,
+              9.0,
+              10.0
+            ],
+            "periodMs": 3600,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "star-3",
+            "kind": "star",
+            "region": [
+              168.0,
+              46.0,
+              8.0,
+              9.0
+            ],
+            "periodMs": 3600,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "star-4",
+            "kind": "star",
+            "region": [
+              323.0,
+              90.0,
+              14.0,
+              15.0
+            ],
+            "periodMs": 3600,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "star-5",
+            "kind": "star",
+            "region": [
+              374.0,
+              204.0,
+              20.0,
+              23.0
+            ],
+            "periodMs": 3600,
+            "repeatCount": "indefinite"
+          }
+        ]
+      },
+      "composition": "fixed background with repainted hidden bamboo, fixed foreground, pivoted leaves, ribbons and tail, star light",
+      "assetRevision": 14
     },
     {
       "key": "tsukimi",
-      "subject": "月明かり",
-      "durationMs": 2600,
-      "repeatCount": 1,
-      "parts": [
-        {
-          "id": "moonlight",
-          "shape": "<ellipse cx=\"351.8\" cy=\"81.4\" rx=\"28\" ry=\"25\"/>",
-          "kind": "glow",
-          "peak": 1.12,
-          "feather": 4
-        }
-      ],
+      "subject": "お月見のきつねとすすき",
+      "durationMs": 3600,
+      "repeatCount": "indefinite",
       "variants": [
         {
           "path": "tsukimi-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 51493,
-          "sha256": "4b212c6528ecd38f387c1f2a477d08d64ba0be790bd8df2b5572abf436b3f670",
+          "bytes": 286251,
+          "sha256": "877536e8e6eee3bcf2c6add47b60058858dcb3559097194f11a99f1d86b63b30",
           "source": "tsukimi-480.webp",
           "sourceSHA256": "1314554e91783fbf3151a1fa8b7f8a0098ea4f1f9bdf6af6838643f9f06117f2",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 4
+          "animationTracks": 4,
+          "foregroundBounds": [
+            44,
+            106,
+            153,
+            197
+          ],
+          "bakedMatte": true
         },
         {
           "path": "tsukimi.svg",
           "width": 960,
           "height": 640,
-          "bytes": 186365,
-          "sha256": "a7aae95990a74452ba558f0b786419b0de7c73eaee960fc62e1479dd9cbb7493",
+          "bytes": 1062663,
+          "sha256": "260b371a22bc9fab59a953068faf3ac89ef68c744f9a6b49d8cbb5f1a67fdef7",
           "source": "tsukimi.webp",
           "sourceSHA256": "39ceeff10445c2243857caf3b00c7a03032ded07f329d726c38f951834946244",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 4
+          "animationTracks": 4,
+          "foregroundBounds": [
+            44,
+            106,
+            153,
+            197
+          ],
+          "bakedMatte": true
         }
-      ]
+      ],
+      "naturalMotion": {
+        "tailAndRoot": [
+          161,
+          253,
+          8.1,
+          "M74 153 Q96 129 120 139 Q147 150 156 170 Q157 182 167 199 Q164 216 158 229 Q157 243 166 267 Q146 279 124 267 Q96 260 87 241 Q79 226 83 205 Q77 186 83 165 Q84 160 74 153Z"
+        ],
+        "foliage": [
+          [
+            391.0,
+            204.0,
+            9.2,
+            "M389.3 206 Q395 187 407.8 173 Q413 158 426 153 L441.8 149.7 L438.8 153.9 L431.5 155.0 L442 155.6 L431 160 L436 161.1 L426 165.1 L433 165.6 L421 168.3 L426 170.7 L415 172.7 L409 176.6 Q400 188 393 206Z"
+          ]
+        ],
+        "foreground": "M149 119Q129 123 147 148Q150 160 160 170L153 181L160 187L157 200L169 212Q155 224 150 247Q149 267 164 281H255V111Z",
+        "hangingDecorations": [],
+        "stars": [],
+        "lightSources": [
+          {
+            "id": "moon",
+            "kind": "moon",
+            "region": [
+              352,
+              81,
+              59,
+              57
+            ],
+            "periodMs": 3600,
+            "repeatCount": "indefinite"
+          }
+        ],
+        "tailRangeDegrees": [
+          -8.1,
+          8.1
+        ]
+      },
+      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
+      "assetRevision": 15
     },
     {
       "key": "halloween",
-      "subject": "かぼちゃの顔の明かり",
-      "durationMs": 2600,
-      "repeatCount": 1,
-      "parts": [
-        {
-          "id": "pumpkin-light",
-          "shape": "<path d=\"M275 224 L281 212 L292 226 Z M315 225 L326 211 L336 225 Z M303 227L310 240L296 240Z M277 240Q306 250 333 239L329 251Q306 263 282 253Z\"/>",
-          "kind": "glow",
-          "peak": 1.2,
-          "lightOnly": true
-        }
-      ],
+      "subject": "ハロウィンのきつね、葉と星",
+      "durationMs": 3600,
+      "repeatCount": "indefinite",
       "variants": [
         {
           "path": "halloween-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 55227,
-          "sha256": "cb56ec4cc5b801069ce81411d5dbd355ca1697a2a70e90cb0cbcdeac860899b7",
+          "bytes": 264427,
+          "sha256": "7e3a78acf9bc2499694fb9ed1764d436c160bd9af22cefd9eb2f2b6718792b84",
           "source": "halloween-480.webp",
           "sourceSHA256": "4ce6613997f319179142c0ce1381a99ad5cd1d4767cd37708d9db662d8d8610f",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 4
+          "animationTracks": 16,
+          "foregroundBounds": [
+            51,
+            116,
+            142,
+            181
+          ],
+          "bakedMatte": true
         },
         {
           "path": "halloween.svg",
           "width": 960,
           "height": 640,
-          "bytes": 200799,
-          "sha256": "d59fa088d803b798e9247a5cf2f62b70c280cd1302e990263eea1ba21d71f73b",
+          "bytes": 947515,
+          "sha256": "fe634483a1c507654008661c7b51e2c0616b528730c9e1c0ee393a73e39f6578",
           "source": "halloween.webp",
           "sourceSHA256": "ff83a4325e7e31bc58ed9a00ea2aca7afda3e9ae8c5e2c8a3b323be7b4bf7dc6",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 4
+          "animationTracks": 16,
+          "foregroundBounds": [
+            51,
+            116,
+            142,
+            181
+          ],
+          "bakedMatte": true
         }
-      ]
+      ],
+      "naturalMotion": {
+        "tailAndRoot": [
+          158,
+          255,
+          6.8,
+          "M83 159 Q102 137 128 147 Q154 155 159 177 Q144 199 141 221 Q148 238 165 249 Q167 265 149 268 Q115 272 96 253 Q81 238 81 208 Q75 190 84 175 Q91 165 83 159Z"
+        ],
+        "foliage": [
+          [
+            414.0,
+            58.0,
+            9.2,
+            "M413 58 L414 51 Q406 53 400 49 L393 42 L403 42 L398 35 L409 37 L409 26 L416 30 L419 19 L427 29 L435 25 L434 34 L444 31 L441 39 L447 42 L435 45 L437 48 L420 50 L415 58Z"
+          ]
+        ],
+        "foreground": "M148 124Q144 142 155 159L155 172L146 183L148 196L155 204Q138 222 139 231Q141 245 158 251L164 270H256V109Z",
+        "hangingDecorations": [],
+        "stars": [
+          [
+            74,
+            62,
+            11,
+            12
+          ],
+          [
+            82,
+            107,
+            8,
+            9
+          ],
+          [
+            319,
+            115,
+            10,
+            11
+          ]
+        ],
+        "lightSources": [
+          {
+            "id": "star-left",
+            "kind": "star",
+            "region": [
+              74,
+              62,
+              11,
+              12
+            ],
+            "periodMs": 2800,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "star-low",
+            "kind": "star",
+            "region": [
+              82,
+              107,
+              8,
+              9
+            ],
+            "periodMs": 2800,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "star-right",
+            "kind": "star",
+            "region": [
+              319,
+              115,
+              10,
+              11
+            ],
+            "periodMs": 2800,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "hanging-lantern",
+            "kind": "lantern",
+            "region": [
+              369,
+              108,
+              12,
+              18
+            ],
+            "periodMs": 3350,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "pumpkin-face",
+            "kind": "carving",
+            "region": [
+              307,
+              239,
+              32,
+              21
+            ],
+            "periodMs": 2450,
+            "repeatCount": "indefinite"
+          }
+        ],
+        "tailRangeDegrees": [
+          -3.9,
+          9.7
+        ]
+      },
+      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
+      "assetRevision": 15
     },
     {
       "key": "shichigosan",
-      "subject": "紅葉",
-      "durationMs": 2600,
-      "repeatCount": 1,
-      "parts": [
-        {
-          "id": "maple",
-          "shape": "<rect x=\"360\" y=\"234\" width=\"54\" height=\"45\"/>",
-          "kind": "rotate",
-          "pivot": [
-            389,
-            259
-          ],
-          "values": [
-            0,
-            -2,
-            1.8,
-            0
-          ],
-          "sample": [
-            389,
-            230,
-            4,
-            4
-          ],
-          "maskStrategy": "red-object alpha 12*(R-G)-3.6 excludes measured warm ground; local closing 1.2px; foreground expansion .8px / clear2px"
-        }
-      ],
+      "subject": "行事を楽しむきつね",
+      "durationMs": 3600,
+      "repeatCount": "indefinite",
       "variants": [
         {
           "path": "shichigosan-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 59569,
-          "sha256": "1dbb4c2c4a369e0ff5fd6b981c368c490e58175e12026303da1d757b5079acfc",
+          "bytes": 248400,
+          "sha256": "5e90ee209b85d5e40769d852f6c338e4bb34708f7a972909e33dc1e67d2128e1",
           "source": "shichigosan-480.webp",
           "sourceSHA256": "5d333502da3ca73df75352969b84f29c56c208abb36338a024928309cce7f182",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2
+          "animationTracks": 14,
+          "foregroundBounds": [
+            60,
+            99,
+            150,
+            182
+          ],
+          "bakedMatte": true
         },
         {
           "path": "shichigosan.svg",
           "width": 960,
           "height": 640,
-          "bytes": 218165,
-          "sha256": "0f848192a7e56b65a163570bcaf35cee033026842d126f4f22aad1bda9e12791",
+          "bytes": 895504,
+          "sha256": "c3178ac47db0b5581439fd575651e7904da6eb0597c286332267b17b7742196f",
           "source": "shichigosan.webp",
           "sourceSHA256": "05e07be06810882c0a9e46e07bc5e61cd99269e6b83f44177f51020be409879c",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2
+          "animationTracks": 14,
+          "foregroundBounds": [
+            60,
+            99,
+            150,
+            182
+          ],
+          "bakedMatte": true
         }
-      ]
+      ],
+      "naturalMotion": {
+        "tailAndRoot": [
+          163,
+          219,
+          8.1,
+          "M91 143 Q114 120 138 132 Q159 141 166 161 Q165 172 181 185 Q172 211 146 244 Q132 259 114 247 Q95 232 92 211 Q86 192 91 166 Q103 152 91 143Z"
+        ],
+        "foliage": [
+          [
+            71.0,
+            61.0,
+            9.2,
+            "M70 60 L84 69 Q85 61 93 63 L94 70 L106 68 L103 78 L116 80 L108 86 L119 93 L106 96 L106 105 L96 101 L91 110 L83 103 L77 109 L75 97 L63 98 L69 90 L60 87 L72 80 L71 74 L82 75 L69 63Z"
+          ]
+        ],
+        "foreground": "M167 109Q153 126 161 143L156 154L167 167L169 181Q162 197 153 211Q136 226 145 245H257V106Z",
+        "hangingDecorations": [],
+        "stars": [],
+        "lightSources": [
+          {
+            "id": "stone-lantern",
+            "kind": "lantern",
+            "region": [
+              64,
+              140,
+              11,
+              12
+            ],
+            "periodMs": 3350,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "shrine-west",
+            "kind": "lantern",
+            "region": [
+              353,
+              133,
+              6,
+              9
+            ],
+            "periodMs": 3350,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "shrine-middle",
+            "kind": "lantern",
+            "region": [
+              378,
+              133,
+              6,
+              9
+            ],
+            "periodMs": 3350,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "shrine-east",
+            "kind": "lantern",
+            "region": [
+              403,
+              133,
+              6,
+              9
+            ],
+            "periodMs": 3350,
+            "repeatCount": "indefinite"
+          }
+        ],
+        "tailRangeDegrees": [
+          -8.1,
+          8.1
+        ]
+      },
+      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
+      "assetRevision": 15
     },
     {
       "key": "christmas",
-      "subject": "ツリーの電飾",
-      "durationMs": 2600,
-      "repeatCount": 1,
-      "parts": [
-        {
-          "id": "lights-a",
-          "shape": "<circle cx=\"355.5\" cy=\"92\" r=\"3\"/><circle cx=\"338.3\" cy=\"128.4\" r=\"3.2\"/><circle cx=\"368.3\" cy=\"172.5\" r=\"3.1\"/>",
-          "kind": "glow",
-          "peak": 1.22,
-          "times": "0;0.30;0.58;1"
-        },
-        {
-          "id": "lights-b",
-          "shape": "<circle cx=\"379.7\" cy=\"99.4\" r=\"3\"/><circle cx=\"368.5\" cy=\"135.8\" r=\"3.3\"/><circle cx=\"403.6\" cy=\"175.7\" r=\"3.1\"/>",
-          "kind": "glow",
-          "peak": 1.22,
-          "times": "0;0.50;0.78;1"
-        }
-      ],
+      "subject": "クリスマスのきつね、木と星",
+      "durationMs": 3600,
+      "repeatCount": "indefinite",
       "variants": [
         {
           "path": "christmas-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 53617,
-          "sha256": "c5b93c242a0e9dd1cb4b402ee187b4326d9449b2dceeb1a625203e8a487b5e7a",
+          "bytes": 263989,
+          "sha256": "6e6b8a7ef63900078a14c89fec508bc4d801be676f1ee06bf18c5934395ba65f",
           "source": "christmas-480.webp",
           "sourceSHA256": "b662b14cfe33a6b533ecf45a5d1f97a1646ae74057fa49543456d859c146f538",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 8
+          "animationTracks": 35,
+          "foregroundBounds": [
+            68,
+            123,
+            133,
+            172
+          ],
+          "bakedMatte": true
         },
         {
           "path": "christmas.svg",
           "width": 960,
           "height": 640,
-          "bytes": 202585,
-          "sha256": "9341670e4ff2ef018663c64815ce77741399bd2e48e1a89c5ca672de5788e754",
+          "bytes": 955361,
+          "sha256": "11f73eba7d464bff4fc126eadef51c1d9e507391012c21aba8c8a099fa81e2cf",
           "source": "christmas.webp",
           "sourceSHA256": "c56250851931199680ed18178109d0f9b13f964f09c36ec3f789a87198ca4d5f",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 8
+          "animationTracks": 35,
+          "foregroundBounds": [
+            68,
+            123,
+            133,
+            172
+          ],
+          "bakedMatte": true
         }
-      ]
+      ],
+      "naturalMotion": {
+        "tailAndRoot": [
+          165,
+          246,
+          6.8,
+          "M97 162 Q112 147 132 151 Q163 158 174 179 Q166 187 172 205 Q153 215 150 237 Q163 248 168 260 Q143 277 116 259 Q102 248 97 219 Q91 194 104 172 Q105 167 97 162Z"
+        ],
+        "foliage": [
+          [
+            93.0,
+            27.0,
+            9.2,
+            "M91 26 Q101 25 108 25 Q113 17 121 20 Q127 19 133 23 Q142 24 141 30 Q142 37 133 38 Q125 41 121 34 L113 29 Q112 35 106 37 Q110 42 104 46 Q99 50 96 45 Q91 46 90 40 Q87 35 93 34 Q95 30 99 30 Q95 28 91 28Z"
+          ]
+        ],
+        "foreground": "M157 123Q155 144 167 159L177 169L172 179L179 190L175 202Q162 208 153 219Q146 224 152 234Q161 244 173 240Q164 252 175 269H284V115Z",
+        "hangingDecorations": [],
+        "stars": [
+          [
+            361,
+            51,
+            19,
+            19
+          ]
+        ],
+        "lightSources": [
+          {
+            "id": "window-lantern",
+            "kind": "lantern",
+            "region": [
+              53,
+              149,
+              12,
+              16
+            ],
+            "periodMs": 3350,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "tree-star",
+            "kind": "star",
+            "region": [
+              361,
+              51,
+              19,
+              19
+            ],
+            "periodMs": 2800,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "tree-light-1",
+            "kind": "bulb",
+            "region": [
+              354,
+              93,
+              5,
+              5
+            ],
+            "periodMs": 2650,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "tree-light-2",
+            "kind": "bulb",
+            "region": [
+              326,
+              120,
+              5,
+              5
+            ],
+            "periodMs": 2650,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "tree-light-3",
+            "kind": "bulb",
+            "region": [
+              339,
+              130,
+              5,
+              5
+            ],
+            "periodMs": 2650,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "tree-light-4",
+            "kind": "bulb",
+            "region": [
+              368,
+              134,
+              5,
+              5
+            ],
+            "periodMs": 2650,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "tree-light-5",
+            "kind": "bulb",
+            "region": [
+              413,
+              150,
+              5,
+              5
+            ],
+            "periodMs": 2650,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "tree-light-6",
+            "kind": "bulb",
+            "region": [
+              399,
+              164,
+              5,
+              5
+            ],
+            "periodMs": 2650,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "tree-light-7",
+            "kind": "bulb",
+            "region": [
+              352,
+              172,
+              5,
+              5
+            ],
+            "periodMs": 2650,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "tree-light-8",
+            "kind": "bulb",
+            "region": [
+              339,
+              162,
+              5,
+              5
+            ],
+            "periodMs": 2650,
+            "repeatCount": "indefinite"
+          },
+          {
+            "id": "tree-light-9",
+            "kind": "bulb",
+            "region": [
+              303,
+              171,
+              5,
+              5
+            ],
+            "periodMs": 2650,
+            "repeatCount": "indefinite"
+          }
+        ],
+        "tailRangeDegrees": [
+          -3.6,
+          10.0
+        ]
+      },
+      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
+      "assetRevision": 15
     }
   ]
 }
