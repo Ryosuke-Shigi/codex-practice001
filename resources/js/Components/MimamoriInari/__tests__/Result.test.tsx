@@ -386,7 +386,7 @@ describe('MimamoriInari Result', () => {
         expect(eventImage(first, 'birthday')).toBe(firstImage);
         expect(artworkReferences(first)).toEqual([
             '/images/mimamoriinari/events/birthday.webp',
-            '/images/mimamoriinari/events/motion/birthday.svg?v=15',
+            '/images/mimamoriinari/events/motion/birthday.svg?v=16',
         ]);
         expect(writtenText(first)).not.toContain(loading);
         expectBirthdayAndHinamatsuriInOrder();

@@ -173,8 +173,8 @@ describe('milestone card artwork', () => {
         expect(motionImage(card)).toBeNull();
         imageEvent(still, 'load');
         const motion = playMotion(card);
-        expect(motion.srcset).toBe(artworkDirectory + '/motion/birthday-480.svg?v=15 480w, '
-            + artworkDirectory + '/motion/birthday.svg?v=15 960w');
+        expect(motion.srcset).toBe(artworkDirectory + '/motion/birthday-480.svg?v=16 480w, '
+            + artworkDirectory + '/motion/birthday.svg?v=16 960w');
         expect(motion.sizes).toBe(still.sizes);
         expect(motion.alt).toBe('');
         expect(motion.closest('[aria-hidden="true"]')).not.toBeNull();
@@ -352,7 +352,7 @@ describe('milestone card artwork', () => {
             const image = motionImage(card);
             return [image?.getAttribute('src'), image?.srcset];
         })).toEqual(keys.map((key) => {
-            const version = key === 'tanabata' ? '14' : '15';
+            const version = key === 'tanabata' ? '14' : '16';
             return [
                 `${artworkDirectory}/motion/${key}.svg?v=${version}`,
                 `${artworkDirectory}/motion/${key}-480.svg?v=${version} 480w, ${artworkDirectory}/motion/${key}.svg?v=${version} 960w`,
