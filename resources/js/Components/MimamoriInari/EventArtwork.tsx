@@ -3,7 +3,7 @@ import type { MimamoriInariEventKey } from '../../Pages/MimamoriInari/types';
 
 const artworkDirectory = '/images/mimamoriinari/events';
 // Bump this when replacing the animation at the same public asset paths.
-const motionAssetVersion = '15';
+const motionAssetVersion = '16';
 const artworkKeys = {
     oshichiya: true,
     omiyamairi: true,

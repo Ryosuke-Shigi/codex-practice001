@@ -5,7 +5,7 @@
   "repeatCount": "indefinite",
   "eventCount": 15,
   "assetCount": 30,
-  "totalBytes": 16658072,
+  "totalBytes": 17236794,
   "sourcePolicy": "Existing adopted 480/960 WebP bytes embedded without raster redraw. Original PNG/WebP files unchanged.",
   "events": [
     {
@@ -18,8 +18,8 @@
           "path": "oshichiya-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 176635,
-          "sha256": "dbf3c4c0b5754ea68f832aa4b7caab2f1a9b88f49959f994099fca2a11417ec4",
+          "bytes": 187225,
+          "sha256": "9d1ff3351c554620a21c37f4a3d2cb743daedc649a29128502c510700efbaeea",
           "source": "oshichiya-480.webp",
           "sourceSHA256": "e7b961ca05b4b0f8c1a26371710e2967c91bdae4dc61d9d512a36ebe86a0b24d",
           "sourceEmbeddedExactly": true,
@@ -36,8 +36,8 @@
           "path": "oshichiya.svg",
           "width": 960,
           "height": 640,
-          "bytes": 645527,
-          "sha256": "9f67ae8ae735872496aa2163517cd53e97a18a7e46369f64d66b8a452f728b84",
+          "bytes": 673409,
+          "sha256": "9cfade627ca608fa0f72aa1f3035eb0a6965af99ddd65c7bb3d28c8aa650c350",
           "source": "oshichiya.webp",
           "sourceSHA256": "b82164c7e36467a3a5a5774f7f596142519e63b8522fdaf99010522413910165",
           "sourceEmbeddedExactly": true,
@@ -53,16 +53,16 @@
       ],
       "naturalMotion": {
         "tailAndRoot": [
-          129,
-          240,
-          8.1,
-          "M64 155 Q79 137 102 146 Q120 152 133 177 Q128 187 140 206 Q131 223 137 247 Q114 270 89 251 Q63 239 63 210 Q63 189 75 169 Q75 162 64 155Z"
+          132,
+          244,
+          10.5,
+          "M63 155 C70 148 83 145 95 146 C113 147 124 158 130 173 C134 184 134 192 148 202 C154 215 150 237 147 249 C143 257 128 260 112 259 C90 258 73 247 63 226 C56 209 59 188 68 173 C75 162 73 158 63 155Z"
         ],
         "foliage": [
           [
             115.0,
             51.0,
-            9.2,
+            15.0,
             "M114 54Q126 47 131 44 Q126 37 133 31 Q144 24 150 36 L150 43 Q159 41 164 44 Q162 36 169 34 Q178 34 179 42 Q185 45 181 51 Q174 55 162 49 Q154 50 150 50 Q158 55 154 62 Q148 68 142 57 L140 49 Q130 49 115 54Z"
           ]
         ],
@@ -71,12 +71,13 @@
         "stars": [],
         "lightSources": [],
         "tailRangeDegrees": [
-          -8.1,
-          8.1
-        ]
+          -10.5,
+          10.5
+        ],
+        "repaintedTail": "Hand-traced silhouette and reconstructed concealed root."
       },
-      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
-      "assetRevision": 15
+      "composition": "fixed original artwork and restored background, hand-traced tail with concealed fur continued under fixed foreground, independently pivoted foliage and modulated original lights",
+      "assetRevision": 16
     },
     {
       "key": "omiyamairi",
@@ -88,8 +89,8 @@
           "path": "omiyamairi-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 232140,
-          "sha256": "9fca47a5f8daa6327022e4da30a45ec70eccb0a30efc689416ee0b694cac5ba2",
+          "bytes": 238561,
+          "sha256": "9e785ca31518b6d4c1569fb1fc330f8f3cb37c34516411de3dbbfa9e37838358",
           "source": "omiyamairi-480.webp",
           "sourceSHA256": "456d5ee9ce9d43213e67257bad974f31f97a558d8a8c094c275113fd1c4ddc9c",
           "sourceEmbeddedExactly": true,
@@ -106,8 +107,8 @@
           "path": "omiyamairi.svg",
           "width": 960,
           "height": 640,
-          "bytes": 834504,
-          "sha256": "eef302bf73c231e04cc9aa79a710f99313d83040edb31bfc06cff0790e8158b4",
+          "bytes": 849257,
+          "sha256": "51023308608b84225ab88fc203662c8a3c18dffbc83151112c135b8c688fb9f3",
           "source": "omiyamairi.webp",
           "sourceSHA256": "fc55d8b5dc98dd0fe08ff24383ed60e9cc5059c2426aa70a6b8aada5e037534b",
           "sourceEmbeddedExactly": true,
@@ -123,16 +124,16 @@
       ],
       "naturalMotion": {
         "tailAndRoot": [
-          119,
-          244,
-          8.1,
-          "M59 168 Q74 148 99 158 Q116 164 129 186 Q123 198 140 211 Q120 224 131 254 Q104 275 77 252 Q57 239 59 211 Q59 190 67 179 Q70 173 59 168Z"
+          128,
+          249,
+          10,
+          "M58 169 C65 160 78 158 90 158 C109 159 123 171 126 181 C127 193 123 199 135 212 C143 224 139 247 134 260 C131 269 119 269 104 266 C87 262 72 253 62 236 C51 221 50 202 60 186 C66 178 68 172 58 169Z"
         ],
         "foliage": [
           [
             77.0,
             53.0,
-            9.2,
+            16.0,
             "M76 52Q83 53 93 60 Q101 55 107 65 Q122 61 120 72 Q123 82 110 83 Q107 94 96 90 Q87 87 92 77 Q82 76 86 67 Q81 60 76 54Z"
           ]
         ],
@@ -149,17 +150,18 @@
               13,
               15
             ],
-            "periodMs": 3350,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           }
         ],
         "tailRangeDegrees": [
-          -8.1,
-          8.1
-        ]
+          -10,
+          10
+        ],
+        "repaintedTail": "Hand-traced silhouette and reconstructed concealed root."
       },
-      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
-      "assetRevision": 15
+      "composition": "fixed original artwork and restored background, hand-traced tail with concealed fur continued under fixed foreground, independently pivoted foliage and modulated original lights",
+      "assetRevision": 16
     },
     {
       "key": "okuizome",
@@ -171,8 +173,8 @@
           "path": "okuizome-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 224622,
-          "sha256": "50faf9cf5c82dbadc9ec2cf2876dfb115b00193a4f570a454a1f7ea0e0b1778e",
+          "bytes": 231279,
+          "sha256": "91281e36b3da998e1d3ada25176af147eff8eeeacb6ded2bccaf9813958f8462",
           "source": "okuizome-480.webp",
           "sourceSHA256": "80dc96a163197aced2ae6c3704e2973f11e3efe28e9923cab3d37716327997e1",
           "sourceEmbeddedExactly": true,
@@ -189,8 +191,8 @@
           "path": "okuizome.svg",
           "width": 960,
           "height": 640,
-          "bytes": 823846,
-          "sha256": "e59f9e1c9ab2bd7226f227de56f0e7890780e67b3d2313d69ff23e2e42089ab3",
+          "bytes": 837659,
+          "sha256": "47fe75158d21a816dbef414ef0088671165d81bfe04a9a4d1f5ee3f8ac5b561d",
           "source": "okuizome.webp",
           "sourceSHA256": "d2d455ef56d659e48195b7c200c678f822ac5ce04b4d5978939ca595ddfd5732",
           "sourceEmbeddedExactly": true,
@@ -207,15 +209,15 @@
       "naturalMotion": {
         "tailAndRoot": [
           113,
-          220,
-          9.1,
-          "M39 121 Q63 113 82 132 Q98 147 111 166 Q106 178 139 187 Q118 207 132 232 Q112 239 97 237 Q60 240 47 214 Q34 193 42 166 Q49 141 39 121Z"
+          221,
+          10.5,
+          "M38 121 C52 113 67 115 79 125 C94 135 101 145 109 157 C116 174 132 182 134 197 C137 211 129 230 120 235 C107 242 89 240 73 235 C52 227 41 214 36 194 C31 176 34 160 43 145 C52 132 48 126 38 121Z"
         ],
         "foliage": [
           [
             98.0,
             35.0,
-            9.2,
+            16.0,
             "M98 36Q114 28 127 27 Q127 21 132 22 Q137 16 144 22 Q152 21 157 25 Q161 30 154 34 Q149 34 144 31 L135 31 Q146 35 144 43 Q142 51 133 49 Q126 48 128 41 L132 34 Q119 31 99 37Z"
           ]
         ],
@@ -224,12 +226,13 @@
         "stars": [],
         "lightSources": [],
         "tailRangeDegrees": [
-          -9.1,
-          9.1
-        ]
+          -10.5,
+          10.5
+        ],
+        "repaintedTail": "Hand-traced silhouette and reconstructed concealed root."
       },
-      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
-      "assetRevision": 15
+      "composition": "fixed original artwork and restored background, hand-traced tail with concealed fur continued under fixed foreground, independently pivoted foliage and modulated original lights",
+      "assetRevision": 16
     },
     {
       "key": "half_birthday",
@@ -241,8 +244,8 @@
           "path": "half_birthday-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 246270,
-          "sha256": "27438222c3df80ddedcf7e8f9d997a8656d7e48ed58b75f49cfeed91c0caadcc",
+          "bytes": 256535,
+          "sha256": "a2cd52ed8dbe99e0543ecde701b47c1097b5778a4d73426f3e9298164ce38402",
           "source": "half_birthday-480.webp",
           "sourceSHA256": "956d4a0c8902abae77ede35c3aa53dcbc403b972867e0d880f57505368035086",
           "sourceEmbeddedExactly": true,
@@ -259,8 +262,8 @@
           "path": "half_birthday.svg",
           "width": 960,
           "height": 640,
-          "bytes": 883838,
-          "sha256": "4ce1a60c1da100154cf8192f41ae6cb39b47eb1b5955e78b11a5a482c37ee070",
+          "bytes": 920259,
+          "sha256": "f174feb74d7b8b3e2380df4c911133f20a5a137632ec249f7bfe55850b85e86a",
           "source": "half_birthday.webp",
           "sourceSHA256": "aa852c1088e82c20933043b62b0e1a685ad234da050a6770d23f9caf117dcbbf",
           "sourceEmbeddedExactly": true,
@@ -276,16 +279,16 @@
       ],
       "naturalMotion": {
         "tailAndRoot": [
-          118,
-          229,
-          7.1,
-          "M46 125 Q63 111 83 125 Q104 140 114 161 Q129 174 131 191 Q120 211 126 232 Q112 250 92 248 Q74 237 73 222 Q59 205 45 204 Q43 184 51 164 Q57 142 46 125Z"
+          119,
+          233,
+          10.5,
+          "M47 125 C61 117 76 117 87 128 C100 139 104 150 114 168 C121 179 130 190 137 203 C147 221 142 236 130 248 C119 256 106 254 93 246 C74 233 58 221 51 199 C45 181 47 164 52 149 C58 137 56 129 47 125Z"
         ],
         "foliage": [
           [
             48.0,
             52.0,
-            9.2,
+            17.0,
             "M47 51 Q56 54 64 52 Q58 45 62 38 Q68 32 77 35 Q86 39 87 49 Q87 54 78 57 Q87 60 82 69 Q78 76 69 71 Q62 76 57 70 Q52 63 61 58 L62 56 Q56 55 48 54Z"
           ]
         ],
@@ -294,12 +297,13 @@
         "stars": [],
         "lightSources": [],
         "tailRangeDegrees": [
-          -3.8,
-          10.4
-        ]
+          -10.5,
+          10.5
+        ],
+        "repaintedTail": "Hand-traced silhouette and reconstructed concealed root."
       },
-      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
-      "assetRevision": 15
+      "composition": "fixed original artwork and restored background, hand-traced tail with concealed fur continued under fixed foreground, independently pivoted foliage and modulated original lights",
+      "assetRevision": 16
     },
     {
       "key": "first_birthday",
@@ -311,8 +315,8 @@
           "path": "first_birthday-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 207898,
-          "sha256": "d4d1a9148365e6f088f50d5882ededd048eaefacc5eac092f2e52dcb2edf3a7f",
+          "bytes": 218571,
+          "sha256": "b94785aac380747ba03c77dbb2794a6cf8d11614c688de3ebf69bb6883c7ee1b",
           "source": "first_birthday-480.webp",
           "sourceSHA256": "99de4572ea81057e50cca85ecb89546a1e02d8515b17d79eca23905bb83b4913",
           "sourceEmbeddedExactly": true,
@@ -329,8 +333,8 @@
           "path": "first_birthday.svg",
           "width": 960,
           "height": 640,
-          "bytes": 799054,
-          "sha256": "caf24f7a66eb4e723c98c8e11d8ff54ce4b820fd243fd153f569951fab77110c",
+          "bytes": 828547,
+          "sha256": "a3c6c741b3d9aadcf1aa58b5a4d6dea1df10ada7c3d8a281b18514da7a7b72bf",
           "source": "first_birthday.webp",
           "sourceSHA256": "339f31d47ac127148e3377c77ab3dbb3733465916059d14d59d937fb446b99bf",
           "sourceEmbeddedExactly": true,
@@ -347,15 +351,15 @@
       "naturalMotion": {
         "tailAndRoot": [
           114,
-          183,
-          9.1,
-          "M47 95 Q68 83 87 94 Q99 103 110 120 Q107 136 140 149 Q117 166 127 198 Q100 211 79 200 Q51 191 44 163 Q40 132 51 116 Q54 102 47 95Z"
+          187,
+          10,
+          "M47 96 C60 87 73 87 86 91 C104 96 112 109 118 120 C125 132 129 141 141 149 C144 159 139 181 128 194 C121 203 107 204 92 201 C72 197 54 181 46 162 C38 143 44 125 50 112 C55 104 55 99 47 96Z"
         ],
         "foliage": [
           [
             417.0,
             55.0,
-            9.2,
+            15.0,
             "M416 54 Q414 63 406 72 Q415 69 420 76 Q421 84 412 87 Q409 89 407 84 Q402 88 396 95 Q400 105 391 108 Q385 115 379 106 Q372 112 366 104 Q354 100 361 92 Q361 83 371 83 Q376 76 384 82 Q391 81 396 88 Q409 70 416 54Z"
           ]
         ],
@@ -364,12 +368,13 @@
         "stars": [],
         "lightSources": [],
         "tailRangeDegrees": [
-          -9.1,
-          9.1
-        ]
+          -10,
+          10
+        ],
+        "repaintedTail": "Hand-traced silhouette and reconstructed concealed root."
       },
-      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
-      "assetRevision": 15
+      "composition": "fixed original artwork and restored background, hand-traced tail with concealed fur continued under fixed foreground, independently pivoted foliage and modulated original lights",
+      "assetRevision": 16
     },
     {
       "key": "birthday",
@@ -381,8 +386,8 @@
           "path": "birthday-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 266032,
-          "sha256": "4e474d1baac0ea64119b03b3e6ea2b7f64fc073b69c9ba317dd7e41d57b84e31",
+          "bytes": 271691,
+          "sha256": "c7a1a3416ffe281bde5f9da1cc3a094727c363792da2ed6182d465164d8ad9de",
           "source": "birthday-480.webp",
           "sourceSHA256": "8e55911c8cf89bdc5b045c340e681c7378793538b22bd2ea72e66f9180e54922",
           "sourceEmbeddedExactly": true,
@@ -399,8 +404,8 @@
           "path": "birthday.svg",
           "width": 960,
           "height": 640,
-          "bytes": 954160,
-          "sha256": "473ab8a16fb3c9b54351e2ecea6b39e86066354bbfe921ce08bfefe1cc3a6592",
+          "bytes": 972239,
+          "sha256": "3f0672e9016456d13ff50676fa776da0b3d6cd2ddf1c898155f0ebe8f36f079b",
           "source": "birthday.webp",
           "sourceSHA256": "d69e040052e1f3fc7894d833cd093e7483b4688f6b7ea3a55a5e691390a1caab",
           "sourceEmbeddedExactly": true,
@@ -416,16 +421,16 @@
       ],
       "naturalMotion": {
         "tailAndRoot": [
-          145,
-          230,
-          7.0,
-          "M88 133 Q110 121 131 139 Q143 147 152 162 Q146 174 171 186 Q156 201 160 224 Q158 248 144 249 Q127 241 117 225 L118 198 Q106 191 99 188 Q100 162 96 149Z"
+          148,
+          232,
+          9.5,
+          "M88 134 C98 126 109 126 121 132 C138 139 151 153 157 167 C163 181 170 193 171 213 C169 229 159 246 147 245 C127 245 115 230 107 213 C102 202 99 188 99 171 C100 151 99 139 88 134Z"
         ],
         "foliage": [
           [
             35.0,
             46.0,
-            9.2,
+            17.0,
             "M34 44Q44 49 48 56 Q54 56 59 62 Q65 69 64 80 Q55 81 49 75 Q43 70 44 64 Q44 60 42 56 Q41 62 37 64 Q34 71 27 70 Q20 67 22 61 Q23 54 31 52 Q31 48 34 44Z"
           ]
         ],
@@ -434,12 +439,13 @@
         "stars": [],
         "lightSources": [],
         "tailRangeDegrees": [
-          -3.4,
-          10.6
-        ]
+          -9.5,
+          9.5
+        ],
+        "repaintedTail": "Hand-traced silhouette and reconstructed concealed root."
       },
-      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
-      "assetRevision": 15
+      "composition": "fixed original artwork and restored background, hand-traced tail with concealed fur continued under fixed foreground, independently pivoted foliage and modulated original lights",
+      "assetRevision": 16
     },
     {
       "key": "new_year",
@@ -451,8 +457,8 @@
           "path": "new_year-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 244953,
-          "sha256": "4e41f05a705fae244b9a8a2e9c93d0f426e10562338699c2c0dba0c6d7e3e09d",
+          "bytes": 255903,
+          "sha256": "f03afefc6a024cb1216a0f9034b8e1e89b2749f06927350c2b79f4fd6db9a139",
           "source": "new_year-480.webp",
           "sourceSHA256": "bdab15930ba6a31c912c2578e7a8e9a922e44ce75fdc3208b5e34a03cf7b6b29",
           "sourceEmbeddedExactly": true,
@@ -469,8 +475,8 @@
           "path": "new_year.svg",
           "width": 960,
           "height": 640,
-          "bytes": 903597,
-          "sha256": "5870bd7bd19ef84f54a233a42bc5b04fcdba77bb1a5f0c2d16550ecf70025526",
+          "bytes": 933035,
+          "sha256": "be3d4432e16f1a84faf311892570c80f1fa62024ed3272f66b2a0df5fc083581",
           "source": "new_year.webp",
           "sourceSHA256": "5b0e934226917e5ef67bff514c6a934e68a5db406fc25d21d5bd4cf26617c887",
           "sourceEmbeddedExactly": true,
@@ -486,16 +492,16 @@
       ],
       "naturalMotion": {
         "tailAndRoot": [
-          125,
-          222,
-          8.1,
-          "M49 126 Q66 103 87 117 Q107 128 118 145 Q127 166 141 184 Q128 205 107 230 Q90 251 74 231 Q54 213 53 197 Q49 170 61 149 Q61 136 49 126Z"
+          127,
+          223,
+          10,
+          "M49 126 C62 115 77 113 90 119 C106 125 115 138 124 153 C132 170 143 182 144 198 C145 215 131 237 119 242 C106 246 91 239 78 228 C63 215 54 198 52 179 C50 159 58 148 59 137 C61 131 56 127 49 126Z"
         ],
         "foliage": [
           [
             26.0,
             58.0,
-            9.2,
+            16.0,
             "M26 57 Q40 63 46 72 Q51 66 57 73 Q64 70 69 76 Q74 84 65 87 Q58 91 54 85 Q46 88 41 85 Q33 82 39 75 Q34 67 25 60Z"
           ]
         ],
@@ -504,12 +510,13 @@
         "stars": [],
         "lightSources": [],
         "tailRangeDegrees": [
-          -8.1,
-          8.1
-        ]
+          -10,
+          10
+        ],
+        "repaintedTail": "Hand-traced silhouette and reconstructed concealed root."
       },
-      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
-      "assetRevision": 15
+      "composition": "fixed original artwork and restored background, hand-traced tail with concealed fur continued under fixed foreground, independently pivoted foliage and modulated original lights",
+      "assetRevision": 16
     },
     {
       "key": "setsubun",
@@ -521,8 +528,8 @@
           "path": "setsubun-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 219231,
-          "sha256": "a127cdbe68450ac1d6b265eb38cf0e9b63e7ffb307f4688f7b56eb1c63f75ff4",
+          "bytes": 229524,
+          "sha256": "6dc22b5c07b9fe1e8384629886f526c500e9ec5ea7edd54a4b892aebc421514a",
           "source": "setsubun-480.webp",
           "sourceSHA256": "f22dbbbb66033230e3ea0d2f5a86599fc7ff7519ef9b1f3e73eff68b9eb2b59b",
           "sourceEmbeddedExactly": true,
@@ -539,8 +546,8 @@
           "path": "setsubun.svg",
           "width": 960,
           "height": 640,
-          "bytes": 837187,
-          "sha256": "04a082ab31faf9fff91795f8364984e68061cae813a7f4c6181cd4c0a386e601",
+          "bytes": 864980,
+          "sha256": "61f5b7eb119ca74050c8163c3fbaf6b13b7c086c63524b5b772b323ad13db85e",
           "source": "setsubun.webp",
           "sourceSHA256": "b1204b91e0e2f77cf0afe8569acc1d59bdaac83d69935caca6291be2bed2a4f6",
           "sourceEmbeddedExactly": true,
@@ -556,16 +563,16 @@
       ],
       "naturalMotion": {
         "tailAndRoot": [
-          146,
-          239,
-          8.1,
-          "M49 130 Q71 113 102 130 Q119 140 137 161 Q133 174 161 187 Q146 199 150 217 Q136 244 129 259 Q102 270 80 251 Q56 232 57 202 Q51 177 59 154 Q62 140 49 130Z"
+          150,
+          242,
+          10,
+          "M48 133 C61 119 80 120 99 127 C120 135 134 153 143 167 C153 182 161 197 163 214 C166 233 150 259 137 264 C118 272 100 266 82 253 C70 245 59 230 54 215 C47 192 49 173 56 156 C62 142 58 137 48 133Z"
         ],
         "foliage": [
           [
             71.0,
             52.0,
-            9.2,
+            16.0,
             "M70 51 Q81 52 89 52 Q91 46 96 45 Q103 42 108 49 Q117 45 121 49 Q122 53 116 55 Q110 58 106 53 Q107 64 99 68 Q92 68 91 62 Q86 58 88 55 Q81 55 71 54Z"
           ]
         ],
@@ -574,12 +581,13 @@
         "stars": [],
         "lightSources": [],
         "tailRangeDegrees": [
-          -8.1,
-          8.1
-        ]
+          -10,
+          10
+        ],
+        "repaintedTail": "Hand-traced silhouette and reconstructed concealed root."
       },
-      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
-      "assetRevision": 15
+      "composition": "fixed original artwork and restored background, hand-traced tail with concealed fur continued under fixed foreground, independently pivoted foliage and modulated original lights",
+      "assetRevision": 16
     },
     {
       "key": "hinamatsuri",
@@ -591,8 +599,8 @@
           "path": "hinamatsuri-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 211351,
-          "sha256": "b0bf08ed50e105071bcbae552f6700ee139091079dc63e0664e59c04d1347045",
+          "bytes": 222677,
+          "sha256": "7aaefde6b436624178d883cc0bfae89d5374342610077ede7136fa19137fd059",
           "source": "hinamatsuri-480.webp",
           "sourceSHA256": "e339f761a5fdeccb2a0c4ce322fb89a108c8fb542d0c4515bb63254c34ff8cc0",
           "sourceEmbeddedExactly": true,
@@ -609,8 +617,8 @@
           "path": "hinamatsuri.svg",
           "width": 960,
           "height": 640,
-          "bytes": 800539,
-          "sha256": "a2de1afae3941eb3d67e565ec734c8ee3542fda8c75bf0ea4872a78786fe9a51",
+          "bytes": 836573,
+          "sha256": "b39e1f8a5d60ee0748a352c5b908064f72952baf4716f0820fb033e0842aeff4",
           "source": "hinamatsuri.webp",
           "sourceSHA256": "7f4891c9e9e3cc0fb5068c6f4899210807980048b7303e9782df1a093aea0338",
           "sourceEmbeddedExactly": true,
@@ -626,16 +634,16 @@
       ],
       "naturalMotion": {
         "tailAndRoot": [
-          144,
-          232,
-          8.1,
-          "M72 152 Q87 135 105 140 Q127 144 145 163 Q147 183 151 197 Q137 218 146 244 Q125 255 105 246 Q83 241 73 219 Q62 196 74 166 Q79 155 72 152Z"
+          147,
+          235,
+          9.5,
+          "M72 150 C82 142 95 140 108 143 C126 146 144 161 151 178 C157 192 161 206 159 223 C157 239 148 251 136 254 C119 258 105 251 91 242 C75 229 68 214 68 197 C65 171 79 165 72 150Z"
         ],
         "foliage": [
           [
             66.0,
             42.0,
-            9.2,
+            16.0,
             "M64 42 Q77 39 84 39 Q87 33 93 32 Q103 24 108 32 Q117 32 115 43 Q119 48 111 53 Q109 61 100 58 Q91 64 86 56 Q79 54 84 45 Q74 43 64 44Z"
           ]
         ],
@@ -652,7 +660,7 @@
               17,
               19
             ],
-            "periodMs": 3350,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -664,17 +672,18 @@
               18,
               19
             ],
-            "periodMs": 3350,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           }
         ],
         "tailRangeDegrees": [
-          -8.1,
-          8.1
-        ]
+          -9.5,
+          9.5
+        ],
+        "repaintedTail": "Hand-traced silhouette and reconstructed concealed root."
       },
-      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
-      "assetRevision": 15
+      "composition": "fixed original artwork and restored background, hand-traced tail with concealed fur continued under fixed foreground, independently pivoted foliage and modulated original lights",
+      "assetRevision": 16
     },
     {
       "key": "childrens_day",
@@ -686,12 +695,12 @@
           "path": "childrens_day-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 181247,
-          "sha256": "ab9ffac2e3d62b9ecb75f13a1735d8e476a46e2d453fd0e21a5e381b2eb99523",
+          "bytes": 197670,
+          "sha256": "6729a6e2c621b42a8b06e6f6fb979b1f05dbfe0752aa7e42618d6bf3fdddf303",
           "source": "childrens_day-480.webp",
           "sourceSHA256": "ac488417a1e3f489699a4129aed37c2b7a3c95129f3b768daf9fc76f3640f294",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2,
+          "animationTracks": 3,
           "foregroundBounds": [
             55,
             120,
@@ -704,12 +713,12 @@
           "path": "childrens_day.svg",
           "width": 960,
           "height": 640,
-          "bytes": 634875,
-          "sha256": "890062abc9b7f07564311bc75959a459ec3d81b1b395eb807f23705a319737cc",
+          "bytes": 677698,
+          "sha256": "a5949f32d07f4899c8ad0566ef2981c6cb2852280b37669723c315b53f1fdbc9",
           "source": "childrens_day.webp",
           "sourceSHA256": "349db0cc4b78ffa1b3d1a894c3cd96ef0e910b3f07335c0485494fb3aa05860a",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 2,
+          "animationTracks": 3,
           "foregroundBounds": [
             55,
             120,
@@ -721,17 +730,23 @@
       ],
       "naturalMotion": {
         "tailAndRoot": [
-          143,
+          147,
           226,
-          8.1,
-          "M79 153 Q96 140 114 148 Q136 161 143 181 Q142 190 158 202 Q143 219 149 237 Q124 252 101 236 Q81 223 80 203 Q79 182 89 166 Q88 159 79 153Z"
+          10,
+          "M79 151 C91 139 107 139 121 149 C132 156 141 165 145 178 C151 187 158 194 161 208 C162 218 155 235 141 238 C128 239 111 234 101 228 C90 220 80 208 77 193 C74 179 78 168 82 160 C85 155 84 152 79 151Z"
         ],
         "foliage": [
           [
             399.0,
             243.0,
-            9.2,
+            16.0,
             "M398 246 Q397 230 396 221 Q390 222 387 216 Q379 219 376 210 Q374 201 385 198 Q383 190 388 187 Q395 181 399 192 Q407 184 410 192 Q413 197 412 200 Q421 198 425 204 Q432 214 423 218 Q416 220 410 217 Q409 225 401 223 Q400 236 401 246Z"
+          ],
+          [
+            60.0,
+            54.0,
+            13.5,
+            "M58 57 Q64 47 78 42 Q78 34 85 36 Q91 28 98 33 Q104 29 110 34 Q119 32 122 40 Q123 47 113 49 Q111 56 104 55 Q97 59 91 52 Q81 54 74 48 Q63 51 58 57Z"
           ]
         ],
         "foreground": "M160 145Q143 144 138 161L141 175L137 186L148 199Q134 217 133 233Q135 245 147 254H244V136Z",
@@ -739,12 +754,13 @@
         "stars": [],
         "lightSources": [],
         "tailRangeDegrees": [
-          -8.1,
-          8.1
-        ]
+          -10,
+          10
+        ],
+        "repaintedTail": "Hand-traced silhouette and reconstructed concealed root."
       },
-      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
-      "assetRevision": 15
+      "composition": "fixed original artwork and restored background, hand-traced tail with concealed fur continued under fixed foreground, independently pivoted foliage and modulated original lights",
+      "assetRevision": 16
     },
     {
       "key": "tanabata",
@@ -988,12 +1004,12 @@
           "path": "tsukimi-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 286251,
-          "sha256": "877536e8e6eee3bcf2c6add47b60058858dcb3559097194f11a99f1d86b63b30",
+          "bytes": 314195,
+          "sha256": "ef255f46e209450b394b9acbaa7c3a11f39e3c885af1f7a72755927465c64547",
           "source": "tsukimi-480.webp",
           "sourceSHA256": "1314554e91783fbf3151a1fa8b7f8a0098ea4f1f9bdf6af6838643f9f06117f2",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 4,
+          "animationTracks": 6,
           "foregroundBounds": [
             44,
             106,
@@ -1006,12 +1022,12 @@
           "path": "tsukimi.svg",
           "width": 960,
           "height": 640,
-          "bytes": 1062663,
-          "sha256": "260b371a22bc9fab59a953068faf3ac89ef68c744f9a6b49d8cbb5f1a67fdef7",
+          "bytes": 1147939,
+          "sha256": "744c136c5e7210516a021d91d1ea953946d6a965ac48e90ec7374cf69d8ffd93",
           "source": "tsukimi.webp",
           "sourceSHA256": "39ceeff10445c2243857caf3b00c7a03032ded07f329d726c38f951834946244",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 4,
+          "animationTracks": 6,
           "foregroundBounds": [
             44,
             106,
@@ -1023,17 +1039,23 @@
       ],
       "naturalMotion": {
         "tailAndRoot": [
-          161,
-          253,
-          8.1,
-          "M74 153 Q96 129 120 139 Q147 150 156 170 Q157 182 167 199 Q164 216 158 229 Q157 243 166 267 Q146 279 124 267 Q96 260 87 241 Q79 226 83 205 Q77 186 83 165 Q84 160 74 153Z"
+          162,
+          251,
+          10,
+          "M74 155 C86 140 101 136 116 140 C137 143 151 156 157 170 C163 184 170 201 172 217 C176 229 177 248 170 259 C164 270 151 269 137 267 C118 265 103 258 92 245 C82 231 80 214 81 199 C82 185 87 173 87 164 C86 158 82 154 74 155Z"
         ],
         "foliage": [
           [
             391.0,
             204.0,
-            9.2,
+            17.0,
             "M389.3 206 Q395 187 407.8 173 Q413 158 426 153 L441.8 149.7 L438.8 153.9 L431.5 155.0 L442 155.6 L431 160 L436 161.1 L426 165.1 L433 165.6 L421 168.3 L426 170.7 L415 172.7 L409 176.6 Q400 188 393 206Z"
+          ],
+          [
+            28.0,
+            195.0,
+            13.5,
+            "M26 197 Q36 157 65 115 Q76 82 94 67 Q106 57 121 56 Q133 54 147 49 L141 54 L149 57 L136 58 L142 62 Q127 62 118 67 L125 70 Q113 71 106 75 L112 79 Q99 80 88 90 Q75 102 69 121 Q83 109 104 102 Q111 99 127 98 L139 99 L130 103 L141 105 L127 108 L132 111 L118 112 L121 115 Q106 113 94 118 Q73 123 55 150 Q37 178 31 198Z"
           ]
         ],
         "foreground": "M149 119Q129 123 147 148Q150 160 160 170L153 181L160 187L157 200L169 212Q155 224 150 247Q149 267 164 281H255V111Z",
@@ -1054,12 +1076,13 @@
           }
         ],
         "tailRangeDegrees": [
-          -8.1,
-          8.1
-        ]
+          -10,
+          10
+        ],
+        "repaintedTail": "Hand-traced silhouette and reconstructed concealed root."
       },
-      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
-      "assetRevision": 15
+      "composition": "fixed original artwork and restored background, hand-traced tail with concealed fur continued under fixed foreground, independently pivoted foliage and modulated original lights",
+      "assetRevision": 16
     },
     {
       "key": "halloween",
@@ -1071,12 +1094,12 @@
           "path": "halloween-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 264427,
-          "sha256": "7e3a78acf9bc2499694fb9ed1764d436c160bd9af22cefd9eb2f2b6718792b84",
+          "bytes": 273573,
+          "sha256": "2ccc5ebc4d28d1f9ed773f806993c6f6719919cd08fadaed921d6ce467970156",
           "source": "halloween-480.webp",
           "sourceSHA256": "4ce6613997f319179142c0ce1381a99ad5cd1d4767cd37708d9db662d8d8610f",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 16,
+          "animationTracks": 20,
           "foregroundBounds": [
             51,
             116,
@@ -1089,12 +1112,12 @@
           "path": "halloween.svg",
           "width": 960,
           "height": 640,
-          "bytes": 947515,
-          "sha256": "fe634483a1c507654008661c7b51e2c0616b528730c9e1c0ee393a73e39f6578",
+          "bytes": 968397,
+          "sha256": "6be6c329fd7aefad2ea6f6d4e2f0c41473e052666b75e817e5316ae64d380ed6",
           "source": "halloween.webp",
           "sourceSHA256": "ff83a4325e7e31bc58ed9a00ea2aca7afda3e9ae8c5e2c8a3b323be7b4bf7dc6",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 16,
+          "animationTracks": 20,
           "foregroundBounds": [
             51,
             116,
@@ -1106,16 +1129,16 @@
       ],
       "naturalMotion": {
         "tailAndRoot": [
-          158,
-          255,
-          6.8,
-          "M83 159 Q102 137 128 147 Q154 155 159 177 Q144 199 141 221 Q148 238 165 249 Q167 265 149 268 Q115 272 96 253 Q81 238 81 208 Q75 190 84 175 Q91 165 83 159Z"
+          162,
+          251,
+          9.5,
+          "M81 159 C92 147 103 144 116 145 C135 147 147 157 154 174 C160 188 159 196 169 212 C177 228 181 247 174 258 C163 272 146 267 128 262 C109 257 93 247 86 230 C79 213 78 195 82 182 C87 169 91 163 81 159Z"
         ],
         "foliage": [
           [
             414.0,
             58.0,
-            9.2,
+            17.0,
             "M413 58 L414 51 Q406 53 400 49 L393 42 L403 42 L398 35 L409 37 L409 26 L416 30 L419 19 L427 29 L435 25 L434 34 L444 31 L441 39 L447 42 L435 45 L437 48 L420 50 L415 58Z"
           ]
         ],
@@ -1151,7 +1174,7 @@
               11,
               12
             ],
-            "periodMs": 2800,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1163,7 +1186,7 @@
               8,
               9
             ],
-            "periodMs": 2800,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1175,7 +1198,7 @@
               10,
               11
             ],
-            "periodMs": 2800,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1187,7 +1210,7 @@
               12,
               18
             ],
-            "periodMs": 3350,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1199,17 +1222,18 @@
               32,
               21
             ],
-            "periodMs": 2450,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           }
         ],
         "tailRangeDegrees": [
-          -3.9,
-          9.7
-        ]
+          -9.5,
+          9.5
+        ],
+        "repaintedTail": "Hand-traced silhouette and reconstructed concealed root."
       },
-      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
-      "assetRevision": 15
+      "composition": "fixed original artwork and restored background, hand-traced tail with concealed fur continued under fixed foreground, independently pivoted foliage and modulated original lights",
+      "assetRevision": 16
     },
     {
       "key": "shichigosan",
@@ -1221,8 +1245,8 @@
           "path": "shichigosan-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 248400,
-          "sha256": "5e90ee209b85d5e40769d852f6c338e4bb34708f7a972909e33dc1e67d2128e1",
+          "bytes": 252657,
+          "sha256": "283cb7f50c8b8d395e4146dbc84d36685813e1e706a4339844fba9acc868fafe",
           "source": "shichigosan-480.webp",
           "sourceSHA256": "5d333502da3ca73df75352969b84f29c56c208abb36338a024928309cce7f182",
           "sourceEmbeddedExactly": true,
@@ -1239,8 +1263,8 @@
           "path": "shichigosan.svg",
           "width": 960,
           "height": 640,
-          "bytes": 895504,
-          "sha256": "c3178ac47db0b5581439fd575651e7904da6eb0597c286332267b17b7742196f",
+          "bytes": 909125,
+          "sha256": "7e8fc592d0b6e8194f808119e8aa7d363138ee37e431a2cfc3bc073454f3bc6f",
           "source": "shichigosan.webp",
           "sourceSHA256": "05e07be06810882c0a9e46e07bc5e61cd99269e6b83f44177f51020be409879c",
           "sourceEmbeddedExactly": true,
@@ -1256,16 +1280,16 @@
       ],
       "naturalMotion": {
         "tailAndRoot": [
-          163,
-          219,
-          8.1,
-          "M91 143 Q114 120 138 132 Q159 141 166 161 Q165 172 181 185 Q172 211 146 244 Q132 259 114 247 Q95 232 92 211 Q86 192 91 166 Q103 152 91 143Z"
+          164,
+          225,
+          9.5,
+          "M90 151 C103 138 116 134 131 135 C151 136 164 148 169 164 C176 179 180 199 175 221 C170 240 159 252 141 256 C123 259 107 250 98 237 C88 222 87 201 92 183 C97 166 100 157 90 151Z"
         ],
         "foliage": [
           [
             71.0,
             61.0,
-            9.2,
+            16.0,
             "M70 60 L84 69 Q85 61 93 63 L94 70 L106 68 L103 78 L116 80 L108 86 L119 93 L106 96 L106 105 L96 101 L91 110 L83 103 L77 109 L75 97 L63 98 L69 90 L60 87 L72 80 L71 74 L82 75 L69 63Z"
           ]
         ],
@@ -1282,7 +1306,7 @@
               11,
               12
             ],
-            "periodMs": 3350,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1294,7 +1318,7 @@
               6,
               9
             ],
-            "periodMs": 3350,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1306,7 +1330,7 @@
               6,
               9
             ],
-            "periodMs": 3350,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1318,17 +1342,18 @@
               6,
               9
             ],
-            "periodMs": 3350,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           }
         ],
         "tailRangeDegrees": [
-          -8.1,
-          8.1
-        ]
+          -9.5,
+          9.5
+        ],
+        "repaintedTail": "Hand-traced silhouette and reconstructed concealed root."
       },
-      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
-      "assetRevision": 15
+      "composition": "fixed original artwork and restored background, hand-traced tail with concealed fur continued under fixed foreground, independently pivoted foliage and modulated original lights",
+      "assetRevision": 16
     },
     {
       "key": "christmas",
@@ -1340,12 +1365,12 @@
           "path": "christmas-480.svg",
           "width": 480,
           "height": 320,
-          "bytes": 263989,
-          "sha256": "6e6b8a7ef63900078a14c89fec508bc4d801be676f1ee06bf18c5934395ba65f",
+          "bytes": 275164,
+          "sha256": "6d918d7971e1717a2a6a49a37ec3413dfc1052e210ae08744e935afbceb6fae2",
           "source": "christmas-480.webp",
           "sourceSHA256": "b662b14cfe33a6b533ecf45a5d1f97a1646ae74057fa49543456d859c146f538",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 35,
+          "animationTracks": 36,
           "foregroundBounds": [
             68,
             123,
@@ -1358,12 +1383,12 @@
           "path": "christmas.svg",
           "width": 960,
           "height": 640,
-          "bytes": 955361,
-          "sha256": "11f73eba7d464bff4fc126eadef51c1d9e507391012c21aba8c8a099fa81e2cf",
+          "bytes": 985996,
+          "sha256": "51ced5ca7bc4f072a6a67eb530bcd0094d2f47ac58e9fc1271652f11ca576bf2",
           "source": "christmas.webp",
           "sourceSHA256": "c56250851931199680ed18178109d0f9b13f964f09c36ec3f789a87198ca4d5f",
           "sourceEmbeddedExactly": true,
-          "animationTracks": 35,
+          "animationTracks": 36,
           "foregroundBounds": [
             68,
             123,
@@ -1375,16 +1400,16 @@
       ],
       "naturalMotion": {
         "tailAndRoot": [
-          165,
-          246,
-          6.8,
-          "M97 162 Q112 147 132 151 Q163 158 174 179 Q166 187 172 205 Q153 215 150 237 Q163 248 168 260 Q143 277 116 259 Q102 248 97 219 Q91 194 104 172 Q105 167 97 162Z"
+          166,
+          248,
+          9.5,
+          "M95 162 C107 153 120 152 132 156 C150 158 164 170 172 186 C179 200 182 215 187 229 C192 242 188 255 181 264 C171 271 153 272 137 269 C116 265 101 252 94 233 C87 213 89 192 97 177 C103 170 104 165 95 162Z"
         ],
         "foliage": [
           [
             93.0,
             27.0,
-            9.2,
+            16.0,
             "M91 26 Q101 25 108 25 Q113 17 121 20 Q127 19 133 23 Q142 24 141 30 Q142 37 133 38 Q125 41 121 34 L113 29 Q112 35 106 37 Q110 42 104 46 Q99 50 96 45 Q91 46 90 40 Q87 35 93 34 Q95 30 99 30 Q95 28 91 28Z"
           ]
         ],
@@ -1408,7 +1433,7 @@
               12,
               16
             ],
-            "periodMs": 3350,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1420,7 +1445,7 @@
               19,
               19
             ],
-            "periodMs": 2800,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1432,7 +1457,7 @@
               5,
               5
             ],
-            "periodMs": 2650,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1444,7 +1469,7 @@
               5,
               5
             ],
-            "periodMs": 2650,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1456,7 +1481,7 @@
               5,
               5
             ],
-            "periodMs": 2650,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1468,7 +1493,7 @@
               5,
               5
             ],
-            "periodMs": 2650,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1480,7 +1505,7 @@
               5,
               5
             ],
-            "periodMs": 2650,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1492,7 +1517,7 @@
               5,
               5
             ],
-            "periodMs": 2650,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1504,7 +1529,7 @@
               5,
               5
             ],
-            "periodMs": 2650,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1516,7 +1541,7 @@
               5,
               5
             ],
-            "periodMs": 2650,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           },
           {
@@ -1528,17 +1553,18 @@
               5,
               5
             ],
-            "periodMs": 2650,
+            "periodMs": 3600,
             "repeatCount": "indefinite"
           }
         ],
         "tailRangeDegrees": [
-          -3.6,
-          10.0
-        ]
+          -9.5,
+          9.5
+        ],
+        "repaintedTail": "Hand-traced silhouette and reconstructed concealed root."
       },
-      "composition": "painted fixed background, separate pivoted tail and foliage, fixed foreground, individual light layers",
-      "assetRevision": 15
+      "composition": "fixed original artwork and restored background, hand-traced tail with concealed fur continued under fixed foreground, independently pivoted foliage and modulated original lights",
+      "assetRevision": 16
     }
   ]
 }
