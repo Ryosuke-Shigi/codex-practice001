@@ -2,9 +2,9 @@
 
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { post } = vi.hoisted(() => ({ post: vi.fn<Post>() }));
+const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn<Post>() }));
 
 type PostOptions = {
     preserveState?: boolean;
@@ -19,13 +19,13 @@ type Post = (
 
 vi.mock('@inertiajs/react', () => ({
     Head: () => null,
-    router: { post },
+    router: { get, post },
 }));
 
 import Index from '../../../Pages/MimamoriInari/Index';
 
 const asOfDate = '2026-02-03';
-const sampleBirthDate = '2022-02-03';
+const sampleBirthDate = '2022-11-09';
 const loadingArt = 'img[src="/images/mimamoriinari/loading/inari-loading.webp"]';
 const arrival = '.inari-page-arrival';
 
@@ -34,6 +34,7 @@ let root: Root;
 
 beforeEach(() => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    get.mockReset();
     post.mockReset();
     post.mockImplementation((_url, _body, options) => options?.onStart?.());
     container = document.createElement('div');
@@ -49,15 +50,21 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 
-function renderIndex(errors?: Record<string, string>) {
+function renderIndex({ date = asOfDate, maxAgeYears = 8, errors }: {
+    date?: string;
+    maxAgeYears?: number;
+    errors?: Record<string, string>;
+} = {}) {
     act(() => {
-        root.render(<Index asOfDate={asOfDate} maxAgeYears={8} errors={errors} />);
+        root.render(<Index asOfDate={date} maxAgeYears={maxAgeYears} errors={errors} />);
     });
 }
 
 function inputForm() {
     const form = container.querySelector('form');
-    const date = form?.querySelector<HTMLInputElement>('input[name="birth_date"]');
+    const year = form?.querySelector<HTMLSelectElement>('select[name="birth_year"]');
+    const month = form?.querySelector<HTMLSelectElement>('select[name="birth_month"]');
+    const day = form?.querySelector<HTMLSelectElement>('select[name="birth_day"]');
     const gender = Array.from(
         form?.querySelectorAll<HTMLInputElement>('input[type="radio"][name="gender"]') ?? [],
     );
@@ -65,35 +72,81 @@ function inputForm() {
     const female = gender.find((input) => input.value === 'female');
     const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
 
-    if (!form || !date || !male || !female || !submit) {
-        throw new Error('入力フォームに生年月日・性別・送信ボタンが揃っていません');
-    }
+    assert(form && year && month && day && male && female && submit, 'The form has year, month and day selects, gender radios and a submit button');
 
-    return { form, date, male, female, submit };
+    return { form, year, month, day, male, female, submit };
 }
 
-function typeSampleInput() {
-    const { date, female } = inputForm();
+function optionValue(select: HTMLSelectElement, number: number) {
+    const option = Array.from(select.options).find(({ value, disabled }) => value !== '' && !disabled && Number(value) === number);
+    assert(option, `${select.name} has a selectable option for ${number}`);
+    return option.value;
+}
+
+function selectNumber(select: HTMLSelectElement, number: number) {
+    const value = optionValue(select, number);
     act(() => {
-        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
-        if (!setter) {
-            throw new Error('HTMLInputElement.value のセッターがありません');
-        }
-        setter.call(date, sampleBirthDate);
-        date.dispatchEvent(new Event('input', { bubbles: true }));
-        female.click();
+        select.value = value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
     });
+}
+
+function selectableNumbers(select: HTMLSelectElement) {
+    return Array.from(select.options)
+        .filter(({ value, disabled }) => value !== '' && !disabled)
+        .map(({ value }) => Number(value))
+        .sort((first, second) => first - second);
+}
+
+function numbersBetween(first: number, last: number) {
+    return Array.from({ length: last - first + 1 }, (_, index) => first + index);
+}
+
+function selectBirthDate(date: string) {
+    const [year, month, day] = date.split('-').map(Number);
+    selectNumber(inputForm().year, year);
+    selectNumber(inputForm().month, month);
+    selectNumber(inputForm().day, day);
+}
+
+function enterSampleInput() {
+    selectBirthDate(sampleBirthDate);
+    act(() => inputForm().male.click());
 }
 
 function submitEvent(form: HTMLFormElement) {
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 }
 
-function expectBlankInputs() {
-    const { date, male, female } = inputForm();
-    expect(date.value).toBe('');
+function expectBirthDate(date: string) {
+    const { year, month, day } = inputForm();
+    expect([year.value, month.value, day.value].map(Number)).toEqual(date.split('-').map(Number));
+}
+
+function expectDefaults(date: string) {
+    expectBirthDate(date);
+    const { male, female } = inputForm();
     expect(male.checked).toBe(false);
-    expect(female.checked).toBe(false);
+    expect(female.checked).toBe(true);
+}
+
+function expectBlankInputs() {
+    const { year, month, day, male, female } = inputForm();
+    for (const select of [year, month, day]) {
+        expect(select.value).toBe('');
+        expect(select.selectedOptions[0]).toMatchObject({ value: '', hidden: true, disabled: true });
+        expect(Array.from(select.options).filter(({ value, defaultSelected }) => value !== '' && defaultSelected)).toEqual([]);
+    }
+    for (const radio of [male, female]) {
+        expect(radio.checked).toBe(false);
+        expect(radio.defaultChecked).toBe(false);
+    }
+}
+
+function dispatchPageTransition(type: 'pagehide' | 'pageshow', persisted: boolean) {
+    const event = new Event(type);
+    Object.defineProperty(event, 'persisted', { value: persisted });
+    window.dispatchEvent(event);
 }
 
 function linkedErrorText(field: Element): string {
@@ -102,6 +155,12 @@ function linkedErrorText(field: Element): string {
         field.getAttribute('aria-errormessage'),
     ].filter(Boolean).join(' ').split(/\s+/u);
     return descriptionIds.map((id) => document.getElementById(id)?.textContent ?? '').join(' ');
+}
+
+function labelText(label: HTMLLabelElement) {
+    const copy = label.cloneNode(true) as HTMLLabelElement;
+    copy.querySelector('select')?.remove();
+    return copy.textContent?.trim();
 }
 
 function mockHeaderVisibility() {
@@ -176,8 +235,9 @@ function mockMotionEnvironment(initiallyReduced = false) {
 }
 
 describe('MimamoriInari Index', () => {
-    it('shows one app heading and labels the required empty inputs', () => {
-        renderIndex();
+    it('shows one app heading and labels the required inputs with server date and female defaults', () => {
+        const date = '2026-12-02';
+        renderIndex({ date });
 
         const title = 'みまもりイナリ';
         const headings = Array.from(container.querySelectorAll('h1, [role="heading"][aria-level="1"]'));
@@ -187,53 +247,150 @@ describe('MimamoriInari Index', () => {
         const headerArt = container.querySelector('img[src="/images/mimamoriinari/headers/input-header-art.webp"]');
         expect(headerArt?.getAttribute('alt')).toBe('');
 
-        const { form, date, male, female, submit } = inputForm();
+        const { form, year, month, day, male, female, submit } = inputForm();
         expect(form.method).toBe('post');
         expect(form.getAttribute('action')).toBe('/mimamori-inari');
         expect(form.getAttribute('autocomplete')).toBe('off');
-        expect(date.type).toBe('date');
-        expect(date.required).toBe(true);
-        expect(date.max).toBe(asOfDate);
-        expect(Array.from(date.labels ?? [], (label) => label.textContent).join('')).toContain('生年月日');
+        expect(form.querySelector('[name="birth_date"]')).toBeNull();
+        const dateGroup = year.closest('fieldset');
+        expect(dateGroup?.querySelector('legend')?.textContent?.trim()).toBe('生年月日');
+        for (const [select, expectedLabel, selectedLabel] of [
+            [year, '年', '2026年'], [month, '月', '12月'], [day, '日', '2日'],
+        ] as const) {
+            expect(select.closest('fieldset')).toBe(dateGroup);
+            expect(select.required).toBe(true);
+            const label = Array.from(select.labels ?? []).find((candidate) => labelText(candidate) === expectedLabel);
+            expect(label).toBeDefined();
+            expect(label?.closest('[hidden], [aria-hidden="true"]')).toBeNull();
+            expect(select.selectedOptions[0]?.textContent?.trim()).toBe(selectedLabel);
+        }
         expect(male.closest('fieldset')).toBe(female.closest('fieldset'));
         expect(male.closest('fieldset')?.querySelector('legend')?.textContent).toContain('性別');
         expect(Array.from(male.labels ?? [], (label) => label.textContent).join('')).toContain('男の子');
         expect(Array.from(female.labels ?? [], (label) => label.textContent).join('')).toContain('女の子');
         expect(male.required || female.required).toBe(true);
         expect(submit.textContent).toContain('記念日を見つける');
-        expectBlankInputs();
+        expectDefaults(date);
+        expect(form.checkValidity()).toBe(true);
+        expect(get).not.toHaveBeenCalled();
+        expect(post).not.toHaveBeenCalled();
     });
 
-    it('presents the catchcopy once before the age guidance and inputs', () => {
+    it('presents the two approved paragraphs once before the inputs', () => {
         renderIndex();
 
-        const catchcopy = 'ちいさな成長に、おおきなお祝いを。';
-        const { form, date, submit } = inputForm();
+        const catchcopy = 'ちいさな成長に、おおきなお祝いを';
+        const guidance = 'これからの記念日を見よう';
+        const form = container.querySelector('form');
+        assert(form, 'The input form is rendered');
         const paragraphs = Array.from(form.querySelectorAll('p'));
-        const copyParagraphs = paragraphs.filter((paragraph) => paragraph.textContent?.trim() === catchcopy);
-
-        expect(copyParagraphs).toHaveLength(1);
-        const [copyParagraph] = copyParagraphs;
+        expect(paragraphs.map((paragraph) => paragraph.textContent?.trim())).toEqual([catchcopy, guidance]);
+        const [copyParagraph, guidanceParagraph] = paragraphs;
         expect(container.textContent?.split(catchcopy)).toHaveLength(2);
+        expect(container.textContent?.split(guidance)).toHaveLength(2);
         expect(form.firstElementChild).toBe(copyParagraph);
         expect(copyParagraph.closest('[hidden], [aria-hidden="true"]')).toBeNull();
         expect(getComputedStyle(copyParagraph).display).not.toBe('none');
         expect(getComputedStyle(copyParagraph).visibility).toBe('visible');
-
-        const ageGuidance = paragraphs[1];
-        expect(ageGuidance.textContent).toMatch(/満\s*8\s*歳未満/u);
-        expect(ageGuidance.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+        const { year, submit } = inputForm();
+        expect(guidanceParagraph.compareDocumentPosition(year) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
         expect(submit.textContent?.trim()).toBe('記念日を見つける');
         expect(container.querySelectorAll('h1, [role="heading"][aria-level="1"]')).toHaveLength(1);
     });
 
+    it('offers birth dates from the oldest eligible day through the current server date', () => {
+        renderIndex({ date: '2026-12-02' });
+        const { form, year, month, day } = inputForm();
+        expectBirthDate('2026-12-02');
+        expect(selectableNumbers(year)).toEqual(numbersBetween(2018, 2026));
+        expect(selectableNumbers(month)).toEqual(numbersBetween(1, 12));
+        expect(selectableNumbers(day)).toEqual([1, 2]);
+
+        selectNumber(year, 2018);
+        expectBirthDate('2018-12-03');
+        expect(selectableNumbers(month)).toEqual([12]);
+        expect(selectableNumbers(day)).toEqual(numbersBetween(3, 31));
+        act(() => form.requestSubmit());
+        expect(post).toHaveBeenCalledExactlyOnceWith(
+            '/mimamori-inari',
+            { birth_date: '2018-12-03', gender: 'female' },
+            expect.objectContaining({ preserveState: false }),
+        );
+    });
+
+    it.each([
+        { today: '2024-02-28', oldest: '2016-02-29' },
+        { today: '2024-02-29', oldest: '2016-03-01' },
+        { today: '2100-02-27', oldest: '2092-02-28' },
+        { today: '2100-02-28', oldest: '2092-03-01' },
+    ])('offers $oldest as the oldest day on $today under the backend leap-day rule', ({ today, oldest }) => {
+        renderIndex({ date: today });
+        const { year, month, day } = inputForm();
+        const [oldestYear, oldestMonth, oldestDay] = oldest.split('-').map(Number);
+        const [todayYear, todayMonth, todayDay] = today.split('-').map(Number);
+        expectDefaults(today);
+        expect(selectableNumbers(year)).toEqual(numbersBetween(oldestYear, todayYear));
+        expect(selectableNumbers(month)).toEqual(numbersBetween(1, todayMonth));
+        expect(selectableNumbers(day)).toEqual(numbersBetween(1, todayDay));
+
+        selectNumber(year, oldestYear);
+        expect(selectableNumbers(month)).toEqual(numbersBetween(oldestMonth, 12));
+        expect(selectableNumbers(day)).toEqual(numbersBetween(oldestDay, oldestMonth === 2 ? 29 : 31));
+    });
+
+    it('uses maxAgeYears from the page props to limit the available dates', () => {
+        renderIndex({ date: '2026-01-01', maxAgeYears: 1 });
+        const { year, month, day } = inputForm();
+        expect(selectableNumbers(year)).toEqual([2025, 2026]);
+        selectNumber(year, 2025);
+        expectBirthDate('2025-01-02');
+        expect(selectableNumbers(month)).toEqual(numbersBetween(1, 12));
+        expect(selectableNumbers(day)).toEqual(numbersBetween(2, 31));
+    });
+
+    it('retains valid month and day selections and clamps both ends of an unavailable day range', () => {
+        renderIndex();
+        const { year, month, day } = inputForm();
+        selectBirthDate('2026-01-31');
+        selectNumber(year, 2018);
+        expectBirthDate('2018-02-28');
+
+        selectNumber(month, 3);
+        expectBirthDate('2018-03-28');
+        selectNumber(day, 1);
+        selectNumber(month, 2);
+        expectBirthDate('2018-02-04');
+        selectNumber(year, 2026);
+        expectBirthDate(asOfDate);
+        selectNumber(month, 1);
+        expectBirthDate('2026-01-03');
+    });
+
     it('does not visit the server with missing required input', () => {
         renderIndex();
-        const { form } = inputForm();
+        const { form, day } = inputForm();
+        day.value = '';
 
         act(() => form.requestSubmit());
         expect(form.checkValidity()).toBe(false);
+        act(() => submitEvent(form));
         expect(post).not.toHaveBeenCalled();
+    });
+
+    it('builds the exact zero-padded body from current form options', () => {
+        renderIndex({ date: '2026-12-02' });
+        const { form, year, month, day } = inputForm();
+        year.value = optionValue(year, 2025);
+        month.value = optionValue(month, 11);
+        day.value = optionValue(day, 1);
+        expect(Array.from(new FormData(form).keys()).sort()).toEqual(['birth_day', 'birth_month', 'birth_year', 'gender']);
+
+        act(() => form.requestSubmit());
+        expect(post).toHaveBeenCalledExactlyOnceWith(
+            '/mimamori-inari',
+            { birth_date: '2025-11-01', gender: 'female' },
+            expect.objectContaining({ preserveState: false }),
+        );
     });
 
     it('preserves entered values, focus and submission when the input illustration fails', () => {
@@ -246,22 +403,22 @@ describe('MimamoriInari Index', () => {
         expect(hero.getAttribute('alt')).toBe('');
         expect(hero.tabIndex).toBe(-1);
 
-        typeSampleInput();
-        act(() => inputForm().date.focus());
+        enterSampleInput();
+        act(() => inputForm().year.focus());
         act(() => { hero.dispatchEvent(new Event('error')); });
 
         expect(container.querySelector('.inari-input-hero')).toBeNull();
-        const { form, date, female, submit } = inputForm();
-        expect(date.value).toBe(sampleBirthDate);
-        expect(female.checked).toBe(true);
-        expect(document.activeElement).toBe(date);
+        const { form, year, male, submit } = inputForm();
+        expectBirthDate(sampleBirthDate);
+        expect(male.checked).toBe(true);
+        expect(document.activeElement).toBe(year);
         expect(submit.disabled).toBe(false);
         expect(post).not.toHaveBeenCalled();
 
         act(() => form.requestSubmit());
         expect(post).toHaveBeenCalledExactlyOnceWith(
             '/mimamori-inari',
-            { birth_date: sampleBirthDate, gender: 'female' },
+            { birth_date: sampleBirthDate, gender: 'male' },
             expect.objectContaining({ preserveState: false }),
         );
         expectBlankInputs();
@@ -275,7 +432,7 @@ describe('MimamoriInari Index', () => {
         expect(container.querySelector(arrival)).not.toBeNull();
         expect(Array.from(container.querySelectorAll('button'), (button) => button.textContent?.trim()))
             .not.toContain('絵の動きを止める');
-        typeSampleInput();
+        enterSampleInput();
 
         act(() => { vi.advanceTimersByTime(3000); });
         expect(container.querySelector(arrival)).toBeNull();
@@ -285,8 +442,8 @@ describe('MimamoriInari Index', () => {
         environment.setHidden(false);
         environment.setCompact(true);
         expect(container.querySelector(arrival)).toBeNull();
-        expect(inputForm().date.value).toBe(sampleBirthDate);
-        expect(inputForm().female.checked).toBe(true);
+        expectBirthDate(sampleBirthDate);
+        expect(inputForm().male.checked).toBe(true);
         expect(post).not.toHaveBeenCalled();
     });
 
@@ -332,10 +489,14 @@ describe('MimamoriInari Index', () => {
     it('sends one exact body, clears submitted input and allows a new visit after finish', () => {
         renderIndex();
         expect(container.querySelector(loadingArt)).toBeNull();
-        typeSampleInput();
-        const { form, date, female } = inputForm();
-        expect(date.value).toBe(sampleBirthDate);
-        expect(female.checked).toBe(true);
+        enterSampleInput();
+        const { form, male } = inputForm();
+        expectBirthDate(sampleBirthDate);
+        expect(male.checked).toBe(true);
+        post.mockImplementationOnce((_url, _body, options) => {
+            options?.onStart?.();
+            expectBlankInputs();
+        });
 
         act(() => {
             submitEvent(form);
@@ -344,7 +505,7 @@ describe('MimamoriInari Index', () => {
 
         expect(post).toHaveBeenCalledExactlyOnceWith(
             '/mimamori-inari',
-            { birth_date: sampleBirthDate, gender: 'female' },
+            { birth_date: sampleBirthDate, gender: 'male' },
             expect.objectContaining({ preserveState: false }),
         );
         expect(inputForm().submit.disabled).toBe(true);
@@ -359,21 +520,26 @@ describe('MimamoriInari Index', () => {
         expectBlankInputs();
         expect(container.querySelector(loadingArt)).toBeNull();
 
-        typeSampleInput();
+        enterSampleInput();
         expect(inputForm().submit.disabled).toBe(false);
         act(() => submitEvent(inputForm().form));
         expect(post).toHaveBeenCalledTimes(2);
+        expect(post).toHaveBeenLastCalledWith(
+            '/mimamori-inari',
+            { birth_date: sampleBirthDate, gender: 'male' },
+            expect.objectContaining({ preserveState: false }),
+        );
     });
 
     it('allows a new explicit submit when the visit is stopped before it starts', () => {
         renderIndex();
-        typeSampleInput();
+        enterSampleInput();
         post.mockImplementationOnce(() => {});
 
         act(() => submitEvent(inputForm().form));
         expect(inputForm().submit.disabled).toBe(false);
-        expect(inputForm().date.value).toBe(sampleBirthDate);
-        expect(inputForm().female.checked).toBe(true);
+        expectBirthDate(sampleBirthDate);
+        expect(inputForm().male.checked).toBe(true);
 
         act(() => submitEvent(inputForm().form));
         expect(post).toHaveBeenCalledTimes(2);
@@ -383,37 +549,101 @@ describe('MimamoriInari Index', () => {
     it('associates both validation errors with their fields and focuses the first field', () => {
         const dateError = '対象年齢の生年月日を入力してください。';
         const genderError = '性別を選択してください。';
-        renderIndex({ birth_date: dateError, gender: genderError });
+        const date = '2026-12-03';
+        renderIndex({ date, errors: { birth_date: dateError, gender: genderError } });
 
-        const { date, male, female } = inputForm();
+        const { year, month, day, male, female } = inputForm();
+        const dateGroup = year.closest('fieldset');
         const group = male.closest('fieldset');
         expect(container.textContent).toContain(dateError);
         expect(container.textContent).toContain(genderError);
-        expect(linkedErrorText(date)).toContain(dateError);
+        assert(dateGroup, 'The date selectors have a fieldset');
+        for (const field of [dateGroup, year, month, day]) {
+            expect(field.getAttribute('aria-invalid')).toBe('true');
+            expect(field.getAttribute('aria-describedby')).toBeTruthy();
+            expect(linkedErrorText(field)).toContain(dateError);
+        }
         const radioErrors = [male, female].map(linkedErrorText);
         expect(
             (group !== null && linkedErrorText(group).includes(genderError))
                 || radioErrors.every((message) => message.includes(genderError)),
         ).toBe(true);
-        expect(document.activeElement).toBe(date);
-        expectBlankInputs();
+        expect(document.activeElement).toBe(year);
+        expectDefaults(date);
+        expect(get).not.toHaveBeenCalled();
+        expect(post).not.toHaveBeenCalled();
     });
 
-    it.each([
-        ['pagehide', false],
-        ['pageshow', true],
-    ] as const)('clears unsent input on %s', (type, persisted) => {
+    it('clears unsent values and browser defaults synchronously on pagehide', () => {
         renderIndex();
-        typeSampleInput();
+        enterSampleInput();
+        const { year, month, day, male, form } = inputForm();
+        for (const select of [year, month, day]) {
+            select.selectedOptions[0].defaultSelected = true;
+        }
+        male.defaultChecked = true;
+        expectBirthDate(sampleBirthDate);
+        expect(male.checked).toBe(true);
 
-        const event = new Event(type);
-        Object.defineProperty(event, 'persisted', { value: persisted });
-        act(() => { window.dispatchEvent(event); });
+        act(() => {
+            dispatchPageTransition('pagehide', false);
+            expectBlankInputs();
+        });
 
         expectBlankInputs();
+        expect(get).not.toHaveBeenCalled();
+        expect(post).not.toHaveBeenCalled();
+        act(() => submitEvent(form));
+        expect(post).not.toHaveBeenCalled();
+    });
+
+    it('clears a restored form, waits for one fresh GET, and uses the updated server date on return', () => {
+        renderIndex({ date: '2026-12-02' });
+        enterSampleInput();
+
+        act(() => {
+            dispatchPageTransition('pageshow', true);
+            expectBlankInputs();
+        });
+        expect(get).toHaveBeenCalledExactlyOnceWith('/mimamori-inari', {}, { replace: true, preserveState: false });
+        expectBlankInputs();
+        expect(inputForm().submit.disabled).toBe(true);
         expect(post).not.toHaveBeenCalled();
 
-        act(() => submitEvent(inputForm().form));
+        const { form } = inputForm();
+        act(() => {
+            form.requestSubmit();
+            submitEvent(form);
+        });
+        expect(post).not.toHaveBeenCalled();
+
+        act(() => root.render(null));
+        renderIndex({ date: '2026-12-03' });
+        expectDefaults('2026-12-03');
+        expect(inputForm().submit.disabled).toBe(false);
+        expect(get).toHaveBeenCalledTimes(1);
+        expect(post).not.toHaveBeenCalled();
+
+        act(() => inputForm().form.requestSubmit());
+        expect(post).toHaveBeenCalledExactlyOnceWith(
+            '/mimamori-inari',
+            { birth_date: '2026-12-03', gender: 'female' },
+            expect.objectContaining({ preserveState: false }),
+        );
+    });
+
+    it('keeps normal pageshow input and initializes a normal re-entry from the current page props', () => {
+        renderIndex({ date: '2026-12-02' });
+        expectDefaults('2026-12-02');
+        enterSampleInput();
+        act(() => { dispatchPageTransition('pageshow', false); });
+        expectBirthDate(sampleBirthDate);
+        expect(inputForm().male.checked).toBe(true);
+
+        act(() => root.render(null));
+        renderIndex({ date: '2026-12-03' });
+        expectDefaults('2026-12-03');
+        expect(get).not.toHaveBeenCalled();
         expect(post).not.toHaveBeenCalled();
     });
 });

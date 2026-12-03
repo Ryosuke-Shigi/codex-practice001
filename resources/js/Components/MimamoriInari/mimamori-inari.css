@@ -189,14 +189,36 @@
     line-height: 1.65;
 }
 
-.inari-date-field label,
+.inari-date-field legend,
 .inari-gender-field legend {
     display: block;
     margin-bottom: 5px;
     font-weight: 700;
 }
 
-.inari-date-field input[type='date'] {
+.inari-date-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.inari-date-option {
+    flex: 1 1 4.5rem;
+    min-inline-size: min(100%, 4.5rem);
+}
+
+.inari-date-option:first-child {
+    flex-basis: 6.25rem;
+    min-inline-size: min(100%, 6.25rem);
+}
+
+.inari-date-option label {
+    display: block;
+    margin-block-end: 2px;
+    font-weight: 700;
+}
+
+.inari-date-option select {
     display: block;
     width: 100%;
     min-width: 0;
@@ -205,12 +227,13 @@
     border: 1px solid #ba839f;
     border-radius: 10px;
     background: white;
-    padding-inline: 10px;
+    padding-inline: 6px;
     color: var(--inari-ink);
 }
 
+.inari-date-field,
 .inari-gender-field {
-    min-width: 0;
+    min-inline-size: 0;
     margin: 0;
     padding: 0;
     border: 0;
@@ -419,13 +442,15 @@
     padding: clamp(4px, 1.3vw, 12px);
 }
 
-.inari-art-request {
+.inari-art-request,
+.inari-art-motion {
     object-fit: contain;
     opacity: 0;
     pointer-events: none;
 }
 
-.inari-art-request[data-loaded='true'] {
+.inari-art-request[data-loaded='true'],
+.inari-art-motion[data-loaded='true'] {
     opacity: 1;
 }
 
@@ -563,7 +588,7 @@
 
     .inari-form {
         width: min(100%, 690px);
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px 12px;
         padding: 12px;
     }
@@ -640,5 +665,9 @@
     .inari-page-arrival,
     .inari-card-page-turn::after {
         animation: none;
+    }
+
+    .inari-art-motion[data-loaded='true'] {
+        display: none;
     }
 }

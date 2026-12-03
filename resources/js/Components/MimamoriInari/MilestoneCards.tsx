@@ -1,79 +1,14 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import type { MimamoriInariEvent, MimamoriInariEventKey, MimamoriInariUnavailableEvent } from '../../Pages/MimamoriInari/types';
+import type { MimamoriInariEvent, MimamoriInariUnavailableEvent } from '../../Pages/MimamoriInari/types';
+import EventArtwork from './EventArtwork';
 import { compactLayoutQuery, useInariDecoration } from './InariHeader';
 
-const eventArtwork = {
-    oshichiya: '/images/mimamoriinari/events/oshichiya',
-    omiyamairi: '/images/mimamoriinari/events/omiyamairi',
-    okuizome: '/images/mimamoriinari/events/okuizome',
-    half_birthday: '/images/mimamoriinari/events/half_birthday',
-    first_birthday: '/images/mimamoriinari/events/first_birthday',
-    birthday: '/images/mimamoriinari/events/birthday',
-    new_year: '/images/mimamoriinari/events/new_year',
-    setsubun: '/images/mimamoriinari/events/setsubun',
-    hinamatsuri: '/images/mimamoriinari/events/hinamatsuri',
-    childrens_day: '/images/mimamoriinari/events/childrens_day',
-    tanabata: '/images/mimamoriinari/events/tanabata',
-    tsukimi: '/images/mimamoriinari/events/tsukimi',
-    halloween: '/images/mimamoriinari/events/halloween',
-    shichigosan: '/images/mimamoriinari/events/shichigosan',
-    christmas: '/images/mimamoriinari/events/christmas',
-} satisfies Record<MimamoriInariEventKey, string>;
-
 function EventCard({ event }: { event: MimamoriInariEvent }) {
-    const artRef = useRef<HTMLDivElement>(null);
-    const [visible, setVisible] = useState(false);
-    const [hasRequestedArtwork, setHasRequestedArtwork] = useState(() => typeof IntersectionObserver !== 'function');
-    const [artworkResult, setArtworkResult] = useState<{ src: string; status: 'loaded' | 'error' }>();
-
-    useEffect(() => {
-        if (!artRef.current || typeof IntersectionObserver !== 'function') {
-            return;
-        }
-        const observer = new IntersectionObserver((entries) => {
-            const latestEntry = entries[entries.length - 1];
-            if (!latestEntry) {
-                return;
-            }
-            setVisible(latestEntry.isIntersecting);
-            if (entries.some((entry) => entry.isIntersecting)) {
-                setHasRequestedArtwork(true);
-            }
-        }, { threshold: 0.05 });
-        observer.observe(artRef.current);
-        return () => observer.disconnect();
-    }, []);
-
-    const art = Object.prototype.hasOwnProperty.call(eventArtwork, event.imageKey) ? eventArtwork[event.imageKey] : undefined;
-    const status = artworkResult?.src === art ? artworkResult?.status : undefined;
     const [year, month, day] = event.date.split('-');
 
     return (
         <article className="inari-card">
-            <div ref={artRef} className="inari-card-art" data-in-view={visible} aria-hidden="true">
-                {status !== 'loaded' && (
-                    <img className="inari-card-mascot" src="/images/mimamoriinari/mascot/inari-default.svg" alt="" width="640" height="540" />
-                )}
-                {art && hasRequestedArtwork && status !== 'error' && (
-                    <img
-                        key={art}
-                        className="inari-art-request"
-                        data-loaded={status === 'loaded'}
-                        srcSet={art + '-480.webp 480w, ' + art + '.webp 960w'}
-                        sizes="(orientation: landscape) and (max-height: 500px) 240px, (orientation: landscape) and (min-width: 1120px) 285px, (orientation: landscape) and (min-width: 900px) 25vw, (min-width: 1120px) 570px, 52vw"
-                        src={art + '.webp'}
-                        alt=""
-                        width="960"
-                        height="640"
-                        decoding="async"
-                        onLoad={() => setArtworkResult({ src: art, status: 'loaded' })}
-                        onError={() => setArtworkResult({ src: art, status: 'error' })}
-                    />
-                )}
-                {art && hasRequestedArtwork && !status && (
-                    <span className="inari-art-loading">イラストを読み込んでいます…</span>
-                )}
-            </div>
+            <EventArtwork imageKey={event.imageKey} />
             <div className="inari-card-copy">
                 <h3>{event.displayName}</h3>
                 <p className="inari-occurrence">
