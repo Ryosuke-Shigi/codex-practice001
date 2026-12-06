@@ -8,14 +8,14 @@
 
 子どもの誕生日を基準に、今日から先の節目・季節行事の日付、表示名、回数を計算して表示するアプリです。
 
-- 段階: Domain計算、暦adapter、HTTP、React画面・採用画像素材の実装チェックポイント
+- 段階: 旧15行事を維持した子育て支援カードのDomain/API/React実装チェックポイント。新規画像素材は制作候補で、decode・画面統合・受入は未完了です。
 - 過去に記録した5 viewport・10 view確認は、その時点のUIを対象とする履歴です。採用画像への差替え後、組込みBrowserで入力・結果の両Pageを390×844、844×390、768×1024、1024×768、1440×900の全5 viewportで確認し、全10 viewで `scrollWidth === viewport width` でした。OSの動き軽減設定での実動、touch、Formal Browser、Launcher内crop/navigationの受入確認は未実施です。
 - PRODUCT全体の完了を示すものではありません。
 
 ## 入力と出力
 
 - `MilestoneInputDTO` は生年月日、`Gender`、基準日を受け取る純データ入力です。日付計算は `Asia/Tokyo` を基準にします。
-- `MilestoneService::generate()` は `MilestoneResultDTO` を返します。結果には基準日時点の `CurrentAgeDTO`、日付順の `MilestoneListDTO` と `MilestoneDTO`、取得不能な個別行事の `UnavailableEventDTO` が含まれます。
+- `MilestoneService::generate()` は `MilestoneResultDTO` を返します。`MilestoneResultDTO.events` は、お祝い `MilestoneDTO` と支援 `SupportMilestoneDTO` を統合し、確定順に保持する一つの `MilestoneListDTO` です。結果は `CurrentAgeDTO` と `UnavailableEventDTO` も搬送します。
 - `CalendarRepositoryInterface` は西暦年を受け取り `CalendarYearDTO` を返す取得境界です。暦DTOは対象年、公開日付、明示された年1回保証、行事別の取得不能理由を保持します。
 - DTOはデータ搬送のみを担います。外部通信や画面表現を担いません。
 - 公開propsのTypeScript型は `resources/js/Pages/MimamoriInari/types.ts` に宣言し、両React Pageが利用します。入力値・送信中状態、結果の表示とカード操作は各Page / Componentの一時stateで扱います。
@@ -23,7 +23,7 @@
 ## 計算仕様
 
 - 対象は満8歳未満です。`mimamori_inari.max_age_years` と `horizon_months` が年齢上限と予測期間を決めます。
-- 基準日はJSTのtodayを1回だけ確定して使います。出力範囲は `today <= date < min(today + horizon, birthDate + maxAge)` です。範囲内に入った行事は、その当日に満年齢上限へ達したかを再判定して除外しません。
+- 基準日はJSTのtodayを1回だけ確定して使います。お祝いカードの日付の出力条件は `today <= date < min(today + horizon, birthDate + maxAge)` です。範囲内に入った行事は、その当日に満年齢上限へ達したかを再判定して除外しません。支援カードの掲載期との重なりは責務配置を参照してください。
 - 出生日からの日数: お七夜は+6日、お宮参りは男児+30日・女児+32日を目安、お食い初めは+99日。
 - 月・年の記念日: ハーフバースデーは+6か月、初誕生は+12か月。通常の誕生日は2歳以後です。月末日が存在しない月はその月の末日に寄せます。
 - 2月29日生まれは平年の誕生日を2月28日とします。記念日の年数は元の出生日を基準に計算し、寄せた日付を次年の基準へ繰り越しません。
@@ -36,11 +36,14 @@
 
 ## 責務配置
 
-- `config/mimamori_inari.php` は15行事の名称、表示名、素材キー、計算方式、個別条件を定義します。同日順もこの定義順です。
+- `config/mimamori_inari.php` は全38カード（お祝い15、手続き5、健診6、予防接種6、生活準備6）の名称、表示名、カテゴリ、画像キー、旧計算方式または支援rule参照を定義します。同日順も定義順です。`config/mimamori_inari_rules.php` は支援23件の日付基準・参考日・期間・掲載期・通常制度対象範囲・公式情報URLと参照URLを管理し、確認日 `checked_at` と適用日 `effective_at` を区別します。
 - `EventType` と `CalculationType` が行事キーと計算方式を限定します。`MilestoneDateStrategyFactory` は5方式（`DayOffset`、`MonthYearAnniversary`、`FixedMonthDay`、`AgeYearFixedDate`、`ExternalCalendarDate`）を各Strategyへ対応づけます。
 - `MilestoneService` は設定・入力・必要な暦年データを組み合わせ、範囲、回数、表示名、並び順、未取得通知を生成します。
+- 支援イベントは `CardCategory`、`SupportEventType`、`SupportDateKind`、`SupportStatus`、`ArtworkKey` で分類し、`SupportScheduleCalculator` が期間重複と状態を計算します。ここでAはJST基準日、Bは出生日です。対象窓 `[A, min(A + 12か月, B + 8年))` と掲載期の重なりを使い、内部の終了境界はexclusive、公開する `periodEnd` は最終日inclusiveです。整列用の内部日付は掲載期が開始済みならA、将来なら掲載開始日です。同日は定義順です。Aは実開始日でも公開実施日・期限でもありません。個人条件に依存する実期限はnullのままです。参考日の経過は手続不能・資格消滅を意味せず確認案内を返します。個別の掲載期があればその範囲を使い、掲載終了の根拠もない案内はアプリ年齢上限まで表示します。これは制度の実期限・資格終了を意味しません。
+- `MilestoneResultDTO` は旧15行事のDTOを置き換えず、支援DTOを追加したunionを保持します。支援DTOは搬送のみで、日付・カテゴリ・状態・公式URLなどを運びます。追加DTOは既存の公開結果を構成するデータ搬送で、永続化を追加しません。
 - `CalendarRepositoryInterface` は `ShirugearCalendarRepository` にbindingされています。提供元JSONの取得と検証、暦年スナップショットcacheを行います。
 - `Index` Pageは公開入力propsとフォーム状態を、`Result` Pageは公開結果props・年齢・行事カードを表示するReact画面です。Artisan Command、Scheduler、専用Model、Migrationは追加していません。
+- 5歳児健診に限り、標準目安（54〜66か月）と対象年度との和集合で表示期間を決めます。就学年度の開始日は4月1日で、4月1日生まれと4月2日以降を区別します。詳細な数値・定義はConfigとテストを参照し、ここでは重複一覧化しません。
 
 ## HTTP入口と入力プライバシー
 
@@ -65,6 +68,8 @@
 - 初期値と入力破棄後の空欄は区別します。送信開始・画面離脱時は選択値・DOM・既定選択を消し、送信完了だけを理由に初期値へ戻しません。送信開始前のキャンセルでは入力を維持します。BFCache復帰時は入力を消して固定URLへ空のGETを一度送り、`replace: true` / `preserveState: false` で最新のサーバー日付を取得するまで送信を止めます。通常の表示時には追加GETを送りません。再入力GETでは、その時点の本日と女の子を初期表示します。以下の過去の空欄・性別未選択という測定記録は、変更前の画面を対象とします。
 - 入力エラーは該当欄へ関連付け、最初のエラーへfocusします。結果headerは静的WebP画像を使い、アプリ名と副題を正確な可視HTML見出しとして一度ずつ示します。結果到着時は副題見出しへfocusし、その直下に年齢を示します。再入力は固定URLへのGETです。ブラウザーBackが必ず入力画面へ戻るとは扱いません。
 - 行事名、日付、順序、残日数、取得不能通知はBackendの公開propsを表示し、カード操作でその内容を並べ替えたり推測で補ったりしません。暦API欠損時も確定した行事を維持し、取得不能な月日や空一覧のカードは作りません。
+- 結果画面は「すべて」と5カテゴリ（お祝い、手続き、健診、予防接種、生活準備）の計6フィルターを初期状態で全件表示します。絞り込みは受信済みpropsのReact内データを使い、data API、POST、navigationを発生させません。現在のカードIDが絞り込み後にも残る場合は選択位置を維持し、残らない場合は先頭へ移ります。該当カードがないときは「これからの予定はありません」と表示します。画像のlazy取得は別の通信です。
+- 支援カードの追加画像キーは `procedure`、`health_check`、`vaccination`、`weaning`、`toothbrushing`、`nursery`、`kindergarten`、`elementary_school`、`schoolbag` です。既存15画像と合わせて `ArtworkKey` が識別します。新規画像は未納・未統合でも既存の青狐SVG fallbackを維持します。制作候補の存在やReactのkey mappingを素材完成・再生確認とは扱いません。
 - 採用原版PNG25点と40点のWebP派生を保全します。15行事はallowlistに基づく960px／480pxの静止WebPをIntersectionObserverで初回可視時に読み込みます。静止画像の読み込み中・失敗時は既定の青狐SVGを表示します。絵柄部分の `EventArtwork.tsx` は、静止画像が読み込めて絵柄が画面内にあるとき、`events/motion/` の対応する自己完結SVGを読み込みます。15行事のきつねが尻尾を振り、絵柄にある草木が揺れ、星がきらめきます。元の尻尾を取り除いた背景、動く尻尾・枝先、手前に重なる胴体や小物を別の層として重ねます。七夕では、短冊に隠れていた笹の葉・葉脈・枝を描き足し、固定背景に重ねます。4枚の短冊と分離した葉はそれぞれ元の輪郭を保ち、吊り元や付け根を支点に回転します。尻尾と手前の花はそれぞれ透過画像の層に分けます。再生中は、独立した層の角度と、元絵に描かれた星・灯籠・ぼんぼり・月などの発光部の明暗を変化させます。草木の揺れと各光源の明暗は位相をずらし、動きは折り返しと周期の継ぎ目で速度がつながるようにします。尻尾・草木・短冊は約3.6秒で自動で繰り返し、発光部はそれぞれの周期で明滅します。15行事の480px／960pxのSVGを用意し、manifestに埋め込んだ原画のSHA、動く部位と支点、尾の角度範囲、各光源の周期を記録します。
 - 入力heroは既存の `links-launcher/selection.webp` を同じURLのまま使います。装飾画像として空のaltと `contain` を指定し、縦画面ではフォーム上に200px、幅のある横画面ではフォーム横に220px、低い横画面では112pxで配置します。画像が取得できない場合は枠ごと除き、フォームを中央へ戻します。入力欄のstate・focus・送信処理は維持し、代替画像の追加要求は行いません。
 - 書体はFontsource配布のZen Maru Gothic 5.3.1から400/700をsame-originで配信し、OFL 1.1の `LICENSE.txt` を同梱します。実行時の外部font通信は追加しません。出典は[Fontsource](https://fontsource.org/fonts/zen-maru-gothic/about)と[Google Fonts原本](https://github.com/googlefonts/zen-marugothic)です。入力の文言は「ちいさな成長に、おおきなお祝いを」「これからの記念日を見よう」です。
@@ -126,5 +131,6 @@
 2. 既存の5方式で表せる行事なら、対応する計算方式と条件をConfigへ追加し、Domainテストで日付・適格条件・回数・同日順を固定します。新しい計算方式が必要なら、既存の責務境界に従ってStrategy、`CalculationType`、Factoryの対応も合わせて設計します。
 3. 現在の15行事はConfigの `image_key` と画面の静的画像マッピングへ接続しています。行事追加時は `EventType`、Config、公開TypeScript型、素材マッピングと画像を合わせ、表示名・行事キーとの対応をテストします。
 4. 外部暦フィールドを増やす場合は `CalendarYearDTO`、Repository契約と `ExternalCalendarDateStrategy` の対応を確認し、欠損・曖昧理由と年1回保証をテストします。HTTP adapterの変更では、提供元契約、厳密な応答検証、年別snapshotの整合性と独立検証も確認します。
+5. 支援カードを追加・変更する場合は `config/mimamori_inari.php` にカード定義を追加し、支援ruleの参照先を `config/mimamori_inari_rules.php` と整合させます。`SupportEventType` / `CardCategory` / `SupportDateKind` / `SupportStatus` とも対応させ、参考日・対象期間・掲載期・公式情報の確認日と適用日を分けて記録します。個人条件から期限を確定できない場合は期限を設定せず、通常制度の一般案内に留めます。計算範囲・終了境界・並び順・参考日経過後の案内を `SupportScheduleCalculator` のテストで固定し、画面の公開union型とカテゴリ・画像key mappingも合わせます。公的情報の更新判断は正本と直接照合してください。
 
 責務分割とDTOの一般規則は [architecture.md](../architecture.md)、テスト方針は [testing.md](../testing.md)、共通責務境界は [responsibility-boundaries.md](../ai/rules/responsibility-boundaries.md) を参照してください。
