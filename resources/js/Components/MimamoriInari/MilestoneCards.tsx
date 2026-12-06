@@ -1,24 +1,8 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
-import type { MimamoriInariEvent, MimamoriInariUnavailableEvent } from '../../Pages/MimamoriInari/types';
-import EventArtwork from './EventArtwork';
+import { useLayoutEffect, useMemo, useRef, useState, type RefObject, type UIEvent } from 'react';
+import type { MimamoriInariCard, MimamoriInariUnavailableEvent } from '../../Pages/MimamoriInari/types';
+import CardResponder from './CardResponder';
+import CategoryFilter, { type CategorySelection } from './CategoryFilter';
 import { compactLayoutQuery, useInariDecoration } from './InariHeader';
-
-function EventCard({ event }: { event: MimamoriInariEvent }) {
-    const [year, month, day] = event.date.split('-');
-
-    return (
-        <article className="inari-card">
-            <EventArtwork imageKey={event.imageKey} />
-            <div className="inari-card-copy">
-                <h3>{event.displayName}</h3>
-                <p className="inari-occurrence">
-                    <time dateTime={event.date}>{year}年{Number(month)}月{Number(day)}日</time>
-                    <span className="inari-countdown">{event.isToday ? '今日' : 'あと' + event.daysUntil + '日'}</span>
-                </p>
-            </div>
-        </article>
-    );
-}
 
 function scrollToCard(list: HTMLOListElement, index: number) {
     const item = list.children[index];
@@ -33,131 +17,178 @@ function scrollToCard(list: HTMLOListElement, index: number) {
     }
 }
 
+function cardIndex(events: readonly MimamoriInariCard[], activeId: string | undefined) {
+    return Math.max(0, events.findIndex(({ id }) => id === activeId));
+}
+
 function useCarousel(
     listRef: RefObject<HTMLOListElement | null>,
     regionRef: RefObject<HTMLElement | null>,
-    length: number,
+    events: readonly MimamoriInariCard[],
     playPageTurn: () => void,
 ) {
-    const activeRef = useRef(0);
+    const activeRef = useRef(events[0]?.id);
+    const previousEvents = useRef(events);
     const restoring = useRef(false);
-    const [activeIndex, setActiveIndex] = useState(0);
+    const [activeId, setActiveId] = useState(events[0]?.id);
+    const activeIndex = cardIndex(events, activeId);
 
-    function setActive(index: number, horizontalChange: boolean) {
-        if (index === activeRef.current) {
+    const setActive = (index: number, horizontalChange: boolean) => {
+        const id = events[index]?.id;
+        if (id === activeRef.current) {
             return;
         }
-        activeRef.current = index;
-        setActiveIndex(index);
+        activeRef.current = id;
+        setActiveId(id);
         if (horizontalChange) {
             playPageTurn();
         }
-    }
+    };
 
-    function move(direction: -1 | 1) {
+    const move = (direction: -1 | 1) => {
         const list = listRef.current;
-        const next = activeRef.current + direction;
-        if (!list || next < 0 || next >= length) {
+        const next = cardIndex(events, activeRef.current) + direction;
+        if (!list || next < 0 || next >= events.length) {
             return;
         }
         setActive(next, true);
         scrollToCard(list, next);
-    }
+    };
 
-    function onScroll() {
+    const onScroll = (event: UIEvent<HTMLElement>) => {
         const list = listRef.current;
-        if (!list || restoring.current) {
+        const region = regionRef.current;
+        if (!list || !region || restoring.current) {
             return;
         }
         const horizontal = window.matchMedia?.(compactLayoutQuery).matches ?? false;
-        const target = horizontal ? list.getBoundingClientRect().left : regionRef.current?.getBoundingClientRect().top;
-        if (target === undefined) {
+        if (horizontal !== (event.currentTarget === list)) {
             return;
         }
-        let nearest = activeRef.current;
+        const target = horizontal ? list.getBoundingClientRect().left : region.getBoundingClientRect().top;
+        let nearest = activeIndex;
         let minDistance = Number.POSITIVE_INFINITY;
         for (const [index, item] of Array.from(list.children).entries()) {
             const rect = item.getBoundingClientRect();
             const distance = horizontal ? Math.abs(rect.left - target) : Math.max(rect.top - target, target - rect.bottom, 0);
-            if (distance < minDistance) {
+            if (distance < minDistance || (distance === minDistance && index === activeIndex)) {
                 nearest = index;
                 minDistance = distance;
             }
         }
         setActive(nearest, horizontal);
-    }
+    };
 
-    useEffect(() => {
-        if (typeof window.matchMedia !== 'function') {
-            return;
-        }
-        const compact = window.matchMedia(compactLayoutQuery);
+    useLayoutEffect(() => {
+        const compact = window.matchMedia?.(compactLayoutQuery);
         let frame = 0;
-        function restoreActive() {
+        const finishRestore = () => { restoring.current = false; };
+
+        const restorePosition = () => {
+            const index = cardIndex(events, activeRef.current);
+            const id = events[index]?.id;
+            activeRef.current = id;
+            setActiveId(id);
+
+            const list = listRef.current;
+            const region = regionRef.current;
+            if (!list || !region) {
+                if (region) {
+                    region.scrollTop = 0;
+                }
+                return;
+            }
+            if (compact?.matches) {
+                region.scrollTop = 0;
+                scrollToCard(list, index);
+            } else {
+                const item = list.children[index];
+                region.scrollTop = index === 0 || !item
+                    ? 0
+                    : region.scrollTop + item.getBoundingClientRect().top - region.getBoundingClientRect().top;
+            }
+        };
+
+        const restoreLayout = () => {
             restoring.current = true;
             window.cancelAnimationFrame(frame);
             frame = window.requestAnimationFrame(() => {
-                const list = listRef.current;
-                if (list) {
-                    if (compact.matches) {
-                        scrollToCard(list, activeRef.current);
-                    } else {
-                        list.children[activeRef.current]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-                    }
-                }
-                frame = window.requestAnimationFrame(() => { restoring.current = false; });
+                restorePosition();
+                frame = window.requestAnimationFrame(finishRestore);
             });
-        }
-        compact.addEventListener('change', restoreActive);
-        return () => {
-            compact.removeEventListener('change', restoreActive);
-            window.cancelAnimationFrame(frame);
         };
-    }, [listRef]);
+
+        if (previousEvents.current !== events) {
+            previousEvents.current = events;
+            restoring.current = true;
+            restorePosition();
+            frame = window.requestAnimationFrame(finishRestore);
+        }
+        compact?.addEventListener('change', restoreLayout);
+        return () => {
+            compact?.removeEventListener('change', restoreLayout);
+            window.cancelAnimationFrame(frame);
+            restoring.current = false;
+        };
+    }, [events, listRef, regionRef]);
 
     return { activeIndex, move, onScroll };
 }
 
 export default function MilestoneCards({ events, unavailableEvents }: {
-    events: readonly MimamoriInariEvent[];
-    unavailableEvents: readonly MimamoriInariUnavailableEvent[];
+    readonly events: readonly MimamoriInariCard[];
+    readonly unavailableEvents: readonly MimamoriInariUnavailableEvent[];
 }) {
+    const [selected, setSelected] = useState<CategorySelection>('all');
+    const cards = useMemo(() => (
+        selected === 'all' ? events : events.filter(({ category }) => category === selected)
+    ), [events, selected]);
     const listRef = useRef<HTMLOListElement>(null);
     const regionRef = useRef<HTMLElement>(null);
     const listContainerRef = useRef<HTMLDivElement>(null);
     const { decorationId, playDecoration, finishDecoration } = useInariDecoration(listContainerRef, 'card');
-    const { activeIndex, move, onScroll } = useCarousel(listRef, regionRef, events.length, playDecoration);
+    const { activeIndex, move, onScroll } = useCarousel(listRef, regionRef, cards, playDecoration);
+
+    const selectCategory = (category: CategorySelection) => {
+        if (category !== selected) {
+            finishDecoration();
+            setSelected(category);
+        }
+    };
 
     return (
-        <section ref={regionRef} className="inari-card-region" aria-label="記念日の一覧" onScroll={onScroll}>
-            {events.length > 1 && (
-                <div className="inari-carousel-controls">
-                    <button type="button" className="inari-secondary" onClick={() => move(-1)} disabled={activeIndex === 0}>前へ</button>
-                    <button type="button" className="inari-secondary" onClick={() => move(1)} disabled={activeIndex >= events.length - 1}>次へ</button>
+        <>
+            <CategoryFilter selected={selected} onSelect={selectCategory} />
+            <section id="inari-card-results" ref={regionRef} className="inari-card-region" aria-label="記念日の一覧" onScroll={onScroll}>
+                {cards.length > 1 && (
+                    <div className="inari-carousel-controls">
+                        <button type="button" className="inari-secondary" onClick={() => move(-1)} disabled={activeIndex === 0}>前へ</button>
+                        <button type="button" className="inari-secondary" onClick={() => move(1)} disabled={activeIndex >= cards.length - 1}>次へ</button>
+                    </div>
+                )}
+                <div ref={listContainerRef} className="inari-card-list-container">
+                    {cards.length > 0 ? (
+                        <ol className="inari-card-list" ref={listRef} onScroll={onScroll}>
+                            {cards.map((event) => <li key={event.id}><CardResponder event={event} /></li>)}
+                        </ol>
+                    ) : (
+                        <p className="inari-empty" role="status">これからの予定はありません</p>
+                    )}
+                    {cards.length > 1 && decorationId !== undefined && (
+                        <span className="inari-card-page-turn" key={decorationId} aria-hidden="true" onAnimationEnd={finishDecoration} />
+                    )}
                 </div>
-            )}
-            <div ref={listContainerRef} className="inari-card-list-container">
-                {events.length > 0 ? (
-                    <ol className="inari-card-list" ref={listRef} onScroll={onScroll}>
-                        {events.map((event) => <li key={event.id}><EventCard event={event} /></li>)}
-                    </ol>
-                ) : (
-                    <p className="inari-empty">表示できる記念日はありません。</p>
+                {unavailableEvents.length > 0 && (
+                    <aside className="inari-unavailable" aria-labelledby="inari-unavailable-heading">
+                        <h3 id="inari-unavailable-heading">日付を確認できなかった記念日</h3>
+                        <ul>
+                            {unavailableEvents.map((event) => (
+                                <li key={event.eventKey + ':' + event.year}>{event.year}年 {event.displayName}</li>
+                            ))}
+                        </ul>
+                    </aside>
                 )}
-                {events.length > 1 && decorationId !== undefined && (
-                    <span className="inari-card-page-turn" key={decorationId} aria-hidden="true" onAnimationEnd={finishDecoration} />
-                )}
-            </div>
-            {unavailableEvents.length > 0 && (
-                <aside className="inari-unavailable" aria-labelledby="inari-unavailable-heading">
-                    <h3 id="inari-unavailable-heading">日付を確認できなかった記念日</h3>
-                    <ul>
-                        {unavailableEvents.map((event) => (
-                            <li key={event.eventKey + ':' + event.year}>{event.year}年 {event.displayName}</li>
-                        ))}
-                    </ul>
-                </aside>
-            )}
-        </section>
+            </section>
+        </>
     );
 }

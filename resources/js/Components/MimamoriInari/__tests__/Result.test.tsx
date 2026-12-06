@@ -3,7 +3,7 @@
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { MimamoriInariEvent, MimamoriInariResultProps } from '../../../Pages/MimamoriInari/types';
+import type { MimamoriInariEvent, MimamoriInariResultProps, MimamoriInariSupportEvent } from '../../../Pages/MimamoriInari/types';
 
 type LinkVisit = {
     href: string;
@@ -20,7 +20,7 @@ const { visit, get, post } = vi.hoisted(() => ({
 
 vi.mock('@inertiajs/react', () => ({
     Head: () => null,
-    router: { get, post },
+    router: { get, post, visit },
     Link: ({ href, method, preserveState, prefetch, children }: LinkVisit & { children?: ReactNode }) => (
         <a
             href={href}
@@ -39,6 +39,7 @@ import Result from '../../../Pages/MimamoriInari/Result';
 const birthday: MimamoriInariEvent = {
     id: 'birthday:2026-02-03',
     eventKey: 'birthday',
+    category: 'celebration',
     baseName: 'お誕生日',
     displayName: '4さいのお誕生日',
     date: '2026-02-03',
@@ -51,6 +52,7 @@ const birthday: MimamoriInariEvent = {
 const setsubun: MimamoriInariEvent = {
     id: 'setsubun:2026-02-03',
     eventKey: 'setsubun',
+    category: 'celebration',
     baseName: '節分',
     displayName: '節分',
     date: '2026-02-03',
@@ -63,6 +65,7 @@ const setsubun: MimamoriInariEvent = {
 const hinamatsuri: MimamoriInariEvent = {
     id: 'hinamatsuri:2026-03-03',
     eventKey: 'hinamatsuri',
+    category: 'celebration',
     baseName: 'ひな祭り',
     displayName: '5かいめのひな祭り',
     date: '2026-03-03',
@@ -70,6 +73,77 @@ const hinamatsuri: MimamoriInariEvent = {
     isToday: false,
     occurrence: 5,
     imageKey: 'hinamatsuri',
+};
+
+const birthRegistration: MimamoriInariSupportEvent = {
+    id: 'birth_registration',
+    eventKey: 'birth_registration',
+    category: 'procedure',
+    baseName: '出生届',
+    displayName: '出生届',
+    imageKey: 'procedure',
+    dateKind: 'reference_date',
+    referenceDate: '2026-02-13',
+    periodStart: null,
+    periodEnd: null,
+    deadlineDate: null,
+    daysUntil: 10,
+    status: 'upcoming',
+    guidance: '国内で生まれた場合の届出の目安です。',
+    officialUrl: 'https://www.moj.go.jp/ONLINE/FAMILYREGISTER/5-1.html',
+};
+
+const healthInsurance: MimamoriInariSupportEvent = {
+    ...birthRegistration,
+    id: 'health_insurance',
+    eventKey: 'health_insurance',
+    baseName: '健康保険の加入',
+    displayName: '健康保険の加入',
+    dateKind: 'guidance_only',
+    referenceDate: null,
+    daysUntil: null,
+    status: 'needs_confirmation',
+    guidance: '加入先に手続き方法を確認してください。',
+    officialUrl: 'https://www.mhlw.go.jp/stf/newpage_21539.html',
+};
+
+const healthCheck: MimamoriInariSupportEvent = {
+    ...birthRegistration,
+    id: 'health_check_1m',
+    eventKey: 'health_check_1m',
+    category: 'health_check',
+    baseName: '1か月健診',
+    displayName: '1か月健診',
+    imageKey: 'health_check',
+    dateKind: 'reference_period',
+    referenceDate: null,
+    periodStart: '2026-02-09',
+    periodEnd: '2026-02-22',
+    daysUntil: 6,
+    guidance: '受診日や予約方法を市区町村や出産した医療機関で確認してください。',
+    officialUrl: 'https://www.cfa.go.jp/policies/boshihoken/nyuyojikenshin',
+};
+
+const vaccination: MimamoriInariSupportEvent = {
+    ...healthCheck,
+    id: 'vaccination_bcg',
+    eventKey: 'vaccination_bcg',
+    category: 'vaccination',
+    baseName: 'BCG予防接種',
+    displayName: 'BCG予防接種',
+    imageKey: 'vaccination',
+    officialUrl: 'https://id-info.jihs.go.jp/immunization/schedule/currently/index.html',
+};
+
+const weaning: MimamoriInariSupportEvent = {
+    ...healthCheck,
+    id: 'preparation_weaning',
+    eventKey: 'preparation_weaning',
+    category: 'preparation',
+    baseName: '離乳食の準備',
+    displayName: '離乳食の準備',
+    imageKey: 'weaning',
+    officialUrl: 'https://www.cfa.go.jp/policies/boshihoken/junyuu',
 };
 
 const initialProps: MimamoriInariResultProps = {
@@ -547,9 +621,236 @@ describe('MimamoriInari Result', () => {
         renderResult();
 
         const text = writtenText(container);
-        expect(text).toContain('表示できる記念日はありません。');
+        expect(text).toContain('これからの予定はありません');
         expect(text).not.toMatch(/(?:1年|一年)/u);
         expect(writtenText(container)).not.toContain(birthday.displayName);
         expect(artworkReferences().some((ref) => ref.includes('/events/'))).toBe(false);
+    });
+});
+
+function cardHeadings() {
+    return Array.from(container.querySelectorAll('article h3'), (heading) => writtenText(heading));
+}
+
+function cardNamed(name: string) {
+    const card = Array.from(container.querySelectorAll('article'))
+        .find((article) => article.querySelector('h3')?.textContent === name);
+    if (!card) {
+        throw new Error('指定したカードがありません: ' + name);
+    }
+    return card;
+}
+
+function selectCategory(label: string) {
+    const filter = resultButton(label);
+    act(() => {
+        filter.focus();
+        filter.click();
+    });
+    expect(filter.getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).toBe(filter);
+}
+
+describe('MimamoriInari Result support cards and category filters', () => {
+    it('starts with all six filters after the current age and before the cards', () => {
+        renderResult({ events: [birthday] });
+        const labels = ['すべて', 'お祝い', '手続き', '健診', '予防接種', '生活準備'];
+        const filters = Array.from(container.querySelectorAll('button'))
+            .filter((button) => labels.includes(writtenText(button)));
+
+        expect(filters.map(writtenText)).toEqual(labels);
+        expect(filters.map((button) => button.getAttribute('aria-pressed')))
+            .toEqual(['true', 'false', 'false', 'false', 'false', 'false']);
+        const heading = container.querySelector('h2');
+        const age = Array.from(container.querySelectorAll('p')).find((p) => writtenText(p) === '4歳0か月');
+        if (!heading || !age) {
+            throw new Error('結果の見出しと年齢が揃っていません');
+        }
+        expect(heading.compareDocumentPosition(filters[0]) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+        expect(age.compareDocumentPosition(filters[0]) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+        expect(filters[5].compareDocumentPosition(cardNamed(birthday.displayName)) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    });
+
+    it('filters in server order without a data request and omits controls for one card', () => {
+        const fetch = vi.fn<typeof window.fetch>();
+        vi.stubGlobal('fetch', fetch);
+        const events = [healthInsurance, birthday, healthCheck, birthRegistration, vaccination, hinamatsuri, weaning];
+        renderResult({ events });
+        expect(cardHeadings()).toEqual(events.map(({ displayName }) => displayName));
+
+        const selections = [
+            ['お祝い', [birthday, hinamatsuri]],
+            ['手続き', [healthInsurance, birthRegistration]],
+            ['健診', [healthCheck]],
+            ['予防接種', [vaccination]],
+            ['生活準備', [weaning]],
+            ['すべて', events],
+        ] as const;
+
+        for (const [label, expectedCards] of selections) {
+            selectCategory(label);
+            expect(cardHeadings()).toEqual(expectedCards.map(({ displayName }) => displayName));
+            if (expectedCards.length === 1) {
+                const controls = Array.from(carouselRegion().querySelectorAll('button'), writtenText);
+                expect(controls).not.toContain('前へ');
+                expect(controls).not.toContain('次へ');
+            }
+        }
+
+        expect(visit).not.toHaveBeenCalled();
+        expect(get).not.toHaveBeenCalled();
+        expect(post).not.toHaveBeenCalled();
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it('keeps the current card ID when its position changes and resets a different category of equal size', () => {
+        mockCarouselEnvironment(true);
+        const laterCheck: MimamoriInariSupportEvent = {
+            ...healthCheck,
+            id: 'health_check_3_6m',
+            eventKey: 'health_check_3_6m',
+            baseName: '3〜6か月健診',
+            displayName: '3〜6か月健診',
+        };
+        const events = [birthRegistration, birthday, healthCheck, healthInsurance, laterCheck];
+        renderResult({ events });
+
+        const list = carouselRegion().querySelector('ol');
+        if (!list) {
+            throw new Error('記念日カードの順序付きリストがありません');
+        }
+        const currentIndex = events.findIndex(({ id }) => id === healthInsurance.id);
+        vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 100));
+        Array.from(list.children).forEach((item, index) => {
+            vi.spyOn(item, 'getBoundingClientRect').mockReturnValue(new DOMRect((index - currentIndex) * 200, 0, 200, 100));
+        });
+        act(() => { list.dispatchEvent(new Event('scroll')); });
+        expect(resultButton('前へ').disabled).toBe(false);
+        expect(resultButton('次へ').disabled).toBe(false);
+
+        selectCategory('手続き');
+        expect(cardHeadings()).toEqual([birthRegistration.displayName, healthInsurance.displayName]);
+        expect(resultButton('前へ').disabled).toBe(false);
+        expect(resultButton('次へ').disabled).toBe(true);
+
+        selectCategory('健診');
+        expect(cardHeadings()).toEqual([healthCheck.displayName, laterCheck.displayName]);
+        expect(resultButton('前へ').disabled).toBe(true);
+        expect(resultButton('次へ').disabled).toBe(false);
+    });
+
+    it('shows the empty message and no carousel controls in a category with no cards', () => {
+        renderResult({ events: [birthday, hinamatsuri] });
+        selectCategory('予防接種');
+
+        const region = carouselRegion();
+        expect(cardHeadings()).toEqual([]);
+        expect(writtenText(region)).toContain('これからの予定はありません');
+        const controls = Array.from(region.querySelectorAll('button'), writtenText);
+        expect(controls).not.toContain('前へ');
+        expect(controls).not.toContain('次へ');
+
+        selectCategory('すべて');
+        expect(cardHeadings()).toEqual([birthday.displayName, hinamatsuri.displayName]);
+        expect(resultButton('前へ').disabled).toBe(true);
+    });
+
+    it('keeps both procedure cards with shared artwork and renders a reference date and undated guidance', () => {
+        renderResult({ events: [healthInsurance, birthRegistration] });
+        expect(cardHeadings()).toEqual([healthInsurance.displayName, birthRegistration.displayName]);
+
+        const reference = cardNamed(birthRegistration.displayName);
+        expect(writtenText(reference)).toContain('2026年2月13日頃');
+        expect(writtenText(reference)).toMatch(/目安まで(?:あと)?10日/u);
+        expect(writtenText(reference)).not.toContain('期限');
+        expect(reference.querySelector('a')?.getAttribute('href')).toBe(birthRegistration.officialUrl);
+
+        const guidance = cardNamed(healthInsurance.displayName);
+        expect(writtenText(guidance)).toContain(healthInsurance.guidance);
+        expect(writtenText(guidance)).not.toMatch(/(?:null|undefined|NaN|あと[0-9]+日|[0-9]{4}年)/u);
+        expect(guidance.querySelector('a')?.getAttribute('href')).toBe(healthInsurance.officialUrl);
+        expect(eventImage(reference, 'procedure')).not.toBeNull();
+        expect(eventImage(guidance, 'procedure')).not.toBeNull();
+    });
+
+    it('shows the reference-day message only on the reference day', () => {
+        renderResult({
+            asOfDate: '2026-02-13',
+            events: [{ ...birthRegistration, daysUntil: 0, status: 'upcoming' }],
+        });
+        const onReferenceDay = writtenText(cardNamed(birthRegistration.displayName));
+
+        const guidance = 'まだ届け出ていない場合は、市区町村の戸籍窓口へ確認してください。';
+        renderResult({
+            asOfDate: '2026-02-14',
+            events: [{ ...birthRegistration, daysUntil: null, status: 'needs_confirmation', guidance }],
+        });
+        const afterReferenceDay = writtenText(cardNamed(birthRegistration.displayName));
+
+        expect(afterReferenceDay).toContain(guidance);
+        expect(afterReferenceDay).not.toMatch(/本日が目安です|目安まであと[0-9]+日/u);
+        expect(onReferenceDay).toContain('2026年2月13日頃');
+        expect(onReferenceDay).not.toContain('本日が期限です');
+        expect(onReferenceDay).toContain('本日が目安です');
+    });
+
+    it('shows an upcoming period and switches to the in-period message from the server', () => {
+        renderResult({ events: [healthCheck] });
+        const upcoming = writtenText(cardNamed(healthCheck.displayName));
+        expect(upcoming).toMatch(/2026年2月9日[〜～–－-](?:2026年)?2月22日頃/u);
+        expect(upcoming).toMatch(/開始まで(?:あと)?6日/u);
+        expect(upcoming).not.toContain('対象期間です');
+
+        renderResult({
+            asOfDate: '2026-02-22',
+            events: [{ ...healthCheck, status: 'in_period', daysUntil: null }],
+        });
+        const active = writtenText(cardNamed(healthCheck.displayName));
+        expect(active).toContain('対象期間です');
+        expect(active).not.toMatch(/(?:開始まで|あと[0-9]+日|null|undefined|NaN)/u);
+    });
+
+    it('shows the baby visit period end and guidance when no period start is published', () => {
+        const babyVisit: MimamoriInariSupportEvent = {
+            ...healthCheck,
+            id: 'baby_visit',
+            eventKey: 'baby_visit',
+            category: 'procedure',
+            baseName: '赤ちゃん訪問',
+            displayName: '赤ちゃん訪問',
+            imageKey: 'procedure',
+            periodStart: null,
+            periodEnd: '2027-03-23',
+            daysUntil: null,
+            status: 'in_period',
+            guidance: '生後4か月頃までが訪問の目安です。日程は市区町村で確認してください。',
+            officialUrl: 'https://www.cfa.go.jp/policies/kokoseido/sukusuku',
+        };
+        renderResult({ asOfDate: '2026-11-30', events: [babyVisit] });
+
+        const text = writtenText(cardNamed(babyVisit.displayName));
+        expect(text).toContain('2027年3月23日頃');
+        expect(text).toContain(babyVisit.guidance);
+        expect(text).not.toMatch(/(?:null|undefined|NaN|2026年|期限)/u);
+    });
+
+    it('labels a supplied deadline as a deadline without making it a reference date', () => {
+        const notice: MimamoriInariSupportEvent = {
+            ...birthRegistration,
+            id: 'synthetic_deadline',
+            baseName: '期限のある案内',
+            displayName: '期限のある案内',
+            dateKind: 'deadline',
+            referenceDate: null,
+            deadlineDate: '2026-02-15',
+            daysUntil: 12,
+            guidance: '案内を確認してください。',
+        };
+        renderResult({ events: [notice] });
+
+        const text = writtenText(cardNamed(notice.displayName));
+        expect(text).toContain('2026年2月15日');
+        expect(text).toMatch(/期限まで(?:あと)?12日/u);
+        expect(text).not.toContain('頃');
     });
 });
