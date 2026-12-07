@@ -62,6 +62,8 @@
 
 ## React画面と画像素材
 
+- 支援カードの「公式情報を確認」は、元の結果一覧を維持して別タブで開きます。
+
 - `Index.tsx` は誕生日・性別の入力、POST送信と入力破棄を、`Result.tsx` は年齢・行事propsの表示と再入力を扱います。`InariHeader.tsx`、`MilestoneCards.tsx` と機能CSSは見出し・行事カード・局所motionを担います。
 - 入力は固定POST本文で送信します。HTML formにもPOST方式と固定actionを明示し、通常のInertia送信は `preserveState: false` です。共通sessionとCSRFを維持し、`useForm` / remember / storage / queryへ生年月日・性別を保存しません。派生結果の一時的な履歴と生入力は区別します。
 - 生年月日は年・月・日の3つの選択欄を使います。初期値はサーバーが渡すJSTの `asOfDate` と女の子です。`maxAgeYears` と既存の `addYearsNoOverflow` による満年齢判定に合わせ、未来日・満年齢上限以上・実在しない日付は候補に含めません。年月の変更後も有効な値は維持し、無効になった月日だけを候補範囲内へ補正します。送信本文は従来どおり `birth_date` と `gender` だけです。
