@@ -769,6 +769,12 @@ describe('MimamoriInari Result support cards and category filters', () => {
         expect(writtenText(guidance)).toContain(healthInsurance.guidance);
         expect(writtenText(guidance)).not.toMatch(/(?:null|undefined|NaN|あと[0-9]+日|[0-9]{4}年)/u);
         expect(guidance.querySelector('a')?.getAttribute('href')).toBe(healthInsurance.officialUrl);
+        for (const card of [reference, guidance]) {
+            const link = card.querySelector('a');
+            expect(link?.target).toBe('_blank');
+            expect(link?.relList.contains('noopener')).toBe(true);
+            expect(link?.relList.contains('noreferrer')).toBe(true);
+        }
         expect(eventImage(reference, 'procedure')).not.toBeNull();
         expect(eventImage(guidance, 'procedure')).not.toBeNull();
     });

@@ -76,7 +76,14 @@ export default function SupportCard({ event }: { readonly event: MimamoriInariSu
                     </p>
                 )}
                 <p className="inari-support-guidance">{event.guidance}</p>
-                <a className="inari-support-link" href={event.officialUrl}>公式情報を確認</a>
+                <a
+                    className="inari-support-link"
+                    href={event.officialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    公式情報を確認
+                </a>
             </div>
             <EventArtwork imageKey={event.imageKey} />
         </article>
