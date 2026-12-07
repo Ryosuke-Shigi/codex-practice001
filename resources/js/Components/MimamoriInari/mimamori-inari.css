@@ -337,6 +337,7 @@
 }
 
 .inari-result-summary,
+.inari-category-filter,
 .inari-card-region {
     width: min(100%, 1050px);
     align-self: center;
@@ -362,6 +363,43 @@
     margin: 0;
     font-size: 0.95rem;
     font-weight: 700;
+}
+
+.inari-category-filter {
+    display: flex;
+    flex: none;
+    justify-content: safe center;
+    gap: 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 7px 6px;
+    scrollbar-color: #b77194 #fff1ed;
+}
+
+.inari-category-button {
+    flex: none;
+    min-height: 44px;
+    padding: 4px 12px;
+    border: 1px solid var(--inari-category-line, var(--inari-line));
+    border-radius: 999px;
+    background: var(--inari-category-paper, var(--inari-paper));
+    color: var(--inari-ink);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.inari-category-button[aria-pressed='true'] {
+    box-shadow: inset 0 0 0 2px var(--inari-category-ink, var(--inari-plum));
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.inari-category-button[data-category='celebration'] {
+    --inari-category-paper: #fce7ef;
+    --inari-category-line: #dcacc0;
+    --inari-category-ink: #702b52;
 }
 
 .inari-card-region {
@@ -504,6 +542,69 @@
     font-weight: 700;
 }
 
+.inari-category-button[data-category='procedure'],
+.inari-support-card[data-category='procedure'] {
+    --inari-category-paper: #fff3d6;
+    --inari-category-line: #dec68a;
+    --inari-category-ink: #765720;
+}
+
+.inari-category-button[data-category='health_check'],
+.inari-support-card[data-category='health_check'] {
+    --inari-category-paper: #e2effb;
+    --inari-category-line: #abcded;
+    --inari-category-ink: #355e87;
+}
+
+.inari-category-button[data-category='vaccination'],
+.inari-support-card[data-category='vaccination'] {
+    --inari-category-paper: #ede6f8;
+    --inari-category-line: #cab9e1;
+    --inari-category-ink: #655089;
+}
+
+.inari-category-button[data-category='preparation'],
+.inari-support-card[data-category='preparation'] {
+    --inari-category-paper: #e1f2e7;
+    --inari-category-line: #b4d6c0;
+    --inari-category-ink: #36664d;
+}
+
+.inari-support-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 46%);
+    border-color: var(--inari-category-line);
+    background: var(--inari-category-paper);
+}
+
+.inari-support-card .inari-card-art {
+    background: linear-gradient(155deg, var(--inari-category-paper), #fffaf2);
+}
+
+.inari-support-card .inari-countdown {
+    color: var(--inari-category-ink);
+    background: #fffaed;
+}
+
+.inari-support-category,
+.inari-support-guidance {
+    margin: 0;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.inari-support-category,
+.inari-support-link {
+    color: var(--inari-category-ink);
+    font-weight: 700;
+}
+
+.inari-support-link {
+    justify-self: start;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+}
+
 .inari-unavailable,
 .inari-empty {
     margin: 12px 0 0;
@@ -631,6 +732,10 @@
         grid-template-columns: minmax(0, 50%) minmax(0, 1fr);
         max-width: var(--inari-compact-card-width);
         margin-inline: auto;
+    }
+
+    .inari-support-card {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 44%);
     }
 
     .inari-card-art {

@@ -261,9 +261,10 @@ class MilestoneServiceTest extends TestCase
     {
         $result = $this->generate('2025-12-26', '2025-12-31');
 
+        $celebrations = array_filter($result->events->items, static fn (object $event): bool => $event instanceof MilestoneDTO);
         $this->assertSame(
             ['oshichiya@2026-01-01', 'new_year@2026-01-01', 'omiyamairi@2026-01-25'],
-            array_map(static fn (MilestoneDTO $event): string => $event->id, array_slice($result->events->items, 0, 3)),
+            array_map(static fn (MilestoneDTO $event): string => $event->id, array_slice($celebrations, 0, 3)),
         );
     }
 
@@ -435,7 +436,7 @@ class MilestoneServiceTest extends TestCase
     {
         return array_values(array_filter(
             $result->events->items,
-            static fn (MilestoneDTO $event): bool => $event->eventKey->value === $eventKey,
+            static fn (object $event): bool => $event instanceof MilestoneDTO && $event->eventKey->value === $eventKey,
         ));
     }
 

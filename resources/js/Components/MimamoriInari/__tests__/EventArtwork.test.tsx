@@ -3,12 +3,14 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { MimamoriInariEvent, MimamoriInariEventKey } from '../../../Pages/MimamoriInari/types';
+import type { MimamoriInariEvent, MimamoriInariEventKey, MimamoriInariSupportEvent } from '../../../Pages/MimamoriInari/types';
+import EventArtwork from '../EventArtwork';
 import MilestoneCards from '../MilestoneCards';
 
 const birthday: MimamoriInariEvent = {
     id: 'birthday:2026-02-03',
     eventKey: 'birthday',
+    category: 'celebration',
     baseName: 'お誕生日',
     displayName: '4さいのお誕生日',
     date: '2026-02-03',
@@ -21,6 +23,7 @@ const birthday: MimamoriInariEvent = {
 const hinamatsuri: MimamoriInariEvent = {
     id: 'hinamatsuri:2026-03-03',
     eventKey: 'hinamatsuri',
+    category: 'celebration',
     baseName: 'ひな祭り',
     displayName: '5かいめのひな祭り',
     date: '2026-03-03',
@@ -333,6 +336,45 @@ describe('milestone card artwork', () => {
         expect(Array.from(container.querySelectorAll('article .inari-countdown'), (countdown) => countdown.textContent)).toEqual([
             '今日', 'あと28日',
         ]);
+    });
+
+
+    it('requests the responsive WebP and SVG pairs for the nine support artwork keys when visible', () => {
+        const environment = mockEnvironment();
+        const keys = [
+            'procedure', 'health_check', 'vaccination', 'weaning', 'toothbrushing',
+            'nursery', 'kindergarten', 'elementary_school', 'schoolbag',
+        ] as const satisfies readonly MimamoriInariSupportEvent['imageKey'][];
+        act(() => root.render(keys.map((key) => (
+            <article key={key}><EventArtwork imageKey={key} /></article>
+        ))));
+        const cards = Array.from(container.querySelectorAll('article'));
+        expect(cards).toHaveLength(keys.length);
+
+        for (const [index, key] of keys.entries()) {
+            const card = cards[index];
+            expectMascotOnly(card);
+            environment.show(card, true);
+            const still = staticImage(card);
+            expect(still.getAttribute('src')).toBe(artworkDirectory + '/' + key + '.webp');
+            expect(still.srcset).toBe(artworkDirectory + '/' + key + '-480.webp 480w, '
+                + artworkDirectory + '/' + key + '.webp 960w');
+
+            imageEvent(still, 'load');
+            const motion = motionRequest(card);
+            const responsiveSources = motion.srcset.split(',').map((source) => {
+                const [url, width] = source.trim().split(/\s+/u);
+                return [new URL(url, document.baseURI).pathname, width];
+            });
+            expect(new URL(motion.src).pathname).toBe(artworkDirectory + '/motion/' + key + '.svg');
+            expect(responsiveSources).toEqual([
+                [artworkDirectory + '/motion/' + key + '-480.svg', '480w'],
+                [artworkDirectory + '/motion/' + key + '.svg', '960w'],
+            ]);
+
+            environment.show(card, false);
+            expectStaticOnly(card, still);
+        }
     });
 
     it('requests the responsive SVG pair for each of the 15 supported image keys', () => {

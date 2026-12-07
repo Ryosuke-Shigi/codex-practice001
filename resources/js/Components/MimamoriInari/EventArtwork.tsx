@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { MimamoriInariEventKey } from '../../Pages/MimamoriInari/types';
+import type { MimamoriInariArtworkKey } from '../../Pages/MimamoriInari/types';
 
 const artworkDirectory = '/images/mimamoriinari/events';
 // Bump this when replacing the animation at the same public asset paths.
@@ -20,18 +20,27 @@ const artworkKeys = {
     halloween: true,
     shichigosan: true,
     christmas: true,
-} satisfies Record<MimamoriInariEventKey, true>;
+    procedure: true,
+    health_check: true,
+    vaccination: true,
+    weaning: true,
+    toothbrushing: true,
+    nursery: true,
+    kindergarten: true,
+    elementary_school: true,
+    schoolbag: true,
+} satisfies Record<MimamoriInariArtworkKey, true>;
 
 const artworkSizes = '(orientation: landscape) and (max-height: 500px) 240px, (orientation: landscape) and (min-width: 1120px) 285px, (orientation: landscape) and (min-width: 900px) 25vw, (min-width: 1120px) 570px, 52vw';
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 type StillStatus = 'pending' | 'loaded' | 'error';
 
-export default function EventArtwork({ imageKey }: { readonly imageKey: MimamoriInariEventKey }) {
+export default function EventArtwork({ imageKey }: { readonly imageKey: MimamoriInariArtworkKey }) {
     const artworkKey = Object.prototype.hasOwnProperty.call(artworkKeys, imageKey) ? imageKey : undefined;
     return <ArtworkSlot key={imageKey} artworkKey={artworkKey} />;
 }
 
-function ArtworkSlot({ artworkKey }: { readonly artworkKey: MimamoriInariEventKey | undefined }) {
+function ArtworkSlot({ artworkKey }: { readonly artworkKey: MimamoriInariArtworkKey | undefined }) {
     const artRef = useRef<HTMLDivElement>(null);
     const [view, setView] = useState({ visible: false, requested: typeof IntersectionObserver !== 'function' });
     const [still, setStill] = useState<StillStatus>('pending');

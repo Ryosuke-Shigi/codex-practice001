@@ -8,10 +8,14 @@ use App\DTO\MimamoriInari\MilestoneDTO;
 use App\DTO\MimamoriInari\MilestoneInputDTO;
 use App\DTO\MimamoriInari\MilestoneListDTO;
 use App\DTO\MimamoriInari\MilestoneResultDTO;
+use App\DTO\MimamoriInari\SupportMilestoneDTO;
 use App\DTO\MimamoriInari\UnavailableEventDTO;
+use App\Enums\MimamoriInari\ArtworkKey;
 use App\Enums\MimamoriInari\CalculationType;
+use App\Enums\MimamoriInari\CardCategory;
 use App\Enums\MimamoriInari\EventType;
 use App\Enums\MimamoriInari\Gender;
+use App\Enums\MimamoriInari\SupportEventType;
 use App\Factories\MimamoriInari\MilestoneDateStrategyFactory;
 use App\Repositories\MimamoriInari\CalendarRepositoryInterface;
 use App\Strategies\MimamoriInari\MilestoneDateStrategy;
@@ -20,7 +24,7 @@ use Closure;
 use Illuminate\Contracts\Config\Repository;
 use LogicException;
 
-/** 表示期間・回数・行事の適格性を計算し、生年月日と性別を結果へ渡しません。 */
+/** 一覧の掲載期間、行事の回数、対象条件を計算します。 */
 final readonly class MilestoneService
 {
     private const TIMEZONE = 'Asia/Tokyo';
@@ -28,6 +32,7 @@ final readonly class MilestoneService
     public function __construct(
         private MilestoneDateStrategyFactory $strategies,
         private CalendarRepositoryInterface $calendarRepository,
+        private SupportScheduleCalculator $supportSchedules,
         private Repository $config,
     ) {}
 
@@ -54,11 +59,31 @@ final readonly class MilestoneService
         $events = [];
         $unavailableEvents = [];
         $lastYear = $end->subDay()->year;
+        $supportRules = $this->config->get('mimamori_inari_rules.rules');
 
         foreach ($this->config->get('mimamori_inari.events') as $key => $definition) {
+            $category = CardCategory::from($definition['category']);
+
+            if ($category !== CardCategory::Celebration) {
+                $support = $this->supportSchedules->calculate(
+                    SupportEventType::from($key),
+                    $category,
+                    $definition,
+                    $supportRules[$definition['schedule_rule']],
+                    $input,
+                    $end,
+                );
+
+                if ($support !== null) {
+                    $events[] = $support;
+                }
+
+                continue;
+            }
+
             $event = EventType::from($key);
             $calculation = CalculationType::from($definition['calculation']);
-            $imageKey = EventType::from($definition['image_key'])->value;
+            $imageKey = ArtworkKey::from($definition['image_key'])->value;
             $target = isset($definition['gender']) ? Gender::from($definition['gender']) : null;
 
             if ($target !== null && $target !== $input->gender) {
@@ -98,6 +123,7 @@ final readonly class MilestoneService
                 $events[] = new MilestoneDTO(
                     id: $event->value.'@'.$date->toDateString(),
                     eventKey: $event,
+                    category: $category,
                     baseName: $definition['name'],
                     displayName: match ($occurrence) {
                         null => $displayName,
@@ -114,7 +140,12 @@ final readonly class MilestoneService
         }
 
         // PHPの安定ソートにより同日なら設定の定義順が保たれます。
-        usort($events, static fn (MilestoneDTO $left, MilestoneDTO $right): int => $left->date <=> $right->date);
+        usort($events, static function (MilestoneDTO|SupportMilestoneDTO $left, MilestoneDTO|SupportMilestoneDTO $right): int {
+            $leftDate = $left instanceof MilestoneDTO ? $left->date : $left->sortDate;
+            $rightDate = $right instanceof MilestoneDTO ? $right->date : $right->sortDate;
+
+            return $leftDate <=> $rightDate;
+        });
 
         return new MilestoneResultDTO($asOfDate, $currentAge, new MilestoneListDTO($events), $unavailableEvents);
     }

@@ -126,11 +126,12 @@ class MimamoriInariHttpTest extends TestCase
         $this->assertContains('hinamatsuri', array_column($props['events'], 'eventKey'));
 
         $this->assertEqualsCanonicalizing(
-            ['id', 'eventKey', 'baseName', 'displayName', 'date', 'daysUntil', 'isToday', 'occurrence', 'imageKey'],
+            ['id', 'eventKey', 'category', 'baseName', 'displayName', 'date', 'daysUntil', 'isToday', 'occurrence', 'imageKey'],
             array_keys($props['events'][0]),
         );
         $response->assertJsonPath('props.events.0.id', 'oshichiya@2026-11-30')
             ->assertJsonPath('props.events.0.eventKey', 'oshichiya')
+            ->assertJsonPath('props.events.0.category', 'celebration')
             ->assertJsonPath('props.events.0.baseName', 'お七夜・命名式')
             ->assertJsonPath('props.events.0.displayName', 'おしちや・めいめいしき')
             ->assertJsonPath('props.events.0.date', '2026-11-30')
@@ -138,6 +139,14 @@ class MimamoriInariHttpTest extends TestCase
             ->assertJsonPath('props.events.0.isToday', true)
             ->assertJsonPath('props.events.0.occurrence', null)
             ->assertJsonPath('props.events.0.imageKey', 'oshichiya');
+
+        $eventsByKey = array_column($props['events'], null, 'eventKey');
+        $this->assertArrayHasKey('baby_visit', $eventsByKey);
+        $babyVisit = $eventsByKey['baby_visit'];
+        $this->assertArrayHasKey('periodStart', $babyVisit);
+        $this->assertNull($babyVisit['periodStart']);
+        $this->assertSame('2027-03-23', $babyVisit['periodEnd']);
+        $response->assertDontSee('2026-11-24');
 
         $this->assertCount(1, $props['unavailableEvents']);
         $this->assertEqualsCanonicalizing(
@@ -152,6 +161,65 @@ class MimamoriInariHttpTest extends TestCase
             ->assertSessionHas('_previous.url', $previous)
             ->assertSessionHasNoErrors();
         $this->assertNoSavedSubmission($response, ['2026-11-24', '2020-07-26', 'female']);
+    }
+
+    public function test_post_returns_support_card_props_and_fixed_official_links_without_echoing_raw_inputs(): void
+    {
+        $birthDate = '2026-01-31';
+        $gender = 'female';
+        $response = $this->post(self::PATH, ['birth_date' => $birthDate, 'gender' => $gender], self::INERTIA_HEADERS);
+        $props = $this->assertResultPage($response, '2026-11-30');
+        $events = array_column($props['events'], null, 'eventKey');
+
+        $this->assertArrayHasKey('health_insurance', $events);
+        $this->assertArrayHasKey('health_check_9_11m', $events);
+        $this->assertSame('celebration', $events['first_birthday']['category']);
+        $insurance = $events['health_insurance'];
+        $this->assertEqualsCanonicalizing(
+            ['id', 'eventKey', 'category', 'baseName', 'displayName', 'imageKey', 'dateKind', 'referenceDate',
+                'periodStart', 'periodEnd', 'deadlineDate', 'daysUntil', 'status', 'guidance', 'officialUrl'],
+            array_keys($insurance),
+        );
+        $this->assertSame('procedure', $insurance['category']);
+        $this->assertSame('guidance_only', $insurance['dateKind']);
+        $this->assertSame('needs_confirmation', $insurance['status']);
+        $this->assertSame(
+            [null, null, null, null, null],
+            [$insurance['referenceDate'], $insurance['periodStart'], $insurance['periodEnd'], $insurance['deadlineDate'], $insurance['daysUntil']],
+        );
+        $this->assertNotSame('', trim($insurance['guidance']));
+
+        $check = $events['health_check_9_11m'];
+        $this->assertSame('reference_period', $check['dateKind']);
+        $this->assertSame('2026-10-31', $check['periodStart']);
+        $this->assertSame('2027-01-30', $check['periodEnd']);
+        $this->assertNull($check['deadlineDate']);
+
+        $response->assertDontSee($birthDate)->assertDontSee($gender);
+        $this->assertNoSavedSubmission($response, [$birthDate, $gender]);
+
+        $otherBirthDate = '2026-02-01';
+        $otherGender = 'male';
+        $other = $this->post(
+            self::PATH,
+            ['birth_date' => $otherBirthDate, 'gender' => $otherGender],
+            self::INERTIA_HEADERS,
+        );
+        $otherEvents = array_column($this->assertResultPage($other, '2026-11-30')['events'], null, 'eventKey');
+        foreach ($events as $key => $event) {
+            if ($event['category'] === 'celebration') {
+                continue;
+            }
+
+            $this->assertArrayHasKey($key, $otherEvents);
+            $link = $event['officialUrl'];
+            $this->assertSame($link, $otherEvents[$key]['officialUrl'], $key);
+            $this->assertSame('https', parse_url($link, PHP_URL_SCHEME), $key);
+            $this->assertNotEmpty(parse_url($link, PHP_URL_HOST), $key);
+        }
+
+        $other->assertDontSee($otherBirthDate)->assertDontSee($otherGender);
+        $this->assertNoSavedSubmission($other, [$otherBirthDate, $otherGender]);
     }
 
     #[DataProvider('invalidSubmissions')]
