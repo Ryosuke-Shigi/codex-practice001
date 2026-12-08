@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Portfolio;
 
 use App\Actions\LinksLauncher\Queries\ShowLinksLauncherAction;
+use App\DTO\LinksLauncher\LinksLauncherReadStatus;
 use App\DTO\LinksLauncher\ShowLinksLauncherInputDTO;
+use App\DTO\PageTransition\PageTransitionDTO;
 use App\Http\Controllers\Controller;
 use App\Responders\LinksLauncher\LinksLauncherResponder;
+use App\Support\PageTransition\PageTransitionCommon;
 use App\Support\Portfolio\PortfolioLinksLauncherDefinition;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -31,6 +34,11 @@ final class PortfolioProjectEntryController extends Controller
             is_string($selectedLinkKey) && Str::isUuid($selectedLinkKey) ? $selectedLinkKey : null,
         );
 
-        return $responder($request, $action->execute($input));
+        $result = $action->execute($input);
+        if ($result->status === LinksLauncherReadStatus::Available) {
+            PageTransitionCommon::configure($request, new PageTransitionDTO(enabled: true));
+        }
+
+        return $responder($request, $result);
     }
 }

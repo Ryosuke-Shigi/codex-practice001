@@ -487,9 +487,10 @@ class MimamoriInariHttpTest extends TestCase
 
         $props = $response->json('props');
         $this->assertEqualsCanonicalizing(
-            ['errors', 'asOfDate', 'currentAge', 'events', 'unavailableEvents'],
+            ['errors', 'asOfDate', 'currentAge', 'events', 'unavailableEvents', 'pageTransition'],
             array_keys($props),
         );
+        $this->assertNull($props['pageTransition']);
         $this->assertEqualsCanonicalizing(['years', 'months'], array_keys($props['currentAge']));
         $this->assertIsInt($props['currentAge']['years']);
         $this->assertIsInt($props['currentAge']['months']);

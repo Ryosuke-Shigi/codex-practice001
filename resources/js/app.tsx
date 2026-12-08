@@ -1,10 +1,14 @@
 import './bootstrap';
 import '../css/app.css';
 
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, type ResolvedComponent } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 
+import {
+    PageTransitionProvider,
+    withPageTransitionCommitObserver,
+} from '@/Components/Common/PageTransition/PageTransition';
 import { deferProjectSelectNavigation } from '@/Components/ProjectHub/projectSelectInitialization';
 import {
     observeLinksLauncherArrivals,
@@ -16,11 +20,13 @@ const appName = import.meta.env.VITE_APP_NAME ?? 'Portfolio';
 
 createInertiaApp({
     title: (title) => (title && title !== appName ? `${title} | ${appName}` : appName),
-    resolve: (name) =>
-        resolvePageComponent(
+    resolve: async (name) => {
+        const module = await resolvePageComponent(
             `./Pages/${name}.tsx`,
-            import.meta.glob('./Pages/**/*.tsx'),
-        ),
+            import.meta.glob<{ default: ResolvedComponent }>('./Pages/**/*.tsx'),
+        );
+        return withPageTransitionCommitObserver(module.default);
+    },
     setup({ el, App, props }) {
         const stopObserving = observeLinksLauncherArrivals(({ component }) =>
             component === 'LinksLauncher/Show'
@@ -45,7 +51,11 @@ createInertiaApp({
             const stopDeferring = deferProjectSelectNavigation();
             import.meta.hot?.dispose(stopDeferring);
         }
-        createRoot(el).render(<App {...props} initialPage={initialPage} />);
+        createRoot(el).render(
+            <PageTransitionProvider root={el}>
+                <App {...props} initialPage={initialPage} />
+            </PageTransitionProvider>,
+        );
     },
     progress: {
         color: '#67e8f9',
