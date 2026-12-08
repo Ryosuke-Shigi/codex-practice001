@@ -1,4 +1,4 @@
-import type { Page, VisitOptions } from '@inertiajs/core';
+import type { Page, PendingVisit, VisitOptions } from '@inertiajs/core';
 import { router, usePage, type ResolvedComponent } from '@inertiajs/react';
 import {
     createContext,
@@ -76,14 +76,24 @@ function settingsFor(page: Page): Settings | null {
     };
 }
 
+function isSameUrl(source: string, target: string | URL): boolean {
+    const sourceUrl = new URL(source, window.location.origin);
+    const targetUrl = new URL(target, window.location.origin);
+    sourceUrl.hash = '';
+    targetUrl.hash = '';
+    return sourceUrl.href === targetUrl.href;
+}
+
 /** 背景更新と別画面への遷移を区別します。対象visitの成功判定はPage参照の一致で行います。 */
 function isSameScreen(source: Page | null, page: Page): boolean {
-    if (source === null || source.component !== page.component) return false;
-    const sourceUrl = new URL(source.url, window.location.origin);
-    const pageUrl = new URL(page.url, window.location.origin);
-    sourceUrl.hash = '';
-    pageUrl.hash = '';
-    return sourceUrl.href === pageUrl.href;
+    return source !== null && source.component === page.component && isSameUrl(source.url, page.url);
+}
+
+function isCompetingForegroundVisit(visit: PendingVisit, operation: Operation | null, page: Page | null): boolean {
+    if (visit.async || visit.prefetch || (operation && visit.headers[visitHeader] === operation.id)) return false;
+
+    const partial = visit.method === 'get' && (visit.only.length > 0 || visit.except.length > 0 || visit.reset.length > 0);
+    return !partial || page === null || !isSameUrl(page.url, visit.url);
 }
 
 /** 共通Provider外の画面でも通常のInertia遷移を利用できます。 */
@@ -440,13 +450,26 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
     }, [dispatch, reducedMotion, release]);
 
     useEffect(() => {
-        const stopVisit = router.on('start', ({ detail: { visit } }) => {
-            if (visit.async || visit.prefetch) return;
+        const stopBeforeVisit = router.on('before', (event) => {
+            const { visit } = event.detail;
             const operation = active.current;
-            if (operation === null || visit.headers[visitHeader] !== operation.id) {
-                arrivalFocusPage.current = null;
-                if (operation) interrupt(operation);
-            }
+            const focusPage = arrivalFocusPage.current;
+            if (operation === null && focusPage === null) return;
+            if (!isCompetingForegroundVisit(visit, operation, operation?.sourcePage ?? committed.current)) return;
+
+            // Inertia 2.3.21はキャッシュ済み応答を採用するvisitでstart通知を発行しません。
+            // beforeの全listenerが返った後に拒否の有無を確定し、捕捉した予約だけを中断します。
+            queueMicrotask(() => {
+                if (event.defaultPrevented) return;
+                if (arrivalFocusPage.current === focusPage) arrivalFocusPage.current = null;
+                if (operation !== null && active.current === operation) interrupt(operation);
+            });
+        });
+        const stopVisit = router.on('start', ({ detail: { visit } }) => {
+            const operation = active.current;
+            if (!isCompetingForegroundVisit(visit, operation, operation?.sourcePage ?? committed.current)) return;
+            arrivalFocusPage.current = null;
+            if (operation) interrupt(operation);
         });
         const onPopstate = () => {
             arrivalFocusPage.current = null;
@@ -459,6 +482,7 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
         window.addEventListener('popstate', onPopstate, true);
         window.addEventListener('pagehide', onPageHide);
         return () => {
+            stopBeforeVisit();
             stopVisit();
             window.removeEventListener('popstate', onPopstate, true);
             window.removeEventListener('pagehide', onPageHide);

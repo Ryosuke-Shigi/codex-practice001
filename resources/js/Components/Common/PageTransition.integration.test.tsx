@@ -200,10 +200,67 @@ it('recovers from a rejected visit, dispatches once on reduced motion, and waits
         expect(requests).toEqual([cachedUrl]);
         expect(observedPhases).not.toContain('out');
         expect(release).toHaveBeenCalledTimes(1);
-        observer.disconnect();
-        await act(async () => { router.visit(sourceUrl); });
-        await waitFor(() => expect(host.querySelector('#open-destination')).not.toBeNull());
+        // 別画面からAをprefetchし、通常visitでAへ到着しても複数回利用できるcacheを保持する。
+        await act(async () => { router.prefetch(sourceUrl, {}, { cacheFor: 30000 }); });
+        await waitFor(() => {
+            expect(router.getPrefetching(sourceUrl)).toBeNull();
+            expect(router.getCached(sourceUrl)).toBeTruthy();
+        });
         expect(requests).toEqual([cachedUrl, sourceUrl]);
+        const enterSource = vi.fn();
+        await act(async () => { router.visit(sourceUrl, { onSuccess: enterSource }); });
+        await waitFor(() => {
+            expect(host.querySelector('#open-destination')).not.toBeNull();
+            expect(enterSource).toHaveBeenCalledTimes(1);
+        });
+        expect(router.getCached(sourceUrl)).toBeTruthy();
+        expect(requests).toEqual([cachedUrl, sourceUrl]);
+
+        // 同一URL・Componentでも、cacheを使うforeground再訪は背景partial reloadと異なる。
+        observedPhases.length = 0;
+        const sourceButton = host.querySelector('#open-destination');
+        const revisitSource = vi.fn();
+        const beforeRevisit = vi.fn();
+        await act(async () => { clickOpen(); });
+        expect(phase()).toBe('in');
+        const cachedSource = router.getCached(sourceUrl);
+        expect(cachedSource).toBeTruthy();
+
+        // Providerより後に登録したglobal beforeで再訪が拒否された場合は、元のB予約を維持する。
+        const rejectedRevisit = vi.fn();
+        const stopLateVeto = router.on('before', ({ detail: { visit } }) => {
+            if (visit.url.pathname === sourceUrl) return false;
+        });
+        try {
+            await act(async () => { router.visit(sourceUrl, { onSuccess: rejectedRevisit }); });
+            expect(phase()).toBe('in');
+            expect(release).toHaveBeenCalledTimes(1);
+            expect(rejectedRevisit).not.toHaveBeenCalled();
+            expect(router.getCached(sourceUrl)).toBe(cachedSource);
+            expect(host.querySelector('#open-destination')).toBe(sourceButton);
+            expect(requests).toEqual([cachedUrl, sourceUrl]);
+        } finally {
+            stopLateVeto();
+        }
+
+        await act(async () => {
+            router.visit(sourceUrl, { onBeforeUpdate: beforeRevisit, onSuccess: revisitSource });
+        });
+        await waitFor(() => {
+            expect(revisitSource).toHaveBeenCalledTimes(1);
+            expect(beforeRevisit).toHaveBeenCalledTimes(1);
+            expect(host.querySelector('#open-destination')).not.toBeNull();
+            expect(host.querySelector('#open-destination')).not.toBe(sourceButton);
+            expect(phase()).toBeNull();
+        });
+        expect(revisitSource.mock.calls[0][0]).toMatchObject({ component: 'Source', url: sourceUrl });
+        await act(async () => { await new Promise((resolve) => setTimeout(resolve, 500)); });
+        expect(requests).toEqual([cachedUrl, sourceUrl]);
+        expect(observedPhases).not.toContain('out');
+        expect(release).toHaveBeenCalledTimes(2);
+
+        observer.disconnect();
+        router.flush(sourceUrl);
         requests.length = 0;
         release.mockClear();
 
