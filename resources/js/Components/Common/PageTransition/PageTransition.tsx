@@ -46,7 +46,7 @@ type Operation = {
 };
 
 type TransitionContext = {
-    start: (settings: Settings, animate: boolean, ...args: Parameters<Visit>) => boolean;
+    start: (settings: Settings, ...args: Parameters<Visit>) => boolean;
     observe: (page: Page) => void;
     inProgress: boolean;
 };
@@ -74,6 +74,16 @@ function settingsFor(page: Page): Settings | null {
         color: settings.color,
         image: typeof settings.image === 'string' ? settings.image : null,
     };
+}
+
+/** 背景更新と別画面への遷移を区別します。対象visitの成功判定はPage参照の一致で行います。 */
+function isSameScreen(source: Page | null, page: Page): boolean {
+    if (source === null || source.component !== page.component) return false;
+    const sourceUrl = new URL(source.url, window.location.origin);
+    const pageUrl = new URL(page.url, window.location.origin);
+    sourceUrl.hash = '';
+    pageUrl.hash = '';
+    return sourceUrl.href === pageUrl.href;
 }
 
 /** 共通Provider外の画面でも通常のInertia遷移を利用できます。 */
@@ -126,10 +136,10 @@ export function usePageTransition() {
     const shouldAnimate = context !== null && enabled && !reducedMotion;
 
     const visit: Visit = (href, options, release) => {
-        if (context === null || settings === null) {
+        if (context === null || settings === null || reducedMotion) {
             return visitNormally(href, options, release, context !== null);
         }
-        return context.start(settings, shouldAnimate, href, options, release);
+        return context.start(settings, href, options, release);
     };
 
     return { enabled, shouldAnimate, visit, inProgress: context?.inProgress ?? false };
@@ -238,6 +248,7 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
     const reducedMotion = usePrefersReducedMotion();
     const active = useRef<Operation | null>(null);
     const committed = useRef<Page | null>(null);
+    const arrivalFocusPage = useRef<Page | null>(null);
     const [layer, setLayer] = useState<Layer | null>(null);
 
     const release = useCallback((operation: Operation, restoreFocus = false) => {
@@ -344,16 +355,23 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
 
     const observe = useCallback((page: Page) => {
         committed.current = page;
+        if (arrivalFocusPage.current !== page) arrivalFocusPage.current = null;
         const operation = active.current;
         if (operation === null) return;
-        if (page === operation.expectedPage) beginOut(operation);
-        // 別の同期遷移・履歴操作は各通知で中断します。対象応答の成功前に
-        // 背景更新が元画面へ届いても、保持中の設定・操作は更新しません。
-        else if (operation.successPage !== null) interrupt(operation);
+        if (page === operation.expectedPage) {
+            beginOut(operation);
+        } else if (operation.successPage !== null || !isSameScreen(operation.sourcePage, page)) {
+            // Prefetch再利用ではstart通知が来ないため、別画面のcommitでも予約を破棄します。
+            interrupt(operation);
+        } else {
+            // 同一画面の背景更新後も失敗時のfocus復帰を可能にします。遷移設定は保持します。
+            operation.sourcePage = page;
+        }
     }, [beginOut, interrupt]);
 
-    const start = useCallback<TransitionContext['start']>((settings, animate, href, options = {}, done = () => undefined) => {
+    const start = useCallback<TransitionContext['start']>((settings, href, options = {}, done = () => undefined) => {
         if (active.current !== null) return false;
+        arrivalFocusPage.current = null;
         const operation: Operation = {
             id: String(++visitSequence),
             href,
@@ -362,17 +380,16 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
             sourcePage: committed.current,
             sourceFocus: document.activeElement instanceof HTMLElement ? document.activeElement : null,
             settings,
-            animate,
+            animate: true,
             dispatched: false,
             expectedPage: null,
             successPage: null,
-            phase: animate ? 'in' : 'waiting',
+            phase: 'in',
         };
         active.current = operation;
-        if (animate) showPhase(operation, 'in');
-        else dispatch(operation);
+        showPhase(operation, 'in');
         return true;
-    }, [dispatch, showPhase]);
+    }, [showPhase]);
 
     const inProgress = layer !== null;
     const context = useMemo(() => ({ start, observe, inProgress }), [start, observe, inProgress]);
@@ -380,9 +397,28 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
     const animationComplete = useCallback((painted: Layer) => {
         const operation = active.current;
         if (operation === null || operation.id !== painted.id || operation.phase !== painted.phase) return;
-        if (painted.phase === 'in') showPhase(operation, 'waiting');
-        else if (painted.phase === 'out') release(operation);
+        if (painted.phase === 'in') {
+            showPhase(operation, 'waiting');
+        } else if (painted.phase === 'out') {
+            if (operation.expectedPage !== null && operation.expectedPage === operation.successPage
+                && operation.expectedPage === committed.current) {
+                arrivalFocusPage.current = operation.expectedPage;
+            }
+            release(operation);
+        }
     }, [release, showPhase]);
+
+    // 正常なOUT完了時だけ到着先が指定したfocus先へ移動します。レイヤー解除の
+    // DOM反映後に一度処理し、別visitや通常の直開き・履歴復元へ持ち越しません。
+    useLayoutEffect(() => {
+        if (layer !== null) return;
+        const page = arrivalFocusPage.current;
+        arrivalFocusPage.current = null;
+        if (page !== null && page === committed.current && active.current === null) {
+            appRoot?.querySelector<HTMLElement>('[data-page-transition-arrival-focus]')
+                ?.focus({ preventScroll: true });
+        }
+    }, [appRoot, layer]);
 
     // 不透明なwaiting状態のDOM反映後に対象GETを送ります。
     useLayoutEffect(() => {
@@ -405,15 +441,19 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
 
     useEffect(() => {
         const stopVisit = router.on('start', ({ detail: { visit } }) => {
+            if (visit.async || visit.prefetch) return;
             const operation = active.current;
-            if (operation && !visit.async && !visit.prefetch && visit.headers[visitHeader] !== operation.id) {
-                interrupt(operation);
+            if (operation === null || visit.headers[visitHeader] !== operation.id) {
+                arrivalFocusPage.current = null;
+                if (operation) interrupt(operation);
             }
         });
         const onPopstate = () => {
+            arrivalFocusPage.current = null;
             if (active.current) interrupt(active.current);
         };
         const onPageHide = () => {
+            arrivalFocusPage.current = null;
             if (active.current) release(active.current);
         };
         window.addEventListener('popstate', onPopstate, true);

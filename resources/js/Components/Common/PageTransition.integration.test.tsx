@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import type { Page } from '@inertiajs/core';
-import { createInertiaApp, router } from '@inertiajs/react';
+import { createInertiaApp, router, usePage } from '@inertiajs/react';
 import axios, { AxiosHeaders } from 'axios';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -15,6 +15,7 @@ import {
 
 const sourceUrl = '/portfolio/links-launcher';
 const destinationUrl = '/destination';
+const cachedUrl = '/cached';
 const transition = { enabled: true, in_pattern: 1, out_pattern: 1, color: '#172b3a', image: null };
 
 function page(component: string, url: string, settings: typeof transition | null): Page {
@@ -49,7 +50,8 @@ it('recovers from a rejected visit, dispatches once on reduced motion, and waits
     const requests: string[] = [];
     const release = vi.fn();
     let root: Root | undefined;
-    let reduced = false;
+    let reduced = true;
+    let backgroundRevision = 0;
     let resolveDestination: (() => void) | undefined;
     const mediaListeners = new Set<() => void>();
     const cleanups: Array<() => void> = [];
@@ -61,7 +63,12 @@ it('recovers from a rejected visit, dispatches once on reduced motion, and waits
 
     function Source() {
         const transition = usePageTransition();
-        return <button id="open-destination" onClick={() => transition.visit(destinationUrl, {}, release)}>open</button>;
+        const { backgroundRevision } = usePage().props;
+        return <>
+            <button id="open-destination" onClick={() => transition.visit(destinationUrl, {}, release)}>open</button>
+            <button id="open-cached" onClick={() => transition.visit(cachedUrl)}>other</button>
+            <output id="background-revision">{String(backgroundRevision ?? 0)}</output>
+        </>;
     }
 
     function Destination() {
@@ -74,11 +81,14 @@ it('recovers from a rejected visit, dispatches once on reduced motion, and waits
     const pages = {
         Source: withPageTransitionCommitObserver(Source),
         Destination: withPageTransitionCommitObserver(Destination),
+        Cached: withPageTransitionCommitObserver(() => <main id="cached">cached</main>),
     };
 
     axios.defaults.adapter = async (config) => {
         const url = new URL(String(config.url));
-        const responsePage = url.pathname === destinationUrl ? destination : url.pathname === sourceUrl ? source : undefined;
+        const responsePage = url.pathname === destinationUrl ? destination
+            : url.pathname === sourceUrl ? { ...source, props: { ...source.props, backgroundRevision } }
+                : url.pathname === cachedUrl ? page('Cached', cachedUrl, null) : undefined;
         if (!responsePage || config.method !== 'get' || url.origin !== window.location.origin) {
             throw new Error('Unexpected request: ' + config.url);
         }
@@ -144,6 +154,59 @@ it('recovers from a rejected visit, dispatches once on reduced motion, and waits
         });
         await waitFor(() => expect(initialized).toBe(true));
 
+        // 起動時からreduceがONなら、Providerの演出用予約を獲得せず通常visitを実行する。
+        await act(async () => { clickOpen(); });
+        await waitFor(() => expect(requests).toEqual([destinationUrl]));
+        expect(phase()).toBeNull();
+        await act(async () => { host.querySelector<HTMLButtonElement>('#open-cached')!.click(); });
+        await waitFor(() => expect(host.querySelector('#cached')).not.toBeNull());
+        expect(requests).toEqual([destinationUrl, cachedUrl]);
+        expect(phase()).toBeNull();
+        await act(async () => { resolveDestination?.(); resolveDestination = undefined; });
+        await waitFor(() => expect(release).toHaveBeenCalledTimes(1));
+        await act(async () => { setReduced(false); router.visit(sourceUrl); });
+        await waitFor(() => expect(host.querySelector('#open-destination')).not.toBeNull());
+
+        // 実prefetch済みの別visitはstartを再発行せずにcommitされる。
+        requests.length = 0;
+        release.mockClear();
+        await act(async () => { router.prefetch(cachedUrl); });
+        await waitFor(() => expect(router.getCached(cachedUrl)).toBeTruthy());
+        expect(requests).toEqual([cachedUrl]);
+        const observedPhases: Array<string | null> = [];
+        const observer = new MutationObserver((records) => {
+            for (const record of records) {
+                if (record.type === 'attributes' && record.target instanceof HTMLElement) {
+                    observedPhases.push(record.oldValue, record.target.getAttribute('data-page-transition-phase'));
+                }
+                for (const node of record.addedNodes) {
+                    if (node instanceof HTMLElement && node.hasAttribute('data-page-transition-phase')) {
+                        observedPhases.push(node.getAttribute('data-page-transition-phase'));
+                    }
+                }
+            }
+        });
+        observer.observe(document.body, {
+            subtree: true, childList: true, attributes: true, attributeFilter: ['data-page-transition-phase'], attributeOldValue: true,
+        });
+        cleanups.push(() => observer.disconnect());
+
+        await act(async () => { clickOpen(); });
+        expect(phase()).toBe('in');
+        await act(async () => { router.visit(cachedUrl); });
+        await waitFor(() => expect(host.querySelector('#cached')).not.toBeNull());
+        await waitFor(() => expect(phase()).toBeNull());
+        await act(async () => { await new Promise((resolve) => setTimeout(resolve, 500)); });
+        expect(requests).toEqual([cachedUrl]);
+        expect(observedPhases).not.toContain('out');
+        expect(release).toHaveBeenCalledTimes(1);
+        observer.disconnect();
+        await act(async () => { router.visit(sourceUrl); });
+        await waitFor(() => expect(host.querySelector('#open-destination')).not.toBeNull());
+        expect(requests).toEqual([cachedUrl, sourceUrl]);
+        requests.length = 0;
+        release.mockClear();
+
         const stopVeto = router.on('before', ({ detail: { visit } }) => {
             if (visit.url.pathname === destinationUrl) return false;
         });
@@ -181,6 +244,14 @@ it('recovers from a rejected visit, dispatches once on reduced motion, and waits
         expect(host.querySelector('#destination')).toBeNull();
         expect(release).toHaveBeenCalledTimes(2);
 
+        // 元画面の同一URL/Componentへの背景更新は、対象操作の待機と元設定を維持する。
+        backgroundRevision = 1;
+        await act(async () => { router.reload({ only: ['backgroundRevision'] }); });
+        await waitFor(() => expect(host.querySelector('#background-revision')?.textContent).toBe('1'));
+        expect(phase()).toBe('waiting');
+        expect(release).toHaveBeenCalledTimes(2);
+        expect(requests).toEqual([destinationUrl, sourceUrl, destinationUrl, sourceUrl]);
+
         await finishDestination();
         await waitFor(() => expect(phase()).toBe('out'));
         expect(host.querySelector('#destination')).not.toBeNull();
@@ -189,7 +260,7 @@ it('recovers from a rejected visit, dispatches once on reduced motion, and waits
             expect(phase()).toBeNull();
             expect(release).toHaveBeenCalledTimes(3);
         });
-        expect(requests).toEqual([destinationUrl, sourceUrl, destinationUrl]);
+        expect(requests).toEqual([destinationUrl, sourceUrl, destinationUrl, sourceUrl]);
     } finally {
         await act(async () => { root?.unmount(); });
         cleanups.reverse().forEach((cleanup) => cleanup());
@@ -203,4 +274,3 @@ it('recovers from a rejected visit, dispatches once on reduced motion, and waits
         window.history.replaceState(null, '', '/');
     }
 }, 30000);
-

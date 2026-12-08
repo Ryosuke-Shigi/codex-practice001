@@ -125,4 +125,3 @@ class PageTransitionPropsTest extends TestCase
             ->etc());
     }
 }
-

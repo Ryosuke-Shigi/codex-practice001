@@ -57,4 +57,3 @@ class PageTransitionResponderTest extends TestCase
         )));
     }
 }
-

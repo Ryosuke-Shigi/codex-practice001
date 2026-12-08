@@ -12,8 +12,20 @@ import {
     withPageTransitionCommitObserver,
 } from '@/Components/Common/PageTransition/PageTransition';
 import Show from '@/Pages/LinksLauncher/Show';
+import Welcome from '@/Pages/Welcome';
 
 import type { LinksLauncherLink, LinksLauncherPageProps } from './types';
+
+vi.mock('@/Components/Effects/AquaParticlesBackground', () => ({ default: () => null }));
+vi.mock('@/Components/Effects/EffectPatternSelector', () => ({ default: () => null }));
+vi.mock('@/Components/Effects/EffectLayer', () => ({
+    default: () => null,
+    defaultEffectName: 'water',
+    effectLabels: { water: 'Water' },
+    readPreferredEffectName: () => 'water',
+    resolveEffectName: () => 'water',
+    storePreferredEffectName: () => undefined,
+}));
 
 const portfolioKey = 'a93e9333-f36b-4cb8-8b4d-9cbbb1a44973';
 const portfolioUrl = '/portfolio/links-launcher';
@@ -91,16 +103,26 @@ it('blocks launcher selection while TOP is waiting and recovers an OFF launcher 
     const originalAdapter = axios.defaults.adapter;
     const requests: string[] = [];
     let resolveTop: (() => void) | undefined;
+    let resolveSecond: (() => void) | undefined;
+    let holdSecond = false;
+    let reduced = false;
+    const mediaListeners = new Set<() => void>();
+    function setReduced(value: boolean) {
+        reduced = value;
+        for (const listener of mediaListeners) listener();
+    }
     let root: Root | undefined;
     let stopVeto: (() => void) | undefined;
 
     const pages = {
         'LinksLauncher/Show': withPageTransitionCommitObserver(Show),
+        Welcome: withPageTransitionCommitObserver(Welcome),
         Target: withPageTransitionCommitObserver(() => <main id="target">target</main>),
     };
     const responses = new Map([
+        [portfolioUrl, launcher(portfolioUrl, true)],
         [genericUrl, launcher(genericUrl, false)],
-        [topUrl, page('Target', topUrl)],
+        [topUrl, page('Welcome', topUrl)],
         [secondUrl, page('Target', secondUrl)],
     ]);
 
@@ -114,6 +136,9 @@ it('blocks launcher selection while TOP is waiting and recovers an OFF launcher 
         if (url.pathname === topUrl) {
             await new Promise<void>((resolve) => { resolveTop = resolve; });
         }
+        if (url.pathname === secondUrl && holdSecond) {
+            await new Promise<void>((resolve) => { resolveSecond = resolve; });
+        }
         return {
             config,
             data: JSON.stringify(response),
@@ -126,11 +151,11 @@ it('blocks launcher selection while TOP is waiting and recovers an OFF launcher 
 
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     vi.stubGlobal('matchMedia', vi.fn(() => ({
-        matches: false,
-        addEventListener: () => undefined,
-        removeEventListener: () => undefined,
-        addListener: () => undefined,
-        removeListener: () => undefined,
+        get matches() { return reduced; },
+        addEventListener: (_type: string, listener: () => void) => mediaListeners.add(listener),
+        removeEventListener: (_type: string, listener: () => void) => mediaListeners.delete(listener),
+        addListener: (listener: () => void) => mediaListeners.add(listener),
+        removeListener: (listener: () => void) => mediaListeners.delete(listener),
     })));
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     const nativePush = window.history.pushState.bind(window.history);
@@ -148,6 +173,21 @@ it('blocks launcher selection while TOP is waiting and recovers an OFF launcher 
     async function click(element: HTMLElement | null) {
         expect(element).not.toBeNull();
         await act(async () => { element!.click(); });
+    }
+
+    function startLink() {
+        return Array.from(host.querySelectorAll<HTMLAnchorElement>('a')).find((anchor) => anchor.textContent?.trim() === 'START');
+    }
+
+    async function pressEnter(element: HTMLAnchorElement | null) {
+        expect(element).not.toBeNull();
+        await act(async () => {
+            element!.focus();
+            const activate = element!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+            // jsdomはanchorの既定clickを発行しないため、未キャンセルのEnterだけ補います。
+            if (activate) element!.click();
+            element!.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true, cancelable: true }));
+        });
     }
 
     async function selectSingleView() {
@@ -174,7 +214,7 @@ it('blocks launcher selection while TOP is waiting and recovers an OFF launcher 
         const startingUrl = window.location.href;
         expect(button('最初の作品')).not.toBeNull();
 
-        await click(host.querySelector<HTMLAnchorElement>('a.links-launcher-top'));
+        await pressEnter(host.querySelector<HTMLAnchorElement>('a.links-launcher-top'));
         await waitFor(() => {
             expect(phase()).toBe('waiting');
             expect(requests).toEqual([topUrl]);
@@ -204,8 +244,13 @@ it('blocks launcher selection while TOP is waiting and recovers an OFF launcher 
 
         await act(async () => { resolveTop?.(); resolveTop = undefined; });
         await waitFor(() => {
-            expect(host.querySelector('#target')).not.toBeNull();
+            expect(startLink()).toBeInstanceOf(HTMLAnchorElement);
+            expect(phase()).toBe('out');
+        });
+        expect(document.activeElement).not.toBe(startLink());
+        await waitFor(() => {
             expect(phase()).toBeNull();
+            expect(document.activeElement).toBe(startLink());
         });
 
         await act(async () => { router.visit(genericUrl); });
@@ -242,12 +287,57 @@ it('blocks launcher selection while TOP is waiting and recovers an OFF launcher 
         });
         expect(phase()).toBeNull();
         expect(requests).toEqual([topUrl, genericUrl, secondUrl]);
+
+        // ONのPortfolioでも遷移前からreduceなら通常visit。Launcher自身の重複防止・拒否復帰は維持する。
+        await act(async () => { setReduced(true); router.visit(portfolioUrl); });
+        await waitFor(() => {
+            expect(window.location.pathname).toBe(portfolioUrl);
+            expect(button('表示方式を切り替える')).not.toBeNull();
+        });
+        await selectSingleView();
+        stopVeto = router.on('before', ({ detail: { visit } }) => {
+            if (visit.url.pathname === firstUrl) return false;
+        });
+        await click(button('最初の作品'));
+        expect(phase()).toBeNull();
+        expect(requests).toEqual([topUrl, genericUrl, secondUrl, portfolioUrl]);
+        await waitFor(() => expect(button('最初の作品')?.getAttribute('aria-disabled')).toBe('false'));
+        stopVeto();
+        stopVeto = undefined;
+        await click(button('次のリンク'));
+        await waitFor(() => expect(button('次の作品')).not.toBeNull());
+        holdSecond = true;
+        await act(async () => {
+            button('次の作品')!.click();
+            button('次の作品')!.click();
+        });
+        await waitFor(() => expect(resolveSecond).toBeTypeOf('function'));
+        expect(phase()).toBeNull();
+        expect(requests).toEqual([topUrl, genericUrl, secondUrl, portfolioUrl, secondUrl]);
+        await act(async () => { resolveSecond?.(); resolveSecond = undefined; });
+        await waitFor(() => expect(host.querySelector('#target')).not.toBeNull());
+
+        // 通常visitのTOPとその履歴復元には、演出完了専用のfocus移動を適用しない。
+        await act(async () => { setReduced(false); router.visit(topUrl); });
+        await waitFor(() => expect(resolveTop).toBeTypeOf('function'));
+        await act(async () => { resolveTop?.(); resolveTop = undefined; });
+        await waitFor(() => expect(startLink()).toBeInstanceOf(HTMLAnchorElement));
+        expect(phase()).toBeNull();
+        expect(document.activeElement).not.toBe(startLink());
+        await act(async () => { window.history.back(); });
+        await waitFor(() => expect(host.querySelector('#target')).not.toBeNull());
+        await act(async () => { window.history.forward(); });
+        await waitFor(() => expect(startLink()).toBeInstanceOf(HTMLAnchorElement));
+        expect(phase()).toBeNull();
+        expect(document.activeElement).not.toBe(startLink());
+        expect(requests).toEqual([topUrl, genericUrl, secondUrl, portfolioUrl, secondUrl, topUrl]);
     } finally {
         stopVeto?.();
         await act(async () => { root?.unmount(); });
         for (const [type, listener, options] of windowAdds.mock.calls) window.removeEventListener(type, listener, options);
         for (const [type, listener, options] of documentAdds.mock.calls) document.removeEventListener(type, listener, options);
         resolveTop?.();
+        resolveSecond?.();
         host.remove();
         axios.defaults.adapter = originalAdapter;
         vi.restoreAllMocks();
@@ -255,4 +345,3 @@ it('blocks launcher selection while TOP is waiting and recovers an OFF launcher 
         window.history.replaceState(null, '', '/');
     }
 }, 30000);
-
