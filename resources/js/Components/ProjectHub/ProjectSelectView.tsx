@@ -8,6 +8,7 @@ import {
     type RefObject,
 } from 'react';
 
+import { usePageTransitionInProgress } from '@/Components/Common/PageTransition/PageTransition';
 import AquaParticlesBackground from '@/Components/Effects/AquaParticlesBackground';
 
 import './projectHub.css';
@@ -34,15 +35,16 @@ export default function ProjectSelectView({ project }: { project: StagedProject 
     const firstStageActionRef = useRef<HTMLButtonElement>(null);
     const navigatingRef = useRef(false);
     const [isNavigating, setIsNavigating] = useState(false);
+    const transitionInProgress = usePageTransitionInProgress();
     const stages = sortStagesForProjectSelect(project.stages);
     const ProjectIcon = resolveProjectIcon(project.iconKey);
     const screen = isNavigating ? 'stage-navigating' : 'stage-select';
 
     useEffect(() => {
-        if (!isNavigating) {
+        if (!isNavigating && !transitionInProgress) {
             firstStageActionRef.current?.focus();
         }
-    }, [isNavigating]);
+    }, [isNavigating, transitionInProgress]);
 
     function visitStage(href: string) {
         if (navigatingRef.current) {

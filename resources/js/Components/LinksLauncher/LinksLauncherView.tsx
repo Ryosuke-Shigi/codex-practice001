@@ -10,6 +10,7 @@ import {
     type CSSProperties,
 } from 'react';
 
+import { usePageTransition } from '@/Components/Common/PageTransition/PageTransition';
 import usePrefersReducedMotion from '@/Hooks/usePrefersReducedMotion';
 import useSwipeNavigation from '@/Hooks/useSwipeNavigation';
 
@@ -41,6 +42,12 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
         canSwitch, isNavigating, next, openSelected, previous, select, selectByKey, selected, selectedIndex, showHistoryBack,
     } = useLinksLauncherNavigation(props);
     const reducedMotion = usePrefersReducedMotion();
+    const transition = usePageTransition();
+    const navigationBlocked = isNavigating || transition.inProgress;
+    const navigationBlockedRef = useRef(navigationBlocked);
+    useLayoutEffect(() => {
+        navigationBlockedRef.current = navigationBlocked;
+    }, [navigationBlocked]);
     const selectionButton = useRef<HTMLButtonElement>(null);
     const rotationIntent = useRef<RotationIntent | null>(null);
     const modeStatusId = useId();
@@ -54,16 +61,17 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
     const selectedKey = selected?.linkKey;
     const selectRelative = useCallback((direction: LinksLauncherDirection) => {
         const target = direction === -1 ? previous : next;
-        if (selectedKey === undefined || target === null || isNavigating) {
+        if (selectedKey === undefined || target === null || navigationBlockedRef.current) {
             return;
         }
 
         rotationIntent.current = { launcherKey, fromKey: selectedKey, toKey: target.linkKey, direction };
         select(direction);
-    }, [isNavigating, launcherKey, next, previous, select, selectedKey]);
+    }, [launcherKey, next, previous, select, selectedKey]);
     const selectPrevious = useCallback(() => selectRelative(-1), [selectRelative]);
     const selectNext = useCallback(() => selectRelative(1), [selectRelative]);
     const selectDirectly = useCallback((linkKey: string) => {
+        if (navigationBlockedRef.current) return;
         rotationIntent.current = null;
         selectByKey(linkKey);
     }, [selectByKey]);
@@ -79,22 +87,22 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
     useSwipeNavigation({
         onSwipeLeft: selectNext,
         onSwipeRight: selectPrevious,
-        disabled: !canSwitch || isNavigating,
+        disabled: !canSwitch || navigationBlocked,
     });
 
     useLayoutEffect(() => {
-        if (selectedKey !== undefined) {
+        if (!transition.inProgress && selectedKey !== undefined) {
             selectionButton.current?.focus({ preventScroll: true });
         }
-    }, [launcherKey, selectedKey]);
+    }, [launcherKey, selectedKey, transition.inProgress]);
 
     useEffect(() => {
-        if (!canSwitch) {
+        if (!canSwitch || navigationBlocked) {
             return;
         }
 
         const onArrow = (event: KeyboardEvent) => {
-            if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey
+            if (navigationBlockedRef.current || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey
                 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) {
                 return;
             }
@@ -111,7 +119,7 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
 
         window.addEventListener('keydown', onArrow);
         return () => window.removeEventListener('keydown', onArrow);
-    }, [canSwitch, selectRelative]);
+    }, [canSwitch, navigationBlocked, selectRelative]);
 
     const display = selected?.displayValues;
     const theme = {
@@ -125,9 +133,25 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
             {display && <LinksLauncherBackground display={display} reducedMotion={reducedMotion} />}
 
             <header className="links-launcher-header">
-                <Link className="links-launcher-top" href={props.navigation.topUrl}>
-                    TOPへ
-                </Link>
+                {transition.shouldAnimate ? (
+                    <a
+                        className="links-launcher-top"
+                        href={props.navigation.topUrl}
+                        onClick={(event) => {
+                            if (event.defaultPrevented || event.button !== 0 || event.altKey
+                                || event.ctrlKey || event.metaKey || event.shiftKey
+                                || event.currentTarget.origin !== window.location.origin) return;
+                            event.preventDefault();
+                            transition.visit(props.navigation.topUrl);
+                        }}
+                    >
+                        TOPへ
+                    </a>
+                ) : (
+                    <Link className="links-launcher-top" href={props.navigation.topUrl}>
+                        TOPへ
+                    </Link>
+                )}
                 {showHistoryBack && (
                     <button
                         className="links-launcher-back"
@@ -166,7 +190,7 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
                         previous={previous}
                         next={next}
                         reducedMotion={reducedMotion}
-                        isNavigating={isNavigating}
+                        isNavigating={navigationBlocked}
                         selectionButton={selectionButton}
                         selectPrevious={selectPrevious}
                         selectNext={selectNext}

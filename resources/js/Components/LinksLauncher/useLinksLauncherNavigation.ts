@@ -2,6 +2,7 @@ import { router, usePage } from '@inertiajs/react';
 import { AxiosHeaders } from 'axios';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { usePageTransition } from '@/Components/Common/PageTransition/PageTransition';
 import useLinksLauncherHistory, {
     canonicalLauncherHistoryUrl,
     readLinksLauncherArrival,
@@ -37,17 +38,25 @@ export default function useLinksLauncherNavigation({
     navigation: { topUrl },
 }: LinksLauncherPageProps) {
     const page = usePage();
+    const transition = usePageTransition();
     const showHistoryBack = useLinksLauncherHistory(topUrl);
     const [selection, setSelection] = useState<Selection | null>(null);
     const [isNavigating, setIsNavigating] = useState(false);
     const navigating = useRef(false);
+    const mounted = useRef(true);
     const stopInvalidListener = useRef<(() => void) | null>(null);
     const clearInvalidListener = useCallback(() => {
         stopInvalidListener.current?.();
         stopInvalidListener.current = null;
     }, []);
 
-    useEffect(() => clearInvalidListener, [clearInvalidListener]);
+    useEffect(() => {
+        mounted.current = true;
+        return () => {
+            mounted.current = false;
+            clearInvalidListener();
+        };
+    }, [clearInvalidListener]);
 
     const launcherKey = linksLauncher.linksLauncherKey;
     const requestedKey = selection?.launcherKey === launcherKey
@@ -59,7 +68,7 @@ export default function useLinksLauncherNavigation({
     const canSwitch = links.length > 1;
 
     const selectByKey = useCallback((linkKey: string) => {
-        if (navigating.current || linkKey === selected?.linkKey || !links.some((link) => link.linkKey === linkKey)) {
+        if (transition.inProgress || navigating.current || linkKey === selected?.linkKey || !links.some((link) => link.linkKey === linkKey)) {
             return;
         }
 
@@ -85,7 +94,7 @@ export default function useLinksLauncherNavigation({
                 }
             },
         });
-    }, [launcherKey, links, page, selected?.linkKey, selectedLinkKey]);
+    }, [launcherKey, links, page, selected?.linkKey, selectedLinkKey, transition.inProgress]);
 
     const select = useCallback((offset: LinksLauncherDirection) => {
         if (canSwitch) {
@@ -94,14 +103,16 @@ export default function useLinksLauncherNavigation({
     }, [canSwitch, links, selectByKey, selectedIndex]);
 
     const openSelected = useCallback(() => {
-        if (!selected?.destinationUrl || navigating.current) {
+        if (!selected?.destinationUrl || transition.inProgress || navigating.current) {
             return;
         }
 
         const destination = selected.destinationUrl;
         const target = new URL(destination, window.location.origin);
         if (target.origin !== window.location.origin) {
-            window.location.assign(destination);
+            // Portfolio専用入口のONは動き軽減時も外部リンクの別タブ指定に使います。
+            if (transition.enabled) window.open(destination, '_blank', 'noopener');
+            else window.location.assign(destination);
             return;
         }
 
@@ -111,12 +122,12 @@ export default function useLinksLauncherNavigation({
         const finish = () => {
             clearInvalidListener();
             navigating.current = false;
-            setIsNavigating(false);
+            if (mounted.current) setIsNavigating(false);
         };
 
         navigating.current = true;
         setIsNavigating(true);
-        router.visit(destination, {
+        const accepted = transition.visit(destination, {
             headers: { [visitHeader]: visitId },
             onStart: () => {
                 // Inertiaは通常のHTMLをモーダルにするため、自分のGETに限って通常遷移へ切り替えます。
@@ -145,10 +156,9 @@ export default function useLinksLauncherNavigation({
                     window.location.assign(destination);
                 });
             },
-            onCancel: finish,
-            onFinish: finish,
-        });
-    }, [clearInvalidListener, selected]);
+        }, finish);
+        if (!accepted) finish();
+    }, [clearInvalidListener, selected, transition]);
 
     return {
         showHistoryBack,

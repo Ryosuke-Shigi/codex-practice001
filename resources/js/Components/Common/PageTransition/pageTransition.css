@@ -1,0 +1,45 @@
+.page-transition-layer {
+    position: fixed;
+    inset: 0;
+    isolation: isolate;
+    z-index: 2147483647;
+    overflow: hidden;
+    pointer-events: auto;
+    touch-action: none;
+    opacity: 1;
+    animation-fill-mode: both;
+}
+
+.page-transition-layer__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.page-transition-layer--fade-in {
+    animation-name: page-transition-fade-in;
+    animation-timing-function: ease-in;
+}
+
+.page-transition-layer--fade-out {
+    animation-name: page-transition-fade-out;
+    animation-timing-function: ease-out;
+}
+
+@keyframes page-transition-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes page-transition-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-transition-layer {
+        display: none;
+    }
+}
