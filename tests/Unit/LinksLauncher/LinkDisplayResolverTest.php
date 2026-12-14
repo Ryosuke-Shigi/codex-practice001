@@ -105,6 +105,18 @@ class LinkDisplayResolverTest extends TestCase
         $this->assertSame(['explicit' => '#123456'], (new LinkDisplayResolver)->assignSphereColors($links));
     }
 
+    public function test_blank_button_label_and_unicode_blank_title_use_the_generated_name(): void
+    {
+        $resolver = new LinkDisplayResolver;
+        foreach ([null, '　 '] as $label) {
+            $link = $this->link('blank', button: new ButtonSettingsDTO(ButtonShape::None, ButtonContent::Text, null, null, $label), title: '　');
+            $display = $resolver->resolve($link, null);
+
+            $this->assertSame('NO_NAME：2026-11-23 00:15', $display['title']);
+            $this->assertSame($display['title'], $display['button']['label']);
+        }
+    }
+
     private function link(
         string $key,
         ?string $sphereColor = null,
@@ -113,11 +125,12 @@ class LinkDisplayResolverTest extends TestCase
         ?string $icon = null,
         ?string $lucide = null,
         ?ButtonSettingsDTO $button = null,
+        ?string $title = null,
     ): LinkSnapshotDTO {
         return new LinkSnapshotDTO(
             linkKey: $key,
             button: $button,
-            title: null,
+            title: $title,
             description: null,
             selectionImageReference: $selectionImage,
             selectionImagePosterReference: $poster,

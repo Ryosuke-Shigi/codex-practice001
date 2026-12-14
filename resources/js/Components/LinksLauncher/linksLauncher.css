@@ -371,6 +371,7 @@
     box-shadow: 0 0 0.8rem color-mix(in srgb, var(--links-launcher-accent) 20%, transparent);
 }
 
+/* 配置計算と同じ円形の操作領域を保ち、形状は内側の表示だけに適用する。 */
 .links-launcher-orbit-button {
     --links-launcher-orbit-button-size: max(
         var(--links-launcher-orbit-ball),
@@ -409,12 +410,6 @@
 .links-launcher-selection--custom {
     width: max(44px, var(--links-launcher-sphere-size));
     aspect-ratio: 1;
-}
-
-.links-launcher-orbit-button[data-frame="square"],
-.links-launcher-orbit-button[data-frame="card"],
-.links-launcher-orbit-button[data-frame="none"] {
-    border-radius: 12%;
 }
 
 .links-launcher-selection--custom[data-frame="sphere"] {

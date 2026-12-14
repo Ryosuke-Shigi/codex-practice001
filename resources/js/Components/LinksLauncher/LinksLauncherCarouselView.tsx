@@ -145,7 +145,6 @@ export default function LinksLauncherCarouselView({
                                 ? 'links-launcher-orbit-button links-launcher-selection'
                                 : 'links-launcher-orbit-button'}
                             tabIndex={isSelected ? 0 : -1}
-                            data-frame={link.displayValues.button?.shape}
                             aria-label={link.displayValues.button?.label ?? link.displayValues.title}
                             aria-current={isSelected ? true : undefined}
                             aria-disabled={isSelected ? !canOpen : isNavigating}

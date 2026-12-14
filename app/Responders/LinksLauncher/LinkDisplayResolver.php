@@ -63,9 +63,9 @@ final class LinkDisplayResolver
     {
         $button = $link->button;
         $assets = $this->resolveButtonAssets($link, $button?->content);
-        $title = $this->optionalText($link->title)
+        $title = $this->nonBlankLabel($link->title)
             ?? 'NO_NAME：'.$link->updatedAt->setTimezone(new DateTimeZone('Asia/Tokyo'))->format('Y-m-d H:i');
-        $label = preg_match('/\S/u', $button?->label ?? '') ? $button->label : null;
+        $label = $this->nonBlankLabel($button?->label);
         $hasButton = $button?->shape !== null || $button?->content !== null || $label !== null;
         $backgroundImage = $this->imageSource($link->backgroundImageReference);
 
@@ -114,6 +114,11 @@ final class LinkDisplayResolver
                 ? ($this->optionalText($link->lucideIconName) ?? 'Link')
                 : null,
         ];
+    }
+
+    private function nonBlankLabel(?string $value): ?string
+    {
+        return preg_match('/\S/u', $value ?? '') ? $value : null;
     }
 
     private function optionalText(?string $value): ?string

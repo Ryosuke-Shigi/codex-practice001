@@ -415,6 +415,26 @@ describe('LinksLauncherView', () => {
         vi.unstubAllGlobals();
     });
 
+    it('keeps circular hit areas for mixed carousel faces used by the layout solver', () => {
+        const style = document.createElement('style');
+        style.textContent = linksLauncherStyles;
+        document.head.append(style);
+        try {
+            const shapes = ['square', 'card', 'none'] as const;
+            const links = [firstKey, secondKey, thirdKey].map((key, index) => makeLink(key, shapes[index], '/test', {
+                button: { shape: shapes[index], content: 'text', label: shapes[index] },
+            }));
+            render(links, firstKey);
+            for (const shape of shapes) {
+                const button = getButton(shape);
+                expect(window.getComputedStyle(button).borderRadius).toBe('50%');
+                expect(window.getComputedStyle(button.querySelector('[data-shape]')!).pointerEvents).toBe('none');
+            }
+        } finally {
+            style.remove();
+        }
+    });
+
     it.each(['carousel', 'single'])('renders mixed button shapes, labels and selection focus in %s', (mode) => {
         prefersReducedMotion(true);
         const links = [
