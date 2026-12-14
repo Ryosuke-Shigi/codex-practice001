@@ -94,6 +94,12 @@ function staleEntry(marker: string | null, url = oldUrl): StaleEntry {
     };
 }
 
+const savedOrigin = {
+    sourceLauncherKey: '00000000-0000-4000-8000-000000000001',
+    sourceLinkKey: '00000000-0000-4000-8000-000000000003',
+    returnEffectId: 'fade',
+};
+
 function staleCanonicalEntry(sourceUrl: string): StaleEntry {
     return {
         page: {
@@ -103,7 +109,7 @@ function staleCanonicalEntry(sourceUrl: string): StaleEntry {
                 ...launcherProps,
                 linksLauncher: { linksLauncherKey: launcherKey, title: oldTitle, description: null },
             },
-            rememberedState: { 'LinksLauncher:arrival': { url: newUrl, sourceUrl } },
+            rememberedState: { 'LinksLauncher:arrival': { url: newUrl, sourceUrl, origin: savedOrigin } },
         },
     };
 }
@@ -270,6 +276,8 @@ it('keeps matching arrival when stale history is replaced by the current public 
             expect.soft(Boolean(backButton()), `Back visibility after updating an entry from ${sourceUrl}`).toBe(showsBack);
             expect.soft(window.history.state.page.rememberedState?.['LinksLauncher:arrival'])
                 .toMatchObject({ url: newUrl, sourceUrl });
+            expect(window.history.state.page.rememberedState['LinksLauncher:arrival'].origin)
+                .toEqual(sourceUrl === otherLauncher ? savedOrigin : undefined);
         }
 
         // Inertia preserves state when the viewed and refreshed components match.

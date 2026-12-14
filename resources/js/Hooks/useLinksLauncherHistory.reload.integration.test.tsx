@@ -17,6 +17,7 @@ const publicPage: Page = {
         linksLauncher: {
             linksLauncherKey: 'a93e9333-f36b-4cb8-8b4d-9cbbb1a44973',
             title: '作品一覧',
+            initialPresentation: 'single',
             description: null,
         },
         selectedLinkKey: null,
@@ -70,6 +71,7 @@ it('keeps the TOP source in the replaced selection entry after a real Inertia re
                 },
             });
         });
+        expect(host.textContent).toContain('シングルビュー');
         await vi.waitFor(async () => {
             await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
             expect(window.history.state?.page?.rememberedState).toHaveProperty('LinksLauncher:arrival');

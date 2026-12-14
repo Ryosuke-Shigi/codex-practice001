@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePageTransition } from '@/Components/Common/PageTransition/PageTransition';
 import useLinksLauncherHistory, {
     canonicalLauncherHistoryUrl,
+    launcherBackTarget,
+    launcherVisitOrigin,
     readLinksLauncherArrival,
     rememberLinksLauncherArrival,
 } from '@/Hooks/useLinksLauncherHistory';
@@ -38,7 +40,6 @@ export default function useLinksLauncherNavigation({
     navigation: { topUrl },
 }: LinksLauncherPageProps) {
     const page = usePage();
-    const transition = usePageTransition();
     const showHistoryBack = useLinksLauncherHistory(topUrl);
     const [selection, setSelection] = useState<Selection | null>(null);
     const [isNavigating, setIsNavigating] = useState(false);
@@ -65,6 +66,7 @@ export default function useLinksLauncherNavigation({
         : selectedLinkKey;
     const selectedIndex = Math.max(0, links.findIndex((link) => link.linkKey === requestedKey));
     const selected = links[selectedIndex] ?? null;
+    const transition = usePageTransition(selected?.forwardEffect);
     const canSwitch = links.length > 1;
 
     const selectByKey = useCallback((linkKey: string) => {
@@ -90,7 +92,7 @@ export default function useLinksLauncherNavigation({
             onSuccess: (replaced) => {
                 // 同じURLの別の履歴項目へ戻った場合は、その項目に印を移さない。
                 if (arrival !== null && replaced.url === href && replaced.props === replacementProps) {
-                    rememberLinksLauncherArrival(replaced, arrival.sourceUrl);
+                    rememberLinksLauncherArrival(replaced, arrival.sourceUrl, arrival.origin);
                 }
             },
         });
@@ -129,6 +131,12 @@ export default function useLinksLauncherNavigation({
         setIsNavigating(true);
         const accepted = transition.visit(destination, {
             headers: { [visitHeader]: visitId },
+            ...launcherVisitOrigin(destination, {
+                sourceLauncherKey: launcherKey,
+                sourceLinkKey: selected.linkKey,
+                returnEffectId: selected.returnEffect ?? null,
+                ...(selected.returnEffect === 'fade' && transition.color ? { returnColor: transition.color } : {}),
+            }),
             onStart: () => {
                 // Inertiaは通常のHTMLをモーダルにするため、自分のGETに限って通常遷移へ切り替えます。
                 stopInvalidListener.current = router.on('invalid', (event) => {
@@ -158,9 +166,15 @@ export default function useLinksLauncherNavigation({
             },
         }, finish);
         if (!accepted) finish();
-    }, [clearInvalidListener, selected, transition]);
+    }, [clearInvalidListener, launcherKey, selected, transition]);
+
+    const goBack = () => {
+        if (!showHistoryBack || navigating.current || transition.inProgress) return;
+        transition.back(launcherBackTarget(page));
+    };
 
     return {
+        goBack,
         showHistoryBack,
         canSwitch,
         isNavigating,

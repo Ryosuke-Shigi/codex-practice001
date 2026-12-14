@@ -7,7 +7,15 @@ const legacyHistoryKey = 'LinksLanchar:arrival';
 const historyChangedEvent = 'links-launcher:history-changed';
 const launcherRoute = /^\/(?:portfolio\/links-(?:lanchar|launcher)|links-(?:lanchars|launchers)\/[\da-fA-F]{8}-[\da-fA-F]{4}-[\da-fA-F]{4}-[\da-fA-F]{4}-[\da-fA-F]{12})(?=[?#]|$)/;
 
+type LauncherOrigin = {
+    readonly sourceLauncherKey: string;
+    readonly sourceLinkKey: string;
+    readonly returnEffectId: 'fade' | null;
+    readonly returnColor?: string;
+};
+
 type Arrival = {
+    readonly origin?: LauncherOrigin;
     readonly url: string;
     readonly sourceUrl?: string;
 };
@@ -30,6 +38,48 @@ export function canonicalLauncherHistoryUrl(href: string): string | null {
     }
 
     return path.replace(launcherRoute, (route) => route.replace('lanchar', 'launcher'));
+}
+
+const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
+
+function validOrigin(value: unknown, sourceUrl: string | undefined, url: string): value is LauncherOrigin {
+    if (!sourceUrl || !canonicalLauncherHistoryUrl(url) || typeof value !== 'object' || value === null) return false;
+    const source = canonicalLauncherHistoryUrl(sourceUrl)?.split(/[?#]/, 1)[0];
+    const origin = value as Partial<LauncherOrigin>;
+    return !!source
+        && typeof origin.sourceLauncherKey === 'string' && uuid.test(origin.sourceLauncherKey)
+        && typeof origin.sourceLinkKey === 'string' && uuid.test(origin.sourceLinkKey)
+        && (source === '/portfolio/links-launcher' || source.toLowerCase() === '/links-launchers/' + origin.sourceLauncherKey.toLowerCase())
+        && (origin.returnColor === undefined || (typeof origin.returnColor === 'string' && /^#[\da-f]{6}$/i.test(origin.returnColor)))
+        && (origin.returnEffectId === null || origin.returnEffectId === 'fade');
+}
+
+// 同じURLへの別の操作とは共有しない。応答Pageの参照は履歴へ保存しない。
+const visitOrigins = new WeakMap<Page, LauncherOrigin>();
+
+export function launcherVisitOrigin(destination: string, origin: LauncherOrigin) {
+    const target = canonicalLauncherHistoryUrl(destination);
+    const source = canonicalLauncherHistoryUrl(window.location.href);
+    let response: Page | undefined;
+    let finished = false;
+    const finish = () => {
+        finished = true;
+        if (response) visitOrigins.delete(response);
+        response = undefined;
+    };
+
+    return {
+        onBeforeUpdate(page: Page) {
+            if (finished || response) return;
+            if (source && source === canonicalLauncherHistoryUrl(window.location.href)
+                && target && matchesReloadPageUrl(target, page.url)) {
+                response = page;
+                visitOrigins.set(page, origin);
+            }
+        },
+        onCancel: finish,
+        onFinish: finish,
+    };
 }
 
 function isArrival(value: unknown): value is Arrival {
@@ -57,6 +107,11 @@ function rememberedMarker(key: string, page?: Page): unknown {
     return page.rememberedState?.[key];
 }
 
+// 旧キーにはリンク別の起点が存在しない。戻る判定に使っていた項目だけを読む。
+function withoutOrigin({ url, sourceUrl }: Arrival): Arrival {
+    return sourceUrl === undefined ? { url } : { url, sourceUrl };
+}
+
 function readLegacyArrival(path: string, page?: Page): Arrival | null {
     const arrival = rememberedMarker(legacyHistoryKey, page);
     if (!isArrival(arrival)) {
@@ -65,12 +120,12 @@ function readLegacyArrival(path: string, page?: Page): Arrival | null {
 
     const launcher = canonicalLauncherHistoryUrl(arrival.url);
     if (launcher !== null) {
-        return launcher === path ? arrival : null;
+        return launcher === path ? withoutOrigin(arrival) : null;
     }
 
     const isStage = localPath(arrival.url) === path && path.startsWith('/projects?')
         && new URL(path, window.location.origin).searchParams.get('view') === 'stages';
-    return isStage ? arrival : null;
+    return isStage ? withoutOrigin(arrival) : null;
 }
 
 /** URL置換と再読込では、戻るの表示有無に関係なく現在の履歴項目の印を引き継ぐ。 */
@@ -85,11 +140,34 @@ export function readLinksLauncherArrival(page?: Page): Arrival | null {
         return readLegacyArrival(path, page);
     }
 
-    return isArrival(arrival) && arrival.url === path ? arrival : null;
+    if (!isArrival(arrival) || arrival.url !== path) return null;
+    if (arrival.origin !== undefined && !validOrigin(arrival.origin, arrival.sourceUrl, path)) {
+        return withoutOrigin(arrival);
+    }
+    return arrival;
+}
+
+/** ボタンを押した時点の項目だけから復帰先を決める。URLを新規visitの宛先にはしない。 */
+export function launcherBackTarget(page: Page) {
+    const arrival = readLinksLauncherArrival(page);
+    const origin = arrival?.origin;
+    if (!arrival?.sourceUrl || origin?.returnEffectId !== 'fade' || !origin.returnColor) return undefined;
+    const source = canonicalLauncherHistoryUrl(arrival.sourceUrl);
+    const matchesUrl = (href: string) => source !== null && canonicalLauncherHistoryUrl(href) === source;
+    return {
+        color: origin.returnColor,
+        matchesUrl,
+        matchesPage(restored: Page) {
+            const launcher = restored.props.linksLauncher as { linksLauncherKey?: string } | undefined;
+            return restored.component === page.component && matchesUrl(restored.url)
+                && launcher?.linksLauncherKey === origin.sourceLauncherKey
+                && restored.props.selectedLinkKey === origin.sourceLinkKey;
+        },
+    };
 }
 
 /** アプリ内で遷移してできた履歴項目に、画面内で戻れる状態を残します。 */
-export function rememberLinksLauncherArrival(page: Page, sourceUrl?: string): void {
+export function rememberLinksLauncherArrival(page: Page, sourceUrl?: string, origin?: LauncherOrigin): void {
     const url = historyPath(page.url);
 
     if (url === null || url !== historyPath(window.location.href)) {
@@ -97,7 +175,11 @@ export function rememberLinksLauncherArrival(page: Page, sourceUrl?: string): vo
     }
 
     const source = sourceUrl === undefined ? null : historyPath(sourceUrl);
-    const arrival: Arrival = source === null ? { url } : { url, sourceUrl: source };
+    const arrival: Arrival = {
+        url,
+        ...(source !== null ? { sourceUrl: source } : {}),
+        ...(validOrigin(origin, sourceUrl, url) ? { origin } : {}),
+    };
     lastWrite = { props: page.props, arrival };
     router.remember(arrival, historyKey);
     window.dispatchEvent(new Event(historyChangedEvent));
@@ -143,7 +225,7 @@ export function prepareLinksLauncherHistoryReload<TProps extends PageProps>(init
         stop();
         if (page.component === initialPage.component && page.props === initialPage.props
             && localPath(page.url) === initialUrl) {
-            rememberLinksLauncherArrival(page, arrival.sourceUrl);
+            rememberLinksLauncherArrival(page, arrival.sourceUrl, arrival.origin);
         }
     });
 
@@ -177,10 +259,12 @@ export function observeStaleLauncherArrival(version: Page['version'], legacyShow
         const arrival = router.decryptHistory().then((saved) => {
             const legacy = source !== target;
             const marker = saved.rememberedState?.[legacy ? legacyHistoryKey : historyKey];
-            return saved.component === (legacy ? legacyShow : currentShow) && typeof saved.url === 'string'
+            const matches = saved.component === (legacy ? legacyShow : currentShow) && typeof saved.url === 'string'
                 && typeof saved.version === 'string' && saved.version.length > 0 && saved.version !== version
                 && localPath(saved.url) === source && isArrival(marker)
-                && localPath(marker.url) === source ? marker : null;
+                && localPath(marker.url) === source;
+            if (!matches) return null;
+            return legacy ? withoutOrigin(marker) : marker;
         }, () => null);
         refresh = { entry: window.history.state, source, target, arrival };
     };
@@ -240,7 +324,7 @@ export function observeStaleLauncherArrival(version: Page['version'], legacyShow
                 }
                 if (localPath(page.url) === pending.target) {
                     clear();
-                    rememberLinksLauncherArrival(page, arrival.sourceUrl);
+                    rememberLinksLauncherArrival(page, arrival.sourceUrl, arrival.origin);
                     return;
                 }
 
@@ -252,7 +336,7 @@ export function observeStaleLauncherArrival(version: Page['version'], legacyShow
                     onSuccess: (updated) => {
                         if (refresh === pending && updated.component === currentShow && updated.version === version
                             && updated.props === page.props && localPath(updated.url) === pending.target) {
-                            rememberLinksLauncherArrival(updated, arrival.sourceUrl);
+                            rememberLinksLauncherArrival(updated, arrival.sourceUrl, arrival.origin);
                         }
                     },
                     onFinish: () => {
@@ -304,7 +388,9 @@ export function observeLinksLauncherArrivals(
             candidate = null;
             // navigate中に履歴へ書くとInertiaが処理中のPage参照が変わるため、成功時まで待ちます。
             if (pushed) {
-                rememberLinksLauncherArrival(page, sourceUrl);
+                const origin = visitOrigins.get(page);
+                visitOrigins.delete(page);
+                rememberLinksLauncherArrival(page, sourceUrl, origin);
             }
         }),
         router.on('error', () => {
@@ -345,7 +431,7 @@ export default function useLinksLauncherHistory(topUrl?: string): boolean {
         if (url !== null && localPath(page.url) === url && rememberedMarker(historyKey, page) == null) {
             const arrival = readLegacyArrival(url, page);
             if (arrival !== null) {
-                rememberLinksLauncherArrival(page, arrival.sourceUrl);
+                rememberLinksLauncherArrival(page, arrival.sourceUrl, arrival.origin);
             }
         }
     }, [page]);

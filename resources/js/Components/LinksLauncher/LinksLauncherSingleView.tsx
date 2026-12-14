@@ -6,10 +6,14 @@ export default function LinksLauncherSingleView({
     selected, previous, next, reducedMotion, isNavigating, selectionButton,
     selectPrevious, selectNext, openSelected,
 }: LinksLauncherPresentationProps) {
+    const { button, selectionDisplayType } = selected.displayValues;
+    const frame = button?.shape ?? (button?.content ? 'sphere' : undefined);
+    const modifier = frame ? 'custom' : selectionDisplayType;
+
     return (
         <div
             className={'links-launcher-stage'
-                + (selected.displayValues.selectionDisplayType === 'image' ? ' links-launcher-stage--image' : '')}
+                + (modifier === 'image' ? ' links-launcher-stage--image' : '')}
             role="group"
             aria-label="リンクの選択"
         >
@@ -23,10 +27,10 @@ export default function LinksLauncherSingleView({
             )}
             <button
                 ref={selectionButton}
-                className={'links-launcher-selection links-launcher-selection--'
-                    + selected.displayValues.selectionDisplayType}
+                className={'links-launcher-selection links-launcher-selection--' + modifier}
+                data-frame={frame}
                 type="button"
-                aria-label={selected.displayValues.title}
+                aria-label={button?.label ?? selected.displayValues.title}
                 aria-disabled={selected.destinationUrl === null || isNavigating}
                 onClick={openSelected}
             >

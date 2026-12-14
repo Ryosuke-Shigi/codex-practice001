@@ -47,15 +47,40 @@ export default function LinkSelectionVisual({
     readonly preview?: boolean;
     readonly glass?: boolean;
 }) {
+    const button = display.button;
+    const poster = display.selectionImagePosterSource;
+    const source = reducedMotion ? poster : (preview ? poster : null) ?? display.selectionImageSource;
+    const style = {
+        '--links-launcher-sphere': display.sphereColor ?? undefined,
+        '--links-launcher-shadow': display.sphereShadowColor ?? undefined,
+    } as CSSProperties;
+
+    if (button && (button.shape || button.content)) {
+        const image = !button.content && display.selectionDisplayType === 'image';
+        const contentType = button.content ?? (image ? (source ? 'image' : 'text') : 'icon');
+
+        return (
+            <span className="links-launcher-button-face" data-shape={button.shape ?? 'sphere'} aria-hidden="true" style={style}>
+                <span className={'links-launcher-button-body links-launcher-button-body--' + contentType}>
+                    {contentType === 'image' && source && (
+                        <img className="links-launcher-selection-image" src={source} alt="" />
+                    )}
+                    {(contentType === 'icon' || contentType === 'both') && <SphereIcon display={display} />}
+                    {(contentType === 'text' || contentType === 'both') && (
+                        <span className="links-launcher-button-label">{button.label}</span>
+                    )}
+                </span>
+            </span>
+        );
+    }
+
     let content;
     let hasSelectionImage = false;
     if (display.selectionDisplayType === 'image') {
-        const poster = display.selectionImagePosterSource;
-        const source = reducedMotion ? poster : (preview ? poster : null) ?? display.selectionImageSource;
         hasSelectionImage = source !== null;
 
         content = source === null
-            ? <span className="links-launcher-visual-label">{display.title}</span>
+            ? <span className="links-launcher-visual-label">{button?.label ?? display.title}</span>
             : <img className="links-launcher-selection-image" src={source} alt="" />;
         if (!glass) {
             return content;
@@ -63,11 +88,6 @@ export default function LinkSelectionVisual({
     } else {
         content = <SphereIcon display={display} />;
     }
-
-    const style = {
-        '--links-launcher-sphere': display.sphereColor ?? undefined,
-        '--links-launcher-shadow': display.sphereShadowColor ?? undefined,
-    } as CSSProperties;
 
     const glassClassName = hasSelectionImage
         ? 'links-launcher-glass links-launcher-glass--image'

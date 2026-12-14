@@ -29,6 +29,7 @@ const apiKey = 'fc17a8ad-71ee-4267-9b13-199de53588bd';
 const nestedLinkKey = '00000000-0000-4000-8000-000000000001';
 const nestedLauncherKey = '00000000-0000-4000-8000-000000000002';
 const nestedReturnKey = '00000000-0000-4000-8000-000000000003';
+const alternateKey = '00000000-0000-4000-8000-000000000004';
 const selectedNestedUrl = portfolioUrl + '?selectedLinkKey=' + nestedLinkKey;
 const nestedUrl = '/links-launchers/' + nestedLauncherKey;
 const stageUrl = '/projects?project=api-discovery-hub&view=stages';
@@ -110,9 +111,13 @@ it('separates same-URL launcher entries and returns from each API Discovery Hub 
     document.body.append(host);
     const originalAdapter = axios.defaults.adapter;
     const requests: string[] = [];
+    const arrival = () => window.history.state.page.rememberedState['LinksLauncher:arrival'];
+    const firstOrigin = { sourceLauncherKey: portfolioKey, sourceLinkKey: nestedLinkKey, returnEffectId: 'fade' };
+    const secondOrigin = { sourceLauncherKey: nestedLauncherKey, sourceLinkKey: nestedReturnKey, returnEffectId: null };
     const portfolioLinks = [
         link(apiKey, 'API Discovery Hub', stageUrl),
-        link(nestedLinkKey, '次の一覧を開く', nestedUrl),
+        { ...link(nestedLinkKey, '次の一覧を開く', nestedUrl), returnEffect: 'fade' as const },
+        link(alternateKey, '別のボタンから同じ一覧へ', nestedUrl),
     ];
     const responses = new Map([
         [portfolioUrl, launcher(portfolioUrl, portfolioKey, '作品一覧', portfolioLinks, apiKey)],
@@ -253,14 +258,24 @@ it('separates same-URL launcher entries and returns from each API Discovery Hub 
         await clickVisit(anchor('START'), portfolioUrl);
         await expectLauncher(portfolioUrl, 'API Discovery Hub', false);
         const afterStart = window.history.length;
+        expect(host.textContent).toContain('3Dカルーセル');
+        await click(button('表示方式を切り替える'));
+        expect(host.textContent).toContain('シングルビュー');
+        expectUrl(portfolioUrl);
+        expect(requests).toEqual([portfolioUrl]);
+        expect(window.history.length).toBe(afterStart);
+
         await click(button('次のリンク'));
         await expectLauncher(selectedNestedUrl, '次の一覧を開く', false);
+        expect(host.textContent).toContain('シングルビュー');
         expect(window.history.length).toBe(afterStart);
 
         await clickVisit(button('次の一覧を開く'), nestedUrl);
         await expectLauncher(nestedUrl, '元の一覧を開く', true);
+        expect(host.textContent).toContain('3Dカルーセル');
         await clickVisit(button('元の一覧を開く'), selectedNestedUrl);
         await expectLauncher(selectedNestedUrl, '次の一覧を開く', true);
+        expect(arrival().origin).toEqual(secondOrigin);
         const afterNested = window.history.length;
         expect(afterNested).toBe(afterStart + 2);
 
@@ -268,8 +283,10 @@ it('separates same-URL launcher entries and returns from each API Discovery Hub 
         await restore(() => button('戻る')?.click(), nestedUrl);
         await expectLauncher(nestedUrl, '元の一覧を開く', true);
         expect(button('戻る')).toBeDefined();
+        expect(arrival().origin).toEqual(firstOrigin);
         await restore(() => button('戻る')?.click(), selectedNestedUrl);
         await expectLauncher(selectedNestedUrl, '次の一覧を開く', false);
+        expect(arrival().origin).toBeUndefined();
         await restore(() => window.history.forward(), nestedUrl);
         await expectLauncher(nestedUrl, '元の一覧を開く', true);
         await restore(() => window.history.forward(), selectedNestedUrl);
@@ -279,6 +296,7 @@ it('separates same-URL launcher entries and returns from each API Discovery Hub 
 
         await click(button('前のリンク'));
         await expectLauncher(portfolioUrl + '?selectedLinkKey=' + apiKey, 'API Discovery Hub', true);
+        expect(arrival().origin).toEqual(secondOrigin);
 
         for (const value of [false, true]) {
             reduced = value;
@@ -312,6 +330,18 @@ it('separates same-URL launcher entries and returns from each API Discovery Hub 
             portfolioUrl, nestedUrl, selectedNestedUrl,
             ...[false, true].flatMap(() => stages.flatMap(({ url }) => [stageUrl, url, stageUrl, listReturnUrl])),
         ]);
+
+        // 同じ宛先でも動き軽減中に実際に押した別のボタンの起点を保存する。
+        expect(arrival().origin).toBeUndefined();
+        await click(button('前のリンク'));
+        const alternateUrl = new URL(listReturnUrl, window.location.origin);
+        alternateUrl.searchParams.set('selectedLinkKey', alternateKey);
+        await expectLauncher(alternateUrl.pathname + alternateUrl.search, '別のボタンから同じ一覧へ', true);
+        await clickVisit(button('別のボタンから同じ一覧へ'), nestedUrl);
+        await expectLauncher(nestedUrl, '元の一覧を開く', true);
+        expect(arrival().origin).toEqual({
+            sourceLauncherKey: portfolioKey, sourceLinkKey: alternateKey, returnEffectId: null,
+        });
     } finally {
         stopInitial();
         stopObserving?.();
