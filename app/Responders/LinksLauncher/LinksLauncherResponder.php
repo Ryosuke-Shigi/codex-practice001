@@ -36,12 +36,16 @@ final readonly class LinksLauncherResponder
                 linkKey: $link->linkKey,
                 destinationUrl: $this->destinationUrls->resolve($link),
                 displayValues: $this->display->resolve($link, $sphereColors[$link->linkKey] ?? null),
+                forwardEffect: $link->button?->forwardEffectId === 'fade' ? 'fade' : null,
+                returnEffect: $link->destinationLinksLauncherKey !== null && $link->button?->returnEffectId === 'fade'
+                    ? 'fade' : null,
             );
         }
 
         return Inertia::render('LinksLauncher/Show', [
             'linksLauncher' => [
                 'linksLauncherKey' => $launcher->linksLauncherKey,
+                'initialPresentation' => $result->initialPresentation?->value,
                 'title' => $launcher->title,
                 'description' => $launcher->description,
             ],

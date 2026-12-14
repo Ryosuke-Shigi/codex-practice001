@@ -4,6 +4,8 @@ namespace App\Responders\LinksLauncher;
 
 use App\DTO\LinksLauncher\LinkDTO;
 use App\DTO\LinksLauncher\LinkSnapshotDTO;
+use App\Enums\LinksLauncher\ButtonContent;
+use App\Enums\LinksLauncher\ButtonShape;
 use DateTimeZone;
 
 /**
@@ -28,7 +30,11 @@ final class LinkDisplayResolver
         $colors = [];
         $sphereLinks = [];
         foreach ($links as $link) {
-            if ($this->imageSource($link->selectionImageReference) !== null) {
+            $shape = $link->button?->shape;
+            $isSphere = $shape === null
+                ? $link->button?->content !== null || $this->imageSource($link->selectionImageReference) === null
+                : $shape === ButtonShape::Sphere;
+            if (! $isSphere) {
                 continue;
             }
 
@@ -55,24 +61,29 @@ final class LinkDisplayResolver
      */
     public function resolve(LinkSnapshotDTO $link, ?string $sphereColor): array
     {
-        $selectionImage = $this->imageSource($link->selectionImageReference);
+        $button = $link->button;
+        $assets = $this->resolveButtonAssets($link, $button?->content);
+        $title = $this->optionalText($link->title)
+            ?? 'NO_NAME：'.$link->updatedAt->setTimezone(new DateTimeZone('Asia/Tokyo'))->format('Y-m-d H:i');
+        $label = preg_match('/\S/u', $button?->label ?? '') ? $button->label : null;
+        $hasButton = $button?->shape !== null || $button?->content !== null || $label !== null;
         $backgroundImage = $this->imageSource($link->backgroundImageReference);
-        $iconImage = $selectionImage === null ? $this->imageSource($link->iconImageReference) : null;
-        $lucideIconName = $selectionImage === null && $iconImage === null
-            ? ($this->optionalText($link->lucideIconName) ?? 'Link')
-            : null;
 
         return [
-            'title' => $this->optionalText($link->title)
-                ?? 'NO_NAME：'.$link->updatedAt->setTimezone(new DateTimeZone('Asia/Tokyo'))->format('Y-m-d H:i'),
+            'title' => $title,
+            ...($hasButton ? ['button' => [
+                'shape' => $button->shape?->value,
+                'content' => $button->content?->value,
+                'label' => $label ?? $title,
+            ]] : []),
             'description' => $this->optionalText($link->description),
-            'selectionDisplayType' => $selectionImage !== null ? 'image' : 'sphere',
-            'selectionImageSource' => $selectionImage,
-            'selectionImagePosterSource' => $selectionImage === null ? null : $this->imageSource($link->selectionImagePosterReference),
+            'selectionDisplayType' => $assets['selectionImageSource'] !== null ? 'image' : 'sphere',
+            'selectionImageSource' => $assets['selectionImageSource'],
+            'selectionImagePosterSource' => $assets['selectionImagePosterSource'],
             'sphereColor' => $sphereColor,
             'sphereShadowColor' => $sphereColor === null ? null : $this->sphereShadow($sphereColor),
-            'iconImageSource' => $iconImage,
-            'lucideIconName' => $lucideIconName,
+            'iconImageSource' => $assets['iconImageSource'],
+            'lucideIconName' => $assets['lucideIconName'],
             'backgroundColor' => $this->hexColor($link->backgroundColor) ?? self::DEFAULT_BACKGROUND,
             'backgroundImageSource' => $backgroundImage,
             'backgroundImagePosterSource' => $backgroundImage === null ? null : $this->imageSource($link->backgroundImagePosterReference),
@@ -81,6 +92,27 @@ final class LinkDisplayResolver
                 : ($this->optionalText($link->backgroundImageEntranceAnimationName) ?? 'fade-in'),
             'backgroundEffectName' => $this->optionalText($link->backgroundEffectName),
             ...$this->resolvePanelColors($sphereColor ?? $this->hexColor($link->sphereColor)),
+        ];
+    }
+
+    /**
+     * 内容未指定のときだけ従来の選択画像を優先する。文字だけならアイコンも不要。
+     *
+     * @return array{selectionImageSource: ?string, selectionImagePosterSource: ?string, iconImageSource: ?string, lucideIconName: ?string}
+     */
+    public function resolveButtonAssets(LinkSnapshotDTO $link, ?ButtonContent $content): array
+    {
+        $selectionImage = $content === null ? $this->imageSource($link->selectionImageReference) : null;
+        $needsIcon = $selectionImage === null && $content !== ButtonContent::Text;
+        $iconImage = $needsIcon ? $this->imageSource($link->iconImageReference) : null;
+
+        return [
+            'selectionImageSource' => $selectionImage,
+            'selectionImagePosterSource' => $selectionImage === null ? null : $this->imageSource($link->selectionImagePosterReference),
+            'iconImageSource' => $iconImage,
+            'lucideIconName' => $needsIcon && $iconImage === null
+                ? ($this->optionalText($link->lucideIconName) ?? 'Link')
+                : null,
         ];
     }
 

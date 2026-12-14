@@ -49,8 +49,12 @@ use App\Repositories\Earthquake\EarthquakeMapPinSyncRunRepositoryInterface;
 use App\Repositories\Earthquake\EarthquakeXmlRepositoryInterface;
 use App\Repositories\Earthquake\JmaEarthquakeDetailXmlRepository;
 use App\Repositories\Earthquake\JmaEarthquakeXmlRepository;
+use App\Repositories\LinksLauncher\ConfigInitialPresentationRepository;
+use App\Repositories\LinksLauncher\DatabaseInitialPresentationRepository;
+use App\Repositories\LinksLauncher\InitialPresentationRepositoryInterface;
 use App\Repositories\LinksLauncher\LinksLauncherRepository;
 use App\Repositories\LinksLauncher\LinksLauncherRepositoryInterface;
+use App\Repositories\LinksLauncher\SelectedInitialPresentationRepository;
 use App\Repositories\MimamoriInari\CalendarRepositoryInterface;
 use App\Repositories\MimamoriInari\ShirugearCalendarRepository;
 use App\Repositories\Operations\ServerHealth\DiskUsageRepository;
@@ -75,6 +79,11 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(LinksLauncherRepositoryInterface::class, LinksLauncherRepository::class);
+        $this->app->bind(InitialPresentationRepositoryInterface::class, static fn (Application $app): InitialPresentationRepositoryInterface => new SelectedInitialPresentationRepository(
+            $app->make(ConfigInitialPresentationRepository::class),
+            $app->make(DatabaseInitialPresentationRepository::class),
+            $app['config']->get('links_launcher.database_initial_presentation_keys', []),
+        ));
         $this->app->bind(LinkDestinationUrlSelector::class, static fn (Application $app): LinkDestinationUrlSelector => new LinkDestinationUrlSelector(
             $app->make(LinksLauncherDestinationUrlResolver::class),
             $app->make(PageDestinationUrlResolver::class),

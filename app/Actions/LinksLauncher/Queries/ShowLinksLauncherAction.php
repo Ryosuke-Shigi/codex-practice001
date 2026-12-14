@@ -5,11 +5,16 @@ namespace App\Actions\LinksLauncher\Queries;
 use App\DTO\LinksLauncher\LinksLauncherReadStatus;
 use App\DTO\LinksLauncher\ShowLinksLauncherInputDTO;
 use App\DTO\LinksLauncher\ShowLinksLauncherResultDTO;
+use App\Enums\LinksLauncher\Presentation;
+use App\Repositories\LinksLauncher\InitialPresentationRepositoryInterface;
 use App\Repositories\LinksLauncher\LinksLauncherRepositoryInterface;
 
 final readonly class ShowLinksLauncherAction
 {
-    public function __construct(private LinksLauncherRepositoryInterface $repository) {}
+    public function __construct(
+        private LinksLauncherRepositoryInterface $repository,
+        private InitialPresentationRepositoryInterface $presentations,
+    ) {}
 
     public function execute(ShowLinksLauncherInputDTO $input): ShowLinksLauncherResultDTO
     {
@@ -32,6 +37,14 @@ final readonly class ShowLinksLauncherAction
             }
         }
 
-        return new ShowLinksLauncherResultDTO(LinksLauncherReadStatus::Available, $launcher, $links, $selectedLinkKey);
+        $setting = $this->presentations->find($launcher->linksLauncherKey);
+
+        return new ShowLinksLauncherResultDTO(
+            LinksLauncherReadStatus::Available,
+            $launcher,
+            $links,
+            $selectedLinkKey,
+            Presentation::resolve($setting->presentationId),
+        );
     }
 }
