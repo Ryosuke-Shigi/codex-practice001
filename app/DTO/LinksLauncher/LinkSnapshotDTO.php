@@ -26,5 +26,6 @@ final readonly class LinkSnapshotDTO
         public ?string $destinationLinksLauncherKey,
         public ?string $destinationPageUrl,
         public DateTimeImmutable $updatedAt,
+        public ?ButtonSettingsDTO $button = null,
     ) {}
 }

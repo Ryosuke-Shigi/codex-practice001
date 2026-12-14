@@ -24,9 +24,12 @@ import useLinksLauncherNavigation from './useLinksLauncherNavigation';
 import './linksLauncher.css';
 
 const presentations = [
-    { View: LinksLauncherCarouselView, label: '3Dカルーセル' },
-    { View: LinksLauncherSingleView, label: 'シングルビュー' },
+    { id: 'carousel', View: LinksLauncherCarouselView, label: '3Dカルーセル' },
+    { id: 'single', View: LinksLauncherSingleView, label: 'シングルビュー' },
 ] as const;
+
+type PresentationId = typeof presentations[number]['id'];
+const defaultPresentation: PresentationId = 'carousel';
 
 type RotationIntent = {
     readonly launcherKey: string;
@@ -38,8 +41,10 @@ type RotationIntent = {
 export default function LinksLauncherView(props: LinksLauncherPageProps) {
     const { linksLauncher } = props;
     const launcherKey = linksLauncher.linksLauncherKey;
+    const initialPresentation = presentations.find(({ id }) => id === linksLauncher.initialPresentation)?.id
+        ?? defaultPresentation;
     const {
-        canSwitch, isNavigating, next, openSelected, previous, select, selectByKey, selected, selectedIndex, showHistoryBack,
+        canSwitch, goBack, isNavigating, next, openSelected, previous, select, selectByKey, selected, selectedIndex, showHistoryBack,
     } = useLinksLauncherNavigation(props);
     const reducedMotion = usePrefersReducedMotion();
     const transition = usePageTransition();
@@ -51,12 +56,16 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
     const selectionButton = useRef<HTMLButtonElement>(null);
     const rotationIntent = useRef<RotationIntent | null>(null);
     const modeStatusId = useId();
-    const [presentation, setPresentation] = useState({ launcherKey, index: 0 });
-    const presentationIndex = presentation.launcherKey === launcherKey ? presentation.index : 0;
+    const [presentation, setPresentation] = useState<{ launcherKey: string; id: PresentationId }>({
+        launcherKey, id: initialPresentation,
+    });
+    const presentationId = presentation.launcherKey === launcherKey ? presentation.id : initialPresentation;
     if (presentation.launcherKey !== launcherKey) {
         // 一覧が変わった最初の描画から初期表示に戻し、履歴へは保存しません。
-        setPresentation({ launcherKey, index: 0 });
+        setPresentation({ launcherKey, id: initialPresentation });
     }
+    // 配列の並びは切替順だけを決め、初期表示と現在の方式はIDで識別します。
+    const presentationIndex = presentations.findIndex(({ id }) => id === presentationId);
     const { View, label } = presentations[presentationIndex];
     const selectedKey = selected?.linkKey;
     const selectRelative = useCallback((direction: LinksLauncherDirection) => {
@@ -156,7 +165,7 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
                     <button
                         className="links-launcher-back"
                         type="button"
-                        onClick={() => window.history.back()}
+                        onClick={goBack}
                     >
                         戻る
                     </button>
@@ -170,7 +179,8 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
                     aria-describedby={modeStatusId}
                     onClick={() => {
                         rotationIntent.current = null;
-                        setPresentation({ launcherKey, index: (presentationIndex + 1) % presentations.length });
+                        const nextPresentation = presentations[(presentationIndex + 1) % presentations.length];
+                        setPresentation({ launcherKey, id: nextPresentation.id });
                     }}
                 >
                     <RefreshCw aria-hidden="true" size={22} />

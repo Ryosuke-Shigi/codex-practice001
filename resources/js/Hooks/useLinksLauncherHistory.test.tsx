@@ -6,7 +6,9 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import useLinksLauncherHistory, {
+    launcherVisitOrigin,
     observeLinksLauncherArrivals,
+    readLinksLauncherArrival,
     prepareLinksLauncherHistoryReload,
 } from './useLinksLauncherHistory';
 
@@ -76,6 +78,47 @@ describe('LinksLauncher history arrival observation', () => {
         dispatch('success', { page: targetPage });
 
         expect(host.textContent).toBe('戻れる');
+    });
+
+    const source = '/portfolio/links-launcher';
+    const destination = '/links-launchers/00000000-0000-4000-8000-000000000002';
+    const origin = {
+        sourceLauncherKey: '00000000-0000-4000-8000-000000000001',
+        sourceLinkKey: '00000000-0000-4000-8000-000000000003',
+        returnEffectId: 'fade' as const,
+    };
+
+    it.each(['cancel', 'late response', 'finish', 'error', 'different response', 'redirect', 'replacement'] as const)(
+        'does not carry a launcher origin across %s', (scenario) => {
+            window.history.replaceState(null, '', source);
+            const page = { ...targetPage, url: destination } as Page;
+            const visit = launcherVisitOrigin(scenario === 'redirect' ? source : destination, origin);
+            if (scenario === 'late response') visit.onCancel();
+            visit.onBeforeUpdate(scenario === 'different response' ? { ...page } : page);
+            dispatch('beforeUpdate', { page });
+            if (scenario === 'cancel') visit.onCancel();
+            if (scenario === 'finish') visit.onFinish();
+            if (scenario === 'error') dispatch('error', { errors: {} });
+            if (scenario !== 'replacement') navigate(page);
+            dispatch('success', { page });
+            expect(readLinksLauncherArrival()?.origin).toBeUndefined();
+            if (scenario === 'replacement' || scenario === 'error') expect(inertia.remembered.size).toBe(0);
+        },
+    );
+
+    it('keeps legacy back navigation without trusting malformed origin data', () => {
+        window.history.replaceState(null, '', destination);
+        inertia.remembered.set('LinksLauncher:arrival', {
+            url: destination, sourceUrl: source, origin: { ...origin, returnEffectId: 'constructor' },
+        });
+        expect(readLinksLauncherArrival()).toEqual({ url: destination, sourceUrl: source });
+    });
+
+    it.each(['fade', 'unknown'])('ignores an injected %s origin in pre-origin legacy history', (returnEffectId) => {
+        window.history.replaceState(null, '', destination);
+        const url = destination.replace('launchers', 'lanchars');
+        inertia.remembered.set('LinksLanchar:arrival', { url, sourceUrl: source, origin: { ...origin, returnEffectId } });
+        expect(readLinksLauncherArrival()).toEqual({ url, sourceUrl: source });
     });
 
     it('ignores a navigate event without a preceding page update', () => {

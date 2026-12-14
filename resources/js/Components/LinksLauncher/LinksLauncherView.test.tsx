@@ -99,12 +99,14 @@ function render(
     selectedLinkKey: string | null = null,
     topUrl = '/fixture-site/top',
     linksLauncherKey = launcherKey,
+    initialPresentation?: string,
 ) {
     act(() =>
         root.render(
             <LinksLauncherView
                 linksLauncher={{
                     linksLauncherKey,
+                    initialPresentation,
                     title: null,
                     description: null,
                 }}
@@ -413,6 +415,82 @@ describe('LinksLauncherView', () => {
         vi.unstubAllGlobals();
     });
 
+    it('keeps circular hit areas for mixed carousel faces used by the layout solver', () => {
+        const style = document.createElement('style');
+        style.textContent = linksLauncherStyles;
+        document.head.append(style);
+        try {
+            const shapes = ['square', 'card', 'none'] as const;
+            const links = [firstKey, secondKey, thirdKey].map((key, index) => makeLink(key, shapes[index], '/test', {
+                button: { shape: shapes[index], content: 'text', label: shapes[index] },
+            }));
+            render(links, firstKey);
+            for (const shape of shapes) {
+                const button = getButton(shape);
+                expect(window.getComputedStyle(button).borderRadius).toBe('50%');
+                expect(window.getComputedStyle(button.querySelector('[data-shape]')!).pointerEvents).toBe('none');
+            }
+        } finally {
+            style.remove();
+        }
+    });
+
+    it.each(['carousel', 'single'])('renders mixed button shapes, labels and selection focus in %s', (mode) => {
+        prefersReducedMotion(true);
+        const links = [
+            makeLink(firstKey, '作品の説明', '/enter', {
+                button: { shape: 'none', content: 'text', label: 'ENTER' },
+            }),
+            makeLink(secondKey, '画像', null, {
+                selectionDisplayType: 'image', selectionImageSource: '/main.gif', selectionImagePosterSource: '/still.png',
+                button: { shape: 'square', content: null, label: '静止画像' },
+            }),
+            makeLink(thirdKey, '案内', '/guide', {
+                iconImageSource: '/guide.svg', button: { shape: 'card', content: 'both', label: '案内を読む' },
+            }),
+        ];
+        render(links, firstKey, undefined, undefined, mode);
+        const enter = getButton('ENTER');
+        expect(enter.textContent).toBe('ENTER');
+        expect(enter.querySelector('img, svg, .links-launcher-sphere, .links-launcher-glass')).toBeNull();
+        expect(enter.querySelector('[data-shape="none"]')).not.toBeNull();
+        expect(document.activeElement).toBe(enter);
+        expect(host.textContent).toContain('作品の説明');
+
+        click(getButton(mode === 'carousel' ? '静止画像' : '次のリンク'));
+        const image = getButton('静止画像');
+        expect(document.activeElement).toBe(image);
+        expect(image.querySelector('[data-shape="square"] img')?.getAttribute('src')).toBe('/still.png');
+        expect(image.closest('.links-launcher-stage--image')).toBeNull();
+        expect(image.getAttribute('aria-disabled')).toBe('true');
+        activateByKey(image, 'Enter');
+        expect(inertia.visit).not.toHaveBeenCalled();
+        act(() => image.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })));
+        const card = getButton('案内を読む');
+        expect(document.activeElement).toBe(card);
+        expect(card.querySelector('[data-shape="card"] img')?.getAttribute('src')).toBe('/guide.svg');
+        expect(card.textContent).toBe('案内を読む');
+        expect(inertia.replace).toHaveBeenCalledTimes(2);
+        activateByKey(card, ' ');
+        expect(inertia.visit).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(['carousel', 'single'])('keeps accessible icon names and image fallback in %s', (mode) => {
+        prefersReducedMotion(true);
+        render([makeLink(firstKey, '元の題名', '/icon', {
+            button: { shape: 'sphere', content: 'icon', label: 'アイコンを開く' },
+        })], firstKey, undefined, undefined, mode);
+        const icon = getButton('アイコンを開く');
+        expect(icon.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+        expect(icon.textContent).toBe('');
+        render([makeLink(firstKey, '画像の題名', '/image', {
+            selectionDisplayType: 'image', selectionImageSource: '/animated.gif',
+            button: { shape: 'card', content: null, label: '画像の題名' },
+        })], firstKey, undefined, undefined, mode);
+        expect(getButton('画像の題名').textContent).toBe('画像の題名');
+        expect(host.querySelector('img')).toBeNull();
+    });
+
     it('offers the site-provided TOP on a direct empty untitled launcher without inventing history Back', () => {
         render([]);
 
@@ -457,6 +535,31 @@ describe('LinksLauncherView', () => {
         expect(host.textContent).toContain('表示できるリンクはありません');
         expect(findButton('前のリンク')).toBeNull();
         expect(findButton('次のリンク')).toBeNull();
+    });
+
+    it('uses the configured view on entry without overriding the user during selection', () => {
+        const links = [makeLink(firstKey, '最初', '/first'), makeLink(secondKey, '次', '/second')];
+        const show = (key: string, mode: string, selected = firstKey) =>
+            render(links, selected, '/fixture-site/top', key, mode);
+
+        show(launcherKey, 'single');
+        expect(host.textContent).toContain('シングルビュー');
+        expect(host.querySelector('.links-launcher-carousel')).toBeNull();
+        click(modeSwitch());
+        click(getButton('次のリンク'));
+        show(launcherKey, 'single', secondKey);
+        expect(host.textContent).toContain('3Dカルーセル');
+        expect(document.activeElement).toBe(getButton('次'));
+
+        show('other', 'unknown');
+        expect(host.textContent).toContain('3Dカルーセル');
+        show(launcherKey, 'single');
+        expect(host.textContent).toContain('シングルビュー');
+        click(modeSwitch());
+        act(() => root.unmount());
+        root = createRoot(host);
+        show(launcherKey, 'single');
+        expect(host.textContent).toContain('シングルビュー');
     });
 
     it('starts in the carousel and switches views without changing the selected work or history', () => {

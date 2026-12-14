@@ -15,6 +15,11 @@ const selectedKey = 'fc17a8ad-71ee-4267-9b13-199de53588bd';
 const savedUrl = launcherUrl + '?z=1&selectedLinkKey=' + selectedKey + '#section';
 const responseUrl = launcherUrl + '?selectedLinkKey=' + selectedKey + '&z=1';
 const sourceUrl = '/links-launchers/839ef2e9-2997-4cc8-8612-3a2f42005163';
+const origin = {
+    sourceLauncherKey: '839ef2e9-2997-4cc8-8612-3a2f42005163',
+    sourceLinkKey: '00000000-0000-4000-8000-000000000007',
+    returnEffectId: 'fade',
+};
 const freshTitle = '現在公開されている作品一覧';
 const savedTitle = '保存済みの作品一覧';
 const loadApp = import.meta.glob('../app.tsx')['../app.tsx'];
@@ -102,7 +107,7 @@ it('restores a marked launcher entry when a reload returns the same query in a d
                 },
                 selectedLinkKey: firstKey,
             },
-            rememberedState: { 'LinksLauncher:arrival': { url: savedUrl, sourceUrl } },
+            rememberedState: { 'LinksLauncher:arrival': { url: savedUrl, sourceUrl, origin } },
         },
     }, '', savedUrl);
     const entryCount = window.history.length;
@@ -142,7 +147,7 @@ it('restores a marked launcher entry when a reload returns the same query in a d
         expect.soft(window.location.pathname + window.location.search + window.location.hash).toBe(savedUrl);
         expect.soft(window.history.state?.page).toMatchObject({
             url: savedUrl,
-            rememberedState: { 'LinksLauncher:arrival': { url: savedUrl, sourceUrl } },
+            rememberedState: { 'LinksLauncher:arrival': { url: savedUrl, sourceUrl, origin } },
         });
         expect.soft(pushes).toHaveBeenCalledTimes(pushCount);
         expect.soft(window.history.length).toBe(entryCount);

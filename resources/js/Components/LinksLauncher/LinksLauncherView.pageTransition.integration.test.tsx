@@ -11,6 +11,8 @@ import {
     PageTransitionProvider,
     withPageTransitionCommitObserver,
 } from '@/Components/Common/PageTransition/PageTransition';
+import * as visitEffects from '@/Components/Common/PageTransition/visitEffect';
+import { observeLinksLauncherArrivals } from '@/Hooks/useLinksLauncherHistory';
 import Show from '@/Pages/LinksLauncher/Show';
 import Welcome from '@/Pages/Welcome';
 
@@ -41,6 +43,7 @@ function link(linkKey: string, title: string, destinationUrl: string): LinksLaun
     return {
         linkKey,
         destinationUrl,
+        ...(linkKey === secondKey ? { forwardEffect: 'fade' as const } : {}),
         displayValues: {
             title,
             description: null,
@@ -113,6 +116,7 @@ it('blocks launcher selection while TOP is waiting and recovers an OFF launcher 
     }
     let root: Root | undefined;
     let stopVeto: (() => void) | undefined;
+    let stopArrivals: (() => void) | undefined;
 
     const pages = {
         'LinksLauncher/Show': withPageTransitionCommitObserver(Show),
@@ -331,9 +335,144 @@ it('blocks launcher selection while TOP is waiting and recovers an OFF launcher 
         expect(phase()).toBeNull();
         expect(document.activeElement).not.toBe(startLink());
         expect(requests).toEqual([topUrl, genericUrl, secondUrl, portfolioUrl, secondUrl, topUrl]);
+
+        // 明示した往路だけが開く操作で発火し、選択replaceと履歴復元には発火しない。
+        await act(async () => { router.visit(portfolioUrl); });
+        await waitFor(() => expect(button('次のリンク')).not.toBeNull());
+        await selectSingleView();
+        await click(button('次のリンク'));
+        await waitFor(() => expect(button('次の作品')).not.toBeNull());
+        expect(phase()).toBeNull();
+        const resolveEffect = vi.spyOn(visitEffects, 'settingsForVisit');
+        const beforeOpen = window.history.length;
+        const beforeRequests = requests.length;
+        await act(async () => {
+            button('次の作品')!.click();
+            button('次の作品')!.click();
+        });
+        expect(phase()).toBe('in');
+        expect(requests).toHaveLength(beforeRequests);
+        await waitFor(() => expect(phase()).toBe('waiting'));
+        expect(resolveEffect).toHaveBeenCalledWith(settings, 'fade');
+        await waitFor(() => expect(resolveSecond).toBeTypeOf('function'));
+        expect(requests.slice(beforeRequests)).toEqual([secondUrl]);
+        await act(async () => { resolveSecond?.(); resolveSecond = undefined; });
+        await waitFor(() => expect(phase()).toBe('out'));
+        await waitFor(() => expect(phase()).toBeNull());
+        expect(window.history.length).toBe(beforeOpen + 1);
+        await act(async () => { window.history.back(); });
+        await waitFor(() => {
+            expect(window.location.pathname).toBe(portfolioUrl);
+            expect(window.location.search).toBe('?selectedLinkKey=' + secondKey);
+            expect(button('次の作品')).not.toBeNull();
+        });
+        expect(phase()).toBeNull();
+        expect(requests.slice(beforeRequests)).toEqual([secondUrl]);
+
+        // 元一覧ON→汎用OFF。復路は到着項目の起点を使い、追加GETを発行しない。
+        stopArrivals = observeLinksLauncherArrivals(({ component }) => component === 'LinksLauncher/Show');
+        const originPage = launcher(portfolioUrl, true);
+        originPage.props.linkList = { links: [
+            link(firstKey, '設定なし', genericUrl),
+            { ...link(secondKey, '復路あり', genericUrl), returnEffect: 'fade' },
+        ] };
+        responses.set(portfolioUrl, originPage);
+        await act(async () => { router.visit(portfolioUrl); });
+        await waitFor(() => expect(button('設定なし')).not.toBeNull());
+        await selectSingleView();
+        await click(button('次のリンク'));
+        await waitFor(() => expect(button('復路あり')).not.toBeNull());
+        const back = () => host.querySelector<HTMLButtonElement>('.links-launcher-back');
+        const openChild = async () => {
+            await click(button('復路あり'));
+            await waitFor(() => {
+                expect(window.location.pathname).toBe(genericUrl);
+                expect(back()).not.toBeNull();
+                expect(phase()).toBeNull();
+            });
+        };
+        const grandchildKey = '00000000-0000-4000-8000-000000000009';
+        const childPage = launcher(genericUrl, false);
+        childPage.props.linkList = { links: [
+            { ...link(firstKey, '汎用から孫へ', '/links-launchers/' + grandchildKey), returnEffect: 'fade' },
+            link(secondKey, '別の作品', secondUrl),
+        ] };
+        const grandchild = launcher('/links-launchers/' + grandchildKey, false);
+        grandchild.props.linksLauncher = { linksLauncherKey: grandchildKey, title: '孫一覧' };
+        responses.set(grandchild.url, grandchild);
+        responses.set(genericUrl, childPage);
+        await openChild();
+        await waitFor(() => expect(button('汎用から孫へ')).not.toBeNull());
+        await click(button('汎用から孫へ'));
+        await waitFor(() => { expect(window.location.pathname).toBe(grandchild.url); expect(back()).not.toBeNull(); });
+        await click(back());
+        expect(phase()).toBeNull();
+        await waitFor(() => expect(button('汎用から孫へ')).not.toBeNull());
+        const beforeBack = window.history.length;
+        const requestCount = requests.length;
+        const nativeBack = vi.spyOn(window.history, 'back');
+        await act(async () => { back()!.click(); back()!.click(); });
+        expect(phase()).toBe('in');
+        expect(nativeBack).not.toHaveBeenCalled();
+        expect(document.querySelector<HTMLElement>('[data-page-transition-phase]')?.style.backgroundColor).toBe('rgb(23, 43, 58)');
+        await act(async () => {
+            router.replace({ preserveState: true, preserveScroll: true, props: (props) => ({ ...props, refreshed: true }) });
+        });
+        expect(phase()).toBe('in');
+        await waitFor(() => expect(phase()).toBe('out'));
+        expect(nativeBack).toHaveBeenCalledTimes(1);
+        expect(window.location.search).toBe('?selectedLinkKey=' + secondKey);
+        await waitFor(() => expect(phase()).toBeNull());
+        expect(document.activeElement).toBe(button('復路あり'));
+        expect(window.history.length).toBe(beforeBack);
+        expect(requests).toHaveLength(requestCount);
+
+        const restoreChild = async () => {
+            await act(async () => { window.history.forward(); });
+            await waitFor(() => expect(back()).not.toBeNull());
+            expect(phase()).toBeNull();
+        };
+        await restoreChild();
+        const cancelled = nativeBack.mockImplementationOnce(() => { throw new Error('back rejected'); });
+        await click(back());
+        await waitFor(() => expect(phase()).toBeNull());
+        expect(cancelled).toHaveBeenCalledTimes(2);
+        expect(host.hasAttribute('aria-busy')).toBe(false);
+        expect(window.location.pathname).toBe(genericUrl);
+        await act(async () => { setReduced(true); });
+        await click(back());
+        expect(phase()).toBeNull();
+        await waitFor(() => expect(button('復路あり')).not.toBeNull());
+        await act(async () => { setReduced(false); });
+        await restoreChild();
+        await act(async () => { window.history.back(); });
+        await waitFor(() => expect(button('復路あり')).not.toBeNull());
+        expect(phase()).toBeNull();
+        expect(requests).toHaveLength(requestCount);
+        await restoreChild();
+        await click(back());
+        expect(phase()).toBe('in');
+        await act(async () => { window.history.back(); });
+        await waitFor(() => expect(button('復路あり')).not.toBeNull());
+        expect(phase()).toBeNull();
+        expect(nativeBack).toHaveBeenCalledTimes(5);
+        await selectSingleView();
+        await click(button('前のリンク'));
+        await waitFor(() => expect(button('設定なし')).not.toBeNull());
+        await click(button('設定なし'));
+        await waitFor(() => { expect(back()).not.toBeNull(); expect(phase()).toBeNull(); });
+        await click(back());
+        expect(phase()).toBeNull();
+        await waitFor(() => expect(button('設定なし')).not.toBeNull());
+        expect(nativeBack).toHaveBeenCalledTimes(6);
     } finally {
+        stopArrivals?.();
         stopVeto?.();
-        await act(async () => { root?.unmount(); });
+        await act(async () => {
+            root?.unmount();
+            // Inertiaが履歴復元後に予約したスクロールをモックの解除前に完了させる。
+            await new Promise<number>((resolve) => window.requestAnimationFrame(resolve));
+        });
         for (const [type, listener, options] of windowAdds.mock.calls) window.removeEventListener(type, listener, options);
         for (const [type, listener, options] of documentAdds.mock.calls) document.removeEventListener(type, listener, options);
         resolveTop?.();

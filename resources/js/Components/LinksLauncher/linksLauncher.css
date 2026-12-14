@@ -371,6 +371,7 @@
     box-shadow: 0 0 0.8rem color-mix(in srgb, var(--links-launcher-accent) 20%, transparent);
 }
 
+/* 配置計算と同じ円形の操作領域を保ち、形状は内側の表示だけに適用する。 */
 .links-launcher-orbit-button {
     --links-launcher-orbit-button-size: max(
         var(--links-launcher-orbit-ball),
@@ -404,6 +405,100 @@
     outline-width: calc(3px / var(--links-launcher-orbit-scale));
     outline-offset: calc(1px / var(--links-launcher-orbit-scale));
     box-shadow: 0 0 0 calc(2px / var(--links-launcher-orbit-scale)) rgba(2, 6, 23, 0.88);
+}
+
+.links-launcher-selection--custom {
+    width: max(44px, var(--links-launcher-sphere-size));
+    aspect-ratio: 1;
+}
+
+.links-launcher-selection--custom[data-frame="sphere"] {
+    border-radius: 50%;
+}
+
+/* 軌道奥の操作領域を保ち、内側の表示だけを軌道上の寸法に合わせる。 */
+.links-launcher-button-face {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    container-type: size;
+    pointer-events: none;
+    color: white;
+    text-shadow: 0 1px 4px #020617, 0 0 8px #020617;
+}
+
+.links-launcher-orbit-button .links-launcher-button-face {
+    width: var(--links-launcher-orbit-ball);
+    height: var(--links-launcher-orbit-ball);
+    opacity: var(--links-launcher-orbit-opacity);
+}
+
+.links-launcher-button-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4cqmin;
+    width: 100cqmin;
+    height: 100cqmin;
+    overflow: hidden;
+    font-size: 14cqmin;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+}
+
+.links-launcher-button-face[data-shape="sphere"] .links-launcher-button-body {
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 30% 18%, #ffffff80, transparent 40%),
+        radial-gradient(circle at 65% 85%, #02061799, transparent 68%),
+        var(--links-launcher-sphere, var(--links-launcher-accent));
+    box-shadow: inset 0 0 0 1px #ffffff80, 0 2cqmin 7cqmin var(--links-launcher-shadow, #02061766);
+}
+
+.links-launcher-button-face:is([data-shape="square"], [data-shape="card"]) .links-launcher-button-body {
+    border: 1px solid color-mix(in srgb, var(--links-launcher-accent) 70%, white);
+    border-radius: 10cqmin;
+    background: linear-gradient(155deg, color-mix(in srgb, var(--links-launcher-accent) 25%, #0f172a), #020617);
+    box-shadow: inset 0 1px 0 #ffffff38, 0 2cqmin 5cqmin #02061750;
+}
+
+.links-launcher-button-face[data-shape="card"] .links-launcher-button-body {
+    height: 72cqmin;
+    border-radius: 6cqmin;
+}
+
+.links-launcher-button-body :is(.links-launcher-sphere-icon, svg) {
+    width: 48cqmin;
+    height: 48cqmin;
+    max-height: 70%;
+    flex: none;
+}
+
+.links-launcher-button-body--both :is(.links-launcher-sphere-icon, svg) {
+    width: 28cqmin;
+    height: 28cqmin;
+}
+
+.links-launcher-button-label {
+    display: -webkit-box;
+    max-width: 88%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.links-launcher-button-body--both .links-launcher-button-label {
+    font-size: 11cqmin;
+    -webkit-line-clamp: 2;
+}
+
+.links-launcher-button-face[data-shape="sphere"] :is(.links-launcher-selection-image, .links-launcher-button-label) {
+    max-width: 70%;
+    max-height: 70%;
 }
 
 .links-launcher-glass {
@@ -553,6 +648,16 @@
 @media (max-width: 640px) {
     .links-launcher-neighbor--previous { left: 10%; }
     .links-launcher-neighbor--next { right: 10%; }
+
+    /* 幅の狭い画面では矢印の上に隣接プレビューを置き、中央の操作領域を空ける。 */
+    .links-launcher-stage:has(> .links-launcher-selection--custom) .links-launcher-neighbor {
+        top: calc(50% - 3.5rem);
+        width: min(14vw, 3.25rem);
+        height: min(14vw, 3.25rem);
+    }
+
+    .links-launcher-stage:has(> .links-launcher-selection--custom) .links-launcher-neighbor--previous { left: 0; }
+    .links-launcher-stage:has(> .links-launcher-selection--custom) .links-launcher-neighbor--next { right: 0; }
 }
 
 @media (orientation: landscape) and (max-height: 540px) {

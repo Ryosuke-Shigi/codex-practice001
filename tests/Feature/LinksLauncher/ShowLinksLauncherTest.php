@@ -7,6 +7,7 @@ use App\Models\LinkPage;
 use App\Models\LinksLauncher;
 use App\Responders\LinksLauncher\LinksLauncherResponder;
 use App\Support\Portfolio\PortfolioLinksLauncherDefinition;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -15,6 +16,8 @@ use Tests\TestCase;
 
 class ShowLinksLauncherTest extends TestCase
 {
+    private const SETTINGS_MIGRATION = 'migrations/2026_12_14_000000_create_links_launcher_initial_presentations_table.php';
+
     public function test_canonical_portfolio_entry_uses_the_launcher_contract(): void
     {
         LinksLauncher::query()->create([
@@ -46,6 +49,7 @@ class ShowLinksLauncherTest extends TestCase
 
         $migration = require database_path('migrations/2026_11_23_000000_create_links_lanchar_tables.php');
         $migration->up();
+        (require database_path('migrations/2026_12_14_000001_create_link_button_settings_table.php'))->up();
     }
 
     public function test_legacy_entries_redirect_to_the_canonical_path_with_the_original_query(): void
@@ -87,6 +91,121 @@ class ShowLinksLauncherTest extends TestCase
                     ->etc()
                 );
         }
+    }
+
+    public function test_config_selects_the_initial_view_by_uuid_independently_of_entry_and_query(): void
+    {
+        $key = PortfolioLinksLauncherDefinition::LINKS_LAUNCHER_KEY;
+        LinksLauncher::query()->create(['links_launcher_key' => $key]);
+        $other = LinksLauncher::query()->create();
+        config(['links_launcher.initial_presentations' => [$key => 'single']]);
+
+        foreach (['/portfolio/links-launcher', '/links-launchers/'.$key] as $url) {
+            $this->get($url.'?source=db&initialPresentation=carousel')
+                ->assertOk()
+                ->assertInertia(fn (Assert $props) => $props
+                    ->where('linksLauncher.initialPresentation', 'single')
+                    ->missing('linksLauncher.source')
+                    ->has('linkList.links', 0)
+                    ->etc()
+                );
+        }
+
+        $this->get('/links-launchers/'.$other->links_launcher_key.'?initialPresentation=single')
+            ->assertOk()
+            ->assertInertia(fn (Assert $props) => $props
+                ->where('linksLauncher.initialPresentation', 'carousel')
+                ->etc()
+            );
+    }
+
+    public function test_initial_settings_migration_preserves_existing_launchers_and_links(): void
+    {
+        $launcher = LinksLauncher::query()->create();
+        $key = $launcher->links_launcher_key;
+        $link = $this->createLink($launcher);
+        $migration = require database_path(self::SETTINGS_MIGRATION);
+        $migration->up();
+        $this->assertDatabaseCount('links_launcher_initial_presentations', 0);
+        DB::table('links_launcher_initial_presentations')->insert(['links_launcher_key' => $key]);
+        $migration->down();
+        $this->assertFalse(Schema::hasTable('links_launcher_initial_presentations'));
+        $migration->up();
+        $this->assertDatabaseCount('links_launcher_initial_presentations', 0);
+        $this->assertDatabaseHas('links_launchers', ['links_launcher_key' => $key]);
+        $this->assertDatabaseHas('links', ['link_key' => $link->link_key, 'owner_links_launcher_key' => $key]);
+    }
+
+    public function test_a_launcher_cannot_have_two_initial_settings(): void
+    {
+        (require database_path(self::SETTINGS_MIGRATION))->up();
+        $row = ['links_launcher_key' => LinksLauncher::query()->create()->links_launcher_key];
+        DB::table('links_launcher_initial_presentations')->insert($row);
+
+        $this->expectException(QueryException::class);
+        DB::table('links_launcher_initial_presentations')->insert($row);
+    }
+
+    public function test_an_initial_setting_requires_an_existing_launcher(): void
+    {
+        (require database_path(self::SETTINGS_MIGRATION))->up();
+        $this->expectException(QueryException::class);
+        DB::table('links_launcher_initial_presentations')->insert(['links_launcher_key' => (string) Str::uuid()]);
+    }
+
+    public function test_only_physical_deletion_removes_the_setting(): void
+    {
+        (require database_path(self::SETTINGS_MIGRATION))->up();
+        $launcher = LinksLauncher::query()->create();
+        DB::table('links_launcher_initial_presentations')->insert(['links_launcher_key' => $launcher->links_launcher_key]);
+        $launcher->delete();
+        $this->assertDatabaseCount('links_launcher_initial_presentations', 1);
+        $launcher->forceDelete();
+        $this->assertDatabaseCount('links_launcher_initial_presentations', 0);
+    }
+
+    public function test_db_settings_are_selected_by_uuid_for_both_entries_without_config_fallback(): void
+    {
+        (require database_path(self::SETTINGS_MIGRATION))->up();
+        $key = PortfolioLinksLauncherDefinition::LINKS_LAUNCHER_KEY;
+        LinksLauncher::query()->create(['links_launcher_key' => $key]);
+        $other = LinksLauncher::query()->create()->links_launcher_key;
+        config([
+            'links_launcher.database_initial_presentation_keys' => [$key],
+            'links_launcher.initial_presentations' => [$key => 'single', $other => 'single'],
+        ]);
+        $settings = DB::table('links_launcher_initial_presentations');
+        $settings->insert(['links_launcher_key' => $other, 'presentation_id' => 'carousel']);
+        $this->get('/links-launchers/'.$other.'?source=db')->assertOk()
+            ->assertInertia(fn (Assert $props) => $props->where('linksLauncher.initialPresentation', 'single')->etc());
+
+        foreach (['missing', null, 'unknown', 'carousel', 'single'] as $value) {
+            if ($value !== 'missing') {
+                $settings->updateOrInsert(['links_launcher_key' => $key], ['presentation_id' => $value]);
+            }
+            config(['links_launcher.initial_presentations.'.$key => $value === 'single' ? 'carousel' : 'single']);
+            foreach (['/portfolio/links-launcher', '/links-launchers/'.$key] as $url) {
+                $this->get($url.'?source=config&initialPresentation=single')->assertOk()
+                    ->assertInertia(fn (Assert $props) => $props
+                        ->where('linksLauncher.initialPresentation', $value === 'single' ? 'single' : 'carousel')
+                        ->missing('linksLauncher.source')
+                        ->etc());
+            }
+        }
+    }
+
+    public function test_db_read_failure_is_not_treated_as_missing_or_retried_from_config(): void
+    {
+        $key = LinksLauncher::query()->create()->links_launcher_key;
+        config([
+            'links_launcher.database_initial_presentation_keys' => [$key],
+            'links_launcher.initial_presentations' => [$key => 'single'],
+        ]);
+        // 設定テーブルを作らず、一覧本体の取得後に設定のSQLだけを失敗させる。
+        $this->withoutExceptionHandling();
+        $this->expectException(QueryException::class);
+        $this->expectExceptionMessage('links_launcher_initial_presentations');
+        $this->get('/links-launchers/'.$key);
     }
 
     public function test_the_host_binding_can_supply_a_different_top_without_changing_common_code(): void

@@ -15,20 +15,20 @@ import { createPortal } from 'react-dom';
 
 import usePrefersReducedMotion from '@/Hooks/usePrefersReducedMotion';
 
-import './pageTransition.css';
+import { settingsForVisit, type Settings, type TransitionEffect } from './visitEffect';
 
-type Settings = {
-    readonly enabled: true;
-    readonly in_pattern: number;
-    readonly out_pattern: number;
-    readonly color: string;
-    readonly image: string | null;
-};
+import './pageTransition.css';
 
 type Phase = 'in' | 'waiting' | 'out';
 type Layer = { id: string; settings: Settings; phase: Phase };
 type Visit = (href: string, options?: VisitOptions, release?: () => void) => boolean;
+type HistoryTarget = {
+    matchesUrl: (href: string) => boolean;
+    matchesPage: (page: Page) => boolean;
+};
+
 type Operation = {
+    back?: HistoryTarget & { popped: boolean; timer?: number };
     id: string;
     href: string;
     options: VisitOptions;
@@ -46,7 +46,7 @@ type Operation = {
 };
 
 type TransitionContext = {
-    start: (settings: Settings, ...args: Parameters<Visit>) => boolean;
+    start: (settings: Settings, href: string, options?: VisitOptions, release?: () => void, back?: HistoryTarget) => boolean;
     observe: (page: Page) => void;
     inProgress: boolean;
 };
@@ -137,7 +137,7 @@ function visitNormally(
     return true;
 }
 
-export function usePageTransition() {
+export function usePageTransition(effect?: TransitionEffect) {
     const context = useContext(Context);
     const page = usePage();
     const reducedMotion = usePrefersReducedMotion();
@@ -146,13 +146,25 @@ export function usePageTransition() {
     const shouldAnimate = context !== null && enabled && !reducedMotion;
 
     const visit: Visit = (href, options, release) => {
-        if (context === null || settings === null || reducedMotion) {
+        const visitSettings = settingsForVisit(settings, effect);
+        if (context === null || visitSettings === null || reducedMotion) {
             return visitNormally(href, options, release, context !== null);
         }
-        return context.start(settings, href, options, release);
+        return context.start(visitSettings, href, options, release);
     };
 
-    return { enabled, shouldAnimate, visit, inProgress: context?.inProgress ?? false };
+    // 復路には押したリンクの起点で有効だった色だけを使う。現在の画面のON/OFFは変更しない。
+    const back = (target?: HistoryTarget & { color: string }) => {
+        if (context?.inProgress) return;
+        if (!target || !context || reducedMotion) {
+            window.history.back();
+            return;
+        }
+        const fade: Settings = { enabled: true, color: target.color, image: null, in_pattern: 1, out_pattern: 1 };
+        context.start(fade, window.location.href, undefined, undefined, target);
+    };
+
+    return { enabled, shouldAnimate, visit, back, color: settings?.color, inProgress: context?.inProgress ?? false };
 }
 
 /** 到着先の既存focus処理は、画面を操作できるようになってから再開します。 */
@@ -264,6 +276,7 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
     const release = useCallback((operation: Operation, restoreFocus = false) => {
         if (active.current !== operation) return;
         active.current = null;
+        if (operation.back?.timer !== undefined) window.clearTimeout(operation.back.timer);
         if (operation.frame !== undefined) window.cancelAnimationFrame(operation.frame);
         setLayer(null);
         operation.release();
@@ -313,6 +326,16 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
     const dispatch = useCallback((operation: Operation) => {
         if (active.current !== operation || operation.dispatched) return;
         operation.dispatched = true;
+        if (operation.back) {
+            // backには完了通知がない。履歴が移動しない場合も再試行せず操作を返す。
+            operation.back.timer = window.setTimeout(() => release(operation, true), 3000);
+            try {
+                window.history.back();
+            } catch {
+                release(operation, true);
+            }
+            return;
+        }
         const options = operation.options;
         let started = false;
         try {
@@ -368,6 +391,24 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
         if (arrivalFocusPage.current !== page) arrivalFocusPage.current = null;
         const operation = active.current;
         if (operation === null) return;
+        if (operation.back) {
+            if (!operation.back.popped && isSameScreen(operation.sourcePage, page)) {
+                // 背景更新では戻る操作を失わず、取消時の復帰対象だけを更新する。
+                operation.sourcePage = page;
+                return;
+            }
+            if (!operation.back.popped || !operation.back.matchesPage(page)) {
+                interrupt(operation);
+                return;
+            }
+            // 履歴復元ではvisitのsuccessは発生しない。対応するpopstateとcommitで確定する。
+            window.clearTimeout(operation.back.timer);
+            operation.expectedPage = page;
+            operation.successPage = page;
+            if (!operation.animate) release(operation);
+            else beginOut(operation);
+            return;
+        }
         if (page === operation.expectedPage) {
             beginOut(operation);
         } else if (operation.successPage !== null || !isSameScreen(operation.sourcePage, page)) {
@@ -379,11 +420,12 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
         }
     }, [beginOut, interrupt]);
 
-    const start = useCallback<TransitionContext['start']>((settings, href, options = {}, done = () => undefined) => {
+    const start = useCallback<TransitionContext['start']>((settings, href, options = {}, done = () => undefined, back) => {
         if (active.current !== null) return false;
         arrivalFocusPage.current = null;
         const operation: Operation = {
             id: String(++visitSequence),
+            back: back && { ...back, popped: false },
             href,
             options,
             release: done,
@@ -430,7 +472,7 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
         }
     }, [appRoot, layer]);
 
-    // 不透明なwaiting状態のDOM反映後に対象GETを送ります。
+    // 不透明なwaiting状態のDOM反映後にGETまたは履歴移動を一度だけ実行します。
     useLayoutEffect(() => {
         const operation = active.current;
         if (operation !== null && layer?.id === operation.id && layer.phase === 'waiting') {
@@ -473,7 +515,13 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
         });
         const onPopstate = () => {
             arrivalFocusPage.current = null;
-            if (active.current) interrupt(active.current);
+            const operation = active.current;
+            if (operation?.back && operation.dispatched && !operation.back.popped
+                && operation.back.matchesUrl(window.location.href)) {
+                operation.back.popped = true;
+                return;
+            }
+            if (operation) interrupt(operation);
         };
         const onPageHide = () => {
             arrivalFocusPage.current = null;
@@ -489,6 +537,7 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
             const operation = active.current;
             if (operation) {
                 active.current = null;
+                if (operation.back?.timer !== undefined) window.clearTimeout(operation.back.timer);
                 if (operation.frame !== undefined) window.cancelAnimationFrame(operation.frame);
                 operation.release();
             }

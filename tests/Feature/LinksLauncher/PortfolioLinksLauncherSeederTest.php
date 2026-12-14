@@ -30,6 +30,7 @@ class PortfolioLinksLauncherSeederTest extends TestCase
 
         $migration = require database_path('migrations/2026_11_23_000000_create_links_lanchar_tables.php');
         $migration->up();
+        (require database_path('migrations/2026_12_14_000001_create_link_button_settings_table.php'))->up();
     }
 
     public function test_portfolio_entry_reuses_the_current_projects_and_destinations_in_order(): void

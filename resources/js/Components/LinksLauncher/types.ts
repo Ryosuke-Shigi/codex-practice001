@@ -1,6 +1,16 @@
 import type { RefObject } from 'react';
 
+import type { TransitionEffect } from '@/Components/Common/PageTransition/visitEffect';
+
+export type LinkButtonDisplay = {
+    readonly shape: 'sphere' | 'square' | 'card' | 'none' | null;
+    readonly content: 'icon' | 'text' | 'both' | null;
+    readonly label: string;
+};
+
 export type LinkDisplayValues = {
+    /** 未設定・効果のみ・旧履歴では従来の表示を使う。 */
+    readonly button?: LinkButtonDisplay;
     readonly title: string;
     readonly description: string | null;
     readonly selectionDisplayType: 'image' | 'sphere';
@@ -22,6 +32,8 @@ export type LinkDisplayValues = {
 export type LinksLauncherLink = {
     readonly linkKey: string;
     readonly destinationUrl: string | null;
+    readonly forwardEffect?: TransitionEffect;
+    readonly returnEffect?: TransitionEffect;
     readonly displayValues: LinkDisplayValues;
 };
 
@@ -29,6 +41,8 @@ export type LinksLauncherPageProps = {
     readonly navigation: { readonly topUrl: string };
     readonly linksLauncher: {
         readonly linksLauncherKey: string;
+        /** 旧履歴には未収録。対応していない方式は表示時に既定値へ戻します。 */
+        readonly initialPresentation?: string | null;
         readonly title: string | null;
         readonly description: string | null;
     };
