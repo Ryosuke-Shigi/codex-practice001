@@ -34,6 +34,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
+require __DIR__.'/lumilab.php';
+
 Route::get('/', function () {
     return Inertia::render('Welcome');
 })->name('welcome');
