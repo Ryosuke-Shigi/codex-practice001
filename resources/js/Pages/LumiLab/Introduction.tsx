@@ -24,7 +24,7 @@ export default function Introduction({ title, body, navigation }: Props) {
             </nav>
             <article>
                 <p lang="en">Lumilab</p>
-                <h1 tabIndex={-1} ref={heading => heading?.focus({ preventScroll: true })}>{title}</h1>
+                <h1 tabIndex={-1} data-page-transition-arrival-focus ref={heading => heading?.focus({ preventScroll: true })}>{title}</h1>
                 <p>{body}</p>
                 <small>詳しいご案内は準備中です。</small>
             </article>

@@ -66,7 +66,7 @@ final class LumiLabNavigationTest extends TestCase
         $this->assertSame([], DB::getQueryLog());
     }
 
-    public function test_transition_targets_cover_only_the_two_outbound_paths_and_their_returns(): void
+    public function test_zoom_routes_keep_their_returns_and_only_outbound_introductions_fade(): void
     {
         $top = $this->page('/', 'Top');
         $entry = $top['enterUrl'];
@@ -84,14 +84,27 @@ final class LumiLabNavigationTest extends TestCase
         $this->assertTrue($business['transitionTargets']['/']['reverse']);
         $this->assertSame(['/materials/service-guides/first'], $business['navigation']['topAliases']);
         $this->assertTrue($business['transitionTargets']['/materials/service-guides/first']['reverse']);
-        $this->assertSame([$entry], array_keys($services['transitionTargets']));
+        $introductions = array_column($services['linkList']['links'], 'destinationUrl', 'linkKey');
+        $this->assertCount(5, $introductions);
+        $this->assertSame([$entry, ...array_values($introductions)], array_keys($services['transitionTargets']));
+        foreach ($introductions as $url) {
+            $this->assertSame(['effect' => 'fade'], $services['transitionTargets'][$url]);
+        }
         $this->assertTrue($services['transitionTargets'][$entry]['reverse']);
         $this->assertNull($intro['pageTransition']);
         $this->assertArrayNotHasKey('transitionTargets', $intro);
 
+        $first = array_key_first($introductions);
+        config(["lumilab.transitions.$first" => null]);
+        $mixed = $this->page($list, 'Launcher');
+        $this->assertArrayNotHasKey($introductions[$first], $mixed['transitionTargets']);
+        $this->assertSame(['effect' => 'fade'], $mixed['transitionTargets'][$introductions[array_key_last($introductions)]]);
+        $this->assertSame($services['linkList'], $mixed['linkList']);
+
         config(['lumilab.transitions' => []]);
         $this->assertNull($this->page('/', 'Top')['pageTransition']);
         $this->assertNull($this->page($entry, 'Launcher')['pageTransition']);
+        $this->assertNull($this->page($list, 'Launcher')['pageTransition']);
     }
 
     public function test_presentation_and_display_settings_are_local_to_the_guide(): void
