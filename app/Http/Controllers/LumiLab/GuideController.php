@@ -11,9 +11,9 @@ use Inertia\Response;
 
 final readonly class GuideController
 {
-    public function __construct(private GuideQuery $query, private GuideResponder $responder) {}
+    public function __construct(private GuideQuery $query) {}
 
-    public function launcher(Request $request, string $launcherKey): Response
+    public function launcher(Request $request, GuideResponder $responder, string $launcherKey): Response
     {
         $selected = $request->query('selectedLinkKey');
         $input = new ShowLinksLauncherInputDTO(
@@ -21,11 +21,11 @@ final readonly class GuideController
             is_string($selected) && Str::isUuid($selected) ? $selected : null,
         );
 
-        return $this->responder->launcher($this->query->launcher($input));
+        return $responder->launcher($this->query->launcher($input));
     }
 
-    public function introduction(string $linkKey): Response
+    public function introduction(GuideResponder $responder, string $linkKey): Response
     {
-        return $this->responder->introduction($this->query->introduction($linkKey));
+        return $responder->introduction($this->query->introduction($linkKey));
     }
 }

@@ -26,7 +26,7 @@ final readonly class GuideResponder
         $entry = config('lumilab.entry');
         $url = $this->launcherUrl($entry);
 
-        return $this->page('Top', ['enterUrl' => $url], [$url => config("lumilab.transitions.$entry")]);
+        return $this->page('Top', ['enterUrl' => $url], [$url => PageTransitionCommon::effect($this->request, $entry)]);
     }
 
     public function launcher(GuideLauncherDTO $guide): Response
@@ -36,12 +36,12 @@ final readonly class GuideResponder
         abort_if($launcher === null, 404);
 
         $targets = [];
-        $inbound = config("lumilab.transitions.$launcher->linksLauncherKey");
+        $inbound = PageTransitionCommon::effect($this->request, $launcher->linksLauncherKey);
         if ($inbound && $guide->parentKey !== null) {
-            $targets[$this->launcherUrl($guide->parentKey)] = $inbound + ['reverse' => true];
+            $targets[$this->launcherUrl($guide->parentKey)] = ['reverse' => true] + $inbound;
         } elseif ($inbound && $launcher->linksLauncherKey === config('lumilab.entry')) {
             foreach (['lumilab.top', 'lumilab.materials.service-guides.first'] as $route) {
-                $targets[route($route, absolute: false)] = $inbound + ['reverse' => true];
+                $targets[route($route, absolute: false)] = ['reverse' => true] + $inbound;
             }
         }
 
@@ -54,7 +54,7 @@ final readonly class GuideResponder
                 $destination = route('lumilab.introduction', ['linkKey' => $link->linkKey], false);
             }
             $targetKey = $child ?? $link->linkKey;
-            $targets[$destination] = config("lumilab.transitions.$targetKey");
+            $targets[$destination] = PageTransitionCommon::effect($this->request, $targetKey);
             $links[] = new LinkDTO(
                 $link->linkKey,
                 $destination,
@@ -84,6 +84,9 @@ final readonly class GuideResponder
     {
         abort_if($item === null, 404);
 
+        $return = PageTransitionCommon::effect($this->request, $item->linkKey);
+        $list = $this->launcherUrl($item->launcherKey);
+
         return $this->page('Introduction', [
             'title' => $item->title,
             'body' => $item->body,
@@ -91,7 +94,7 @@ final readonly class GuideResponder
                 'topUrl' => route('lumilab.top', absolute: false),
                 'parentUrl' => $this->launcherUrl($item->launcherKey, $item->linkKey),
             ],
-        ]);
+        ], $return ? [$list => ['reverse' => true] + $return] : []);
     }
 
     private function launcherUrl(string $launcherKey, ?string $selectedLinkKey = null): string

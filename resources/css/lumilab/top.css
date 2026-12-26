@@ -156,9 +156,9 @@ body {
 
 /*
  * 復路の最小倍率は 1/1.26。縦73%支点では上に 0.73×0.18 = 13.14% 必要。
- * 画面を切るのは共通の body に任せ、操作部の背面だけを四辺14%延長する。
+ * 画面を切るのは共通の body に任せ、操作部の背面だけを四辺に最低14%延長する。
  */
-body:has(> [data-page-transition-zoom="back"], > [data-page-transition-arrival="expand"]) {
+body:has(> [data-page-transition-bleed]) {
     .guide-top {
         position: relative;
         isolation: isolate;
@@ -167,36 +167,39 @@ body:has(> [data-page-transition-zoom="back"], > [data-page-transition-arrival="
     :is(.guide-top, .guide-entrance .links-launcher-page, .guide-services .links-launcher-page)::after {
         content: "";
         position: absolute;
-        inset: -14%;
+        --pad: max(0.14, var(--page-zoom-bleed, 0));
+        --extension: calc(100% * var(--pad));
+        --ratio: calc(1 + 2 * var(--pad));
+        inset: calc(-1 * var(--extension));
         pointer-events: none;
         z-index: -2;
 
         /* 元のグラデーションの両端を、拡張後も同じ座標に置く。 */
-        --start: calc(14% / 1.28);
+        --start: calc(var(--extension) / var(--ratio));
         --end: calc(100% - var(--start));
-        --radius-x: calc(50% * sqrt(2) / 1.28);
+        --radius-x: calc(50% * sqrt(2) / var(--ratio));
     }
 
     :is(.guide-entrance, .guide-services) .links-launcher-page::after {
         background:
-            radial-gradient(ellipse var(--radius-x) calc(63% * sqrt(2) / 1.28) at 50% calc((37% + 14%) / 1.28),
+            radial-gradient(ellipse var(--radius-x) calc(63% * sqrt(2) / var(--ratio)) at 50% calc((37% + var(--extension)) / var(--ratio)),
                 color-mix(in srgb, var(--links-launcher-accent) 24%, transparent), transparent 62%),
             linear-gradient(140deg, var(--links-launcher-background) var(--start), #020617 var(--end));
     }
 
     .guide-services .links-launcher-page:has(.guide-services-list)::after {
         background:
-            radial-gradient(ellipse var(--radius-x) calc(95% * sqrt(2) / 1.28) at 50% calc((5% + 14%) / 1.28),
+            radial-gradient(ellipse var(--radius-x) calc(95% * sqrt(2) / var(--ratio)) at 50% calc((5% + var(--extension)) / var(--ratio)),
                 #325e4e, transparent 65%),
             linear-gradient(165deg, #123a32 var(--start), #081e1c var(--end));
     }
 
     .guide-top::after {
         /* 道を上下対称に延ばし、上端を元の73%で切る。横の中心移動分だけ斜線を補正。 */
-        --edge: calc(50% + 7vw * sin(20deg));
-        --road-height: calc((27% + 2 * 14%) / 1.28);
+        --edge: calc(50% + 50vw * var(--pad) * sin(20deg));
+        --road-height: calc((27% + 2 * var(--extension)) / var(--ratio));
         background:
-            linear-gradient(#f6f3ea 0 0) top / 100% calc((73% + 14%) / 1.28) no-repeat,
+            linear-gradient(#f6f3ea 0 0) top / 100% calc((73% + var(--extension)) / var(--ratio)) no-repeat,
             linear-gradient(160deg, transparent var(--edge), #e7e5cc var(--edge)) left bottom / 50% var(--road-height) no-repeat,
             linear-gradient(200deg, transparent var(--edge), #e7e5cc var(--edge)) right bottom / 50% var(--road-height) no-repeat,
             #f6f3ea;

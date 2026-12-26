@@ -1,17 +1,11 @@
-type Zoom = {
-    readonly effect: 'zoom-fade';
-    readonly x: number;
-    readonly y: number;
-    readonly scale: number;
-    readonly reverse?: boolean;
-    readonly arrival?: 'expand';
-};
+import type { PageEffect, Zoom } from './pageEffects';
 
-type Fade = { readonly effect: TransitionEffect };
-
-export type TransitionTargets = Readonly<Record<string, Zoom | Fade>>;
+export type TransitionTargets = Readonly<Record<string, PageEffect>>;
 
 export type Settings = {
+    readonly slide?: true;
+    readonly reverse?: true;
+    readonly duration?: number;
     readonly zoom?: Zoom;
     readonly enabled: true;
     readonly in_pattern: number;
@@ -38,8 +32,16 @@ export function settingsForTarget(
     if (!settings || !targets) return settings;
     const url = new URL(href, origin);
     const target = url.origin === origin ? targets[url.pathname] : undefined;
-    if (target?.effect === 'fade') return settingsForVisit(settings, target.effect);
-    if (target?.effect !== 'zoom-fade' || !(target.scale > 1 && target.scale <= 2)
-        || !(target.x >= 0 && target.x <= 100 && target.y >= 0 && target.y <= 100)) return null;
-    return { ...settings, zoom: target };
+    if (!target) return null;
+    const { duration, reverse } = target;
+    if (duration !== undefined && (!Number.isFinite(duration) || duration <= 0 || duration > 10000)) return null;
+    if (reverse !== undefined && typeof reverse !== 'boolean') return null;
+    const options = { ...(duration !== undefined && { duration }), ...(reverse && { reverse: true as const }) };
+    if (target.effect === 'fade') return settingsForVisit({ ...settings, ...options }, target.effect);
+    if (target.effect === 'slide') return { ...settings, ...options, slide: true };
+    if (target.effect !== 'zoom-fade' && target.effect !== 'pickup-zoom-in' && target.effect !== 'pickup-zoom-out') return null;
+    if (![target.x, target.y, target.scale].every(Number.isFinite)
+        || target.scale <= 1 || target.scale > 2 || target.x < 0 || target.x > 100 || target.y < 0 || target.y > 100
+        || (target.arrival !== undefined && target.arrival !== 'expand')) return null;
+    return { ...settings, ...options, zoom: target };
 }

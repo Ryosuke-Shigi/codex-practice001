@@ -15,6 +15,7 @@ import { createPortal } from 'react-dom';
 
 import usePrefersReducedMotion from '@/Hooks/usePrefersReducedMotion';
 
+import { fade, slide, zoomFrame } from './pageEffects';
 import { settingsForTarget, settingsForVisit, type Settings, type TransitionEffect, type TransitionTargets } from './visitEffect';
 
 import './pageTransition.css';
@@ -54,8 +55,7 @@ type TransitionContext = {
 const Context = createContext<TransitionContext | null>(null);
 const visitHeader = 'X-Page-Transition-Visit';
 let visitSequence = 0;
-const animationDuration = 240;
-const animations: Readonly<Record<number, string>> = { 1: 'fade' };
+const animations: Readonly<Record<number, string>> = { 1: fade.cover };
 
 function settingsFor(page: Page): Settings | null {
     const value = page.props?.pageTransition;
@@ -159,7 +159,7 @@ export function usePageTransition(effect?: TransitionEffect) {
         // 到着印と画面の復路設定が揃ったときだけ、実際の履歴移動を覆う。URLを新規訪問しない。
         if (context && !reducedMotion && targets && sourceUrl) {
             const reverse = settingsForTarget(settings, targets, sourceUrl, window.location.origin);
-            if (reverse?.zoom?.reverse) {
+            if (reverse?.reverse) {
                 const matchesUrl = (url: string) => isSameUrl(sourceUrl, url);
                 context.start(reverse, window.location.href, undefined, undefined, {
                     matchesUrl, matchesPage: (restored) => matchesUrl(restored.url),
@@ -219,24 +219,29 @@ function TransitionLayer({
 }) {
     const [imageLoaded, setImageLoaded] = useState(false);
     const { zoom } = layer.settings;
-    const duration = zoom ? 360 : animationDuration;
-    // 往路の到着演出だけを切り替え、履歴上の復路とは区別する。
-    const expandOnArrival = layer.phase === 'out' && !zoom?.reverse && zoom?.arrival === 'expand';
+    const effect = layer.settings.slide ? slide : fade;
+    const duration = layer.settings.duration ?? (zoom ? 360 : effect.duration);
+    const departing = layer.phase === 'in';
+    const frame = useMemo(() => zoom && layer.phase !== 'waiting' ? zoomFrame(zoom, departing) : null,
+        [zoom, departing, layer.phase]);
 
-    // 遮蔽は既存のレイヤーに任せ、下の実画面を同じ時間だけ動かす。待機・中断時にも必ず解除する。
+    // 遮蔽と実画面は同じ時間で動かす。余白は背景の描画だけに利用する。
     useLayoutEffect(() => {
-        if (!zoom || !root?.animate || layer.phase === 'waiting') return;
-        const departing = layer.phase === 'in';
-        const factor = departing ? zoom.scale : Math.sqrt(zoom.scale);
-        const scale = zoom.reverse || expandOnArrival ? 1 / factor : factor;
-        const transformOrigin = `${zoom.x}% ${zoom.y}%`;
+        if (!frame || !root?.animate) return;
+        const { scale, transformOrigin, bleed } = frame;
+        const property = '--page-zoom-bleed';
+        const previous = root.style.getPropertyValue(property);
+        if (bleed) root.style.setProperty(property, String(bleed));
         const still = { transform: 'scale(1)', transformOrigin };
         const moving = { transform: `scale(${scale})`, transformOrigin };
         const animation = root.animate(departing ? [still, moving] : [moving, still], {
             duration, easing: departing ? 'ease-in' : 'ease-out', fill: 'both',
         });
-        return () => animation.cancel();
-    }, [duration, expandOnArrival, layer.phase, root, zoom]);
+        return () => {
+            animation.cancel();
+            if (bleed) root.style.setProperty(property, previous);
+        };
+    }, [departing, duration, frame, root]);
 
     useLayoutEffect(() => {
         if (!root) return;
@@ -262,7 +267,7 @@ function TransitionLayer({
 
     const pattern = layer.phase === 'out' ? layer.settings.out_pattern : layer.settings.in_pattern;
     // 未知のパターンIDは既定のfadeへ戻します。
-    const animation = animations[pattern] ?? animations[1];
+    const animation = layer.settings.slide ? slide.cover : animations[pattern] ?? fade.cover;
 
     return createPortal(
         <div
@@ -270,7 +275,9 @@ function TransitionLayer({
             role="status"
             className={`page-transition-layer page-transition-layer--${animation}-${layer.phase}`}
             data-page-transition-phase={layer.phase}
-            data-page-transition-arrival={expandOnArrival ? 'expand' : undefined}
+            data-page-transition-reverse={layer.settings.reverse}
+            data-page-transition-bleed={frame?.bleed || undefined}
+            data-page-transition-arrival={!departing && frame?.bleed && !zoom?.reverse ? 'expand' : undefined}
             data-page-transition-zoom={zoom ? (zoom.reverse ? 'back' : 'forward') : undefined}
             style={{ backgroundColor: layer.settings.color, animationDuration: `${duration}ms` }}
             onAnimationEnd={(event) => {
@@ -431,7 +438,7 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
             }
             // ChromeではInertiaによる復元先のcommitが、こちらのpopstate通知に先行し得る。
             // 対応する履歴移動を受け取るまで、照合済みのPageだけを保留する。
-            if (operation.settings.zoom && operation.dispatched && !operation.back.popped
+            if (operation.settings.reverse && operation.dispatched && !operation.back.popped
                 && operation.back.matchesPage(page) && operation.back.matchesUrl(window.location.href)) {
                 operation.back.pending = page;
                 return;
