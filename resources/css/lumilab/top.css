@@ -145,7 +145,8 @@ body {
     text-shadow: none;
 }
 
-.links-launcher-page .sr-only {
+.links-launcher-page .sr-only,
+.page-transition-layer > .sr-only {
     position: absolute;
     width: 1px;
     height: 1px;
