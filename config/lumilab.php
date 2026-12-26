@@ -23,14 +23,14 @@ return [
             'presentation' => 'carousel',
             'links' => [
                 '12b833d4-b80f-4930-890b-8c0110092b52' => [
-                    'title' => '不動産コーディネート',
+                    'title' => '不動産コーディネーション',
                     'color' => '#f4c568',
                     'launcher' => $realEstate,
                 ],
             ],
         ],
         $realEstate => [
-            'title' => '不動産コーディネート',
+            'title' => '不動産コーディネーション',
             'presentation' => 'ordered-list',
             'links' => [
                 'fa325cbe-cd38-4c5d-a514-d37fdedc3309' => [

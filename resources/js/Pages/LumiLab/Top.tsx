@@ -12,9 +12,9 @@ export default function Top({ enterUrl }: { readonly enterUrl: string }) {
 
     return (
         <main className="guide-top">
-            <Head title="サービス案内 | LumiLab" />
+            <Head title="サービス案内 | Lumilab" />
             <header>
-                <p lang="en">LumiLab</p>
+                <p lang="en">Lumilab</p>
                 <h1>サービス案内</h1>
                 {transition.shouldAnimate ? (
                     <a

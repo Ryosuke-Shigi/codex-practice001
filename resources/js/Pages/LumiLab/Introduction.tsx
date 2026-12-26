@@ -13,7 +13,7 @@ export default function Introduction({ title, body, navigation }: Props) {
 
     return (
         <main className="guide-introduction">
-            <Head title={title + ' | LumiLab'} />
+            <Head title={title + ' | Lumilab'} />
             <nav aria-label="サービス案内">
                 {canGoBack ? (
                     <button type="button" onClick={() => window.history.back()}>一覧に戻る</button>
@@ -23,7 +23,7 @@ export default function Introduction({ title, body, navigation }: Props) {
                 <Link href={navigation.topUrl}>TOPへ</Link>
             </nav>
             <article>
-                <p lang="en">LumiLab</p>
+                <p lang="en">Lumilab</p>
                 <h1 tabIndex={-1} ref={heading => heading?.focus({ preventScroll: true })}>{title}</h1>
                 <p>{body}</p>
                 <small>詳しいご案内は準備中です。</small>

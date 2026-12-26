@@ -18,6 +18,7 @@ it('returns keyboard focus to ENTER with the server-provided destination when TO
     const root = createRoot(host);
     try {
         act(() => root.render(<Top enterUrl="/entry" />));
+        expect(host.querySelector('p[lang="en"]')?.textContent).toBe('Lumilab');
         const enter = host.querySelector('a');
         expect(enter?.getAttribute('href')).toBe('/entry');
         expect(document.activeElement).toBe(enter);

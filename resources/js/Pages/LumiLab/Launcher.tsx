@@ -12,7 +12,7 @@ export default function Launcher(props: Props) {
     const fixedView = props.linksLauncher.fixedPresentation === 'ordered-list' ? OrderedServices : undefined;
     return (
         <div className={props.navigation.parentUrl ? 'guide-services' : 'guide-entrance'}>
-            <Head title={props.linksLauncher.title + ' | LumiLab'} />
+            <Head title={props.linksLauncher.title + ' | Lumilab'} />
             <LinksLauncherView {...props} fixedView={fixedView} />
         </div>
     );

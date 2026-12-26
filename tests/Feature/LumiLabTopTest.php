@@ -22,7 +22,7 @@ final class LumiLabTopTest extends TestCase
     {
         foreach (['/', self::FIRST] as $path) {
             $this->get(self::HOST.$path)->assertOk()
-                ->assertSee('サービス案内 | LumiLab')
+                ->assertSee('サービス案内 | Lumilab')
                 ->assertDontSee('Portfolio')
                 ->assertInertia(fn (AssertableInertia $page) => $page->component('LumiLab/Top')->url($path));
         }
@@ -46,7 +46,7 @@ final class LumiLabTopTest extends TestCase
     {
         foreach (['/projects', '/lab/lumilab-project-mock'] as $path) {
             $this->get('https://ada-works.dev'.$path)->assertOk()
-                ->assertDontSee('サービス案内 | LumiLab');
+                ->assertDontSee('サービス案内 | Lumilab');
         }
     }
 }
