@@ -38,7 +38,7 @@ export type LinksLauncherLink = {
 };
 
 export type LinksLauncherPageProps = {
-    readonly navigation: { readonly topUrl: string };
+    readonly navigation: { readonly topUrl: string; readonly parentUrl?: string | null };
     readonly linksLauncher: {
         readonly linksLauncherKey: string;
         /** 旧履歴には未収録。対応していない方式は表示時に既定値へ戻します。 */

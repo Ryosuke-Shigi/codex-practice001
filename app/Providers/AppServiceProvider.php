@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Actions\LinksLauncher\Queries\ShowLinksLauncherAction;
+use App\Actions\LumiLab\GuideQuery;
 use App\Events\DanceShortsRadar\DanceShortRankingReadModelRefreshRequested;
 use App\Listeners\DanceShortsRadar\RequestDanceShortRankingReadModelRebuildListener;
 use App\Repositories\ApiCatalog\ApiCatalogCacheRepository;
@@ -55,6 +57,8 @@ use App\Repositories\LinksLauncher\InitialPresentationRepositoryInterface;
 use App\Repositories\LinksLauncher\LinksLauncherRepository;
 use App\Repositories\LinksLauncher\LinksLauncherRepositoryInterface;
 use App\Repositories\LinksLauncher\SelectedInitialPresentationRepository;
+use App\Repositories\LumiLab\GuidePresentationRepository;
+use App\Repositories\LumiLab\GuideRepository;
 use App\Repositories\MimamoriInari\CalendarRepositoryInterface;
 use App\Repositories\MimamoriInari\ShirugearCalendarRepository;
 use App\Repositories\Operations\ServerHealth\DiskUsageRepository;
@@ -78,6 +82,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // LumiLab内だけConfigを供給し、PortfolioのDB取得・初期表示設定は維持する。
+        $this->app->when(GuideQuery::class)
+            ->needs(ShowLinksLauncherAction::class)
+            ->give(static fn (Application $app): ShowLinksLauncherAction => new ShowLinksLauncherAction(
+                $app->make(GuideRepository::class),
+                $app->make(GuidePresentationRepository::class),
+            ));
+
         $this->app->bind(LinksLauncherRepositoryInterface::class, LinksLauncherRepository::class);
         $this->app->bind(InitialPresentationRepositoryInterface::class, static fn (Application $app): InitialPresentationRepositoryInterface => new SelectedInitialPresentationRepository(
             $app->make(ConfigInitialPresentationRepository::class),

@@ -161,6 +161,11 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
                         TOPへ
                     </Link>
                 )}
+                {!showHistoryBack && props.navigation.parentUrl && (
+                    <Link className="links-launcher-back" href={props.navigation.parentUrl} replace>
+                        戻る
+                    </Link>
+                )}
                 {showHistoryBack && (
                     <button
                         className="links-launcher-back"
