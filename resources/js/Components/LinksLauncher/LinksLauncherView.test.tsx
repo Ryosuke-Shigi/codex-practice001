@@ -34,7 +34,8 @@ const inertia = vi.hoisted(() => ({
 
 vi.mock('@inertiajs/react', () => ({
     Head: () => null,
-    Link: ({ children, ...props }: ComponentProps<'a'>) => <a {...props}>{children}</a>,
+    Link: ({ children, replace, ...props }: ComponentProps<'a'> & { replace?: boolean }) =>
+        <a {...props} data-replace={replace}>{children}</a>,
     router: {
         visit: inertia.visit,
         replace: inertia.replace,
@@ -100,6 +101,7 @@ function render(
     topUrl = '/fixture-site/top',
     linksLauncherKey = launcherKey,
     initialPresentation?: string,
+    parentUrl?: string,
 ) {
     act(() =>
         root.render(
@@ -112,7 +114,7 @@ function render(
                 }}
                 selectedLinkKey={selectedLinkKey}
                 linkList={{ links }}
-                navigation={{ topUrl }}
+                navigation={{ topUrl, parentUrl }}
             />,
         ),
     );
@@ -489,6 +491,14 @@ describe('LinksLauncherView', () => {
         })], firstKey, undefined, undefined, mode);
         expect(getButton('画像の題名').textContent).toBe('画像の題名');
         expect(host.querySelector('img')).toBeNull();
+    });
+
+    it('offers a configured parent on direct entry without requiring a previous history entry', () => {
+        render([], null, '/', launcherKey, 'carousel', '/parent');
+
+        expect(host.querySelector('.links-launcher-back')?.getAttribute('href')).toBe('/parent');
+        expect(host.querySelector('.links-launcher-back')?.getAttribute('data-replace')).toBe('true');
+        expect(host.querySelector('.links-launcher-top')?.getAttribute('href')).toBe('/');
     });
 
     it('offers the site-provided TOP on a direct empty untitled launcher without inventing history Back', () => {

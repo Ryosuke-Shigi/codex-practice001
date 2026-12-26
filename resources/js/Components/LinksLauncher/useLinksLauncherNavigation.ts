@@ -11,7 +11,7 @@ import useLinksLauncherHistory, {
     rememberLinksLauncherArrival,
 } from '@/Hooks/useLinksLauncherHistory';
 
-import type { LinksLauncherDirection, LinksLauncherPageProps } from './types';
+import type { LinksLauncherDirection, LinksLauncherLink, LinksLauncherPageProps } from './types';
 
 const visitHeader = 'X-Links-Launcher-Visit';
 let visitSequence = 0;
@@ -37,10 +37,10 @@ export default function useLinksLauncherNavigation({
     linksLauncher,
     selectedLinkKey,
     linkList: { links },
-    navigation: { topUrl },
+    navigation: { topUrl, topAliases },
 }: LinksLauncherPageProps) {
     const page = usePage();
-    const showHistoryBack = useLinksLauncherHistory(topUrl);
+    const showHistoryBack = useLinksLauncherHistory(topUrl, topAliases);
     const [selection, setSelection] = useState<Selection | null>(null);
     const [isNavigating, setIsNavigating] = useState(false);
     const navigating = useRef(false);
@@ -69,8 +69,10 @@ export default function useLinksLauncherNavigation({
     const transition = usePageTransition(selected?.forwardEffect);
     const canSwitch = links.length > 1;
 
-    const selectByKey = useCallback((linkKey: string) => {
-        if (transition.inProgress || navigating.current || linkKey === selected?.linkKey || !links.some((link) => link.linkKey === linkKey)) {
+    const selecting = useRef(false);
+    const selectByKey = useCallback((linkKey: string, onSelected?: () => void) => {
+        if (transition.inProgress || navigating.current || selecting.current
+            || (!onSelected && linkKey === selected?.linkKey) || !links.some((link) => link.linkKey === linkKey)) {
             return;
         }
 
@@ -80,6 +82,7 @@ export default function useLinksLauncherNavigation({
         const arrival = readLinksLauncherArrival(page);
         let replacementProps: typeof page.props | undefined;
 
+        if (onSelected) selecting.current = true;
         setSelection({ launcherKey, serverKey: selectedLinkKey, linkKey });
         router.replace({
             url: href,
@@ -91,10 +94,11 @@ export default function useLinksLauncherNavigation({
             preserveState: true,
             onSuccess: (replaced) => {
                 // 同じURLの別の履歴項目へ戻った場合は、その項目に印を移さない。
-                if (arrival !== null && replaced.url === href && replaced.props === replacementProps) {
-                    rememberLinksLauncherArrival(replaced, arrival.sourceUrl, arrival.origin);
-                }
+                if (!mounted.current || replaced.url !== href || replaced.props !== replacementProps) return;
+                if (arrival !== null) rememberLinksLauncherArrival(replaced, arrival.sourceUrl, arrival.origin);
+                onSelected?.();
             },
+            onFinish: () => { selecting.current = false; },
         });
     }, [launcherKey, links, page, selected?.linkKey, selectedLinkKey, transition.inProgress]);
 
@@ -104,7 +108,7 @@ export default function useLinksLauncherNavigation({
         }
     }, [canSwitch, links, selectByKey, selectedIndex]);
 
-    const openSelected = useCallback(() => {
+    const openLink = useCallback((selected: LinksLauncherLink | null) => {
         if (!selected?.destinationUrl || transition.inProgress || navigating.current) {
             return;
         }
@@ -166,19 +170,39 @@ export default function useLinksLauncherNavigation({
             },
         }, finish);
         if (!accepted) finish();
-    }, [clearInvalidListener, launcherKey, selected, transition]);
+    }, [clearInvalidListener, launcherKey, transition]);
+
+    const openSelected = useCallback(() => openLink(selected), [openLink, selected]);
+
+    // 一覧の履歴項目を書き換えてから、押された項目そのものを開く。直前の選択値は参照しない。
+    const openByKey = (linkKey: string) => {
+        const link = links.find(item => item.linkKey === linkKey);
+        if (link?.destinationUrl) selectByKey(linkKey, () => openLink(link));
+    };
 
     const goBack = () => {
         if (!showHistoryBack || navigating.current || transition.inProgress) return;
-        transition.back(launcherBackTarget(page));
+        transition.back(launcherBackTarget(page), readLinksLauncherArrival(page)?.sourceUrl);
+    };
+
+    const goTop = () => {
+        const source = readLinksLauncherArrival(page)?.sourceUrl;
+        if (transition.hasTargets && source && (source === topUrl || topAliases?.includes(source))) {
+            transition.back(undefined, source);
+            return;
+        }
+        transition.visit(topUrl);
     };
 
     return {
+        goTop,
         goBack,
+        isDeciding: () => selecting.current || navigating.current,
         showHistoryBack,
         canSwitch,
         isNavigating,
         openSelected,
+        openByKey,
         select,
         selectByKey,
         selected,

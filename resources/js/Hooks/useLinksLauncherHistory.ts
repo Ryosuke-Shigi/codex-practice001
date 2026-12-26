@@ -185,9 +185,12 @@ export function rememberLinksLauncherArrival(page: Page, sourceUrl?: string, ori
     window.dispatchEvent(new Event(historyChangedEvent));
 }
 
-function matchesReloadPageUrl(browserUrl: string, responseUrl: string): boolean {
-    const browserPath = canonicalLauncherHistoryUrl(browserUrl);
-    const responsePath = canonicalLauncherHistoryUrl(responseUrl);
+type ReloadScope = 'launcher' | 'local';
+
+function matchesReloadPageUrl(browserUrl: string, responseUrl: string, scope: ReloadScope = 'launcher'): boolean {
+    const normalize = scope === 'local' ? localPath : canonicalLauncherHistoryUrl;
+    const browserPath = normalize(browserUrl);
+    const responsePath = normalize(responseUrl);
     if (browserPath === null || responsePath === null) {
         return false;
     }
@@ -204,9 +207,13 @@ function matchesReloadPageUrl(browserUrl: string, responseUrl: string): boolean 
 
 /**
  * Inertiaは再読込時にrememberedStateを消すため、初期化より前に現在の項目を読みます。
- * 同じ公開一覧の応答なら、初期化時に新しい項目が増えないようブラウザーのURL表記を保ちます。
+ * 同じ画面の応答なら、初期化時に新しい項目が増えないようブラウザーのURL表記を保ちます。
+ * localは呼び出し側が対象画面を限定する場合に使い、旧一覧のURL変換は行いません。
  */
-export function prepareLinksLauncherHistoryReload<TProps extends PageProps>(initialPage: Page<TProps>): Page<TProps> {
+export function prepareLinksLauncherHistoryReload<TProps extends PageProps>(
+    initialPage: Page<TProps>,
+    scope: ReloadScope = 'launcher',
+): Page<TProps> {
     const navigation = performance.getEntriesByType('navigation')[0];
 
     if (!(navigation && 'type' in navigation && navigation.type === 'reload')
@@ -217,7 +224,7 @@ export function prepareLinksLauncherHistoryReload<TProps extends PageProps>(init
     const initialUrl = localPath(window.location.href);
     // createInertiaAppがsetupの前に履歴を復号します。Appの描画でrouter.initが走る前に取得します。
     const arrival = readLinksLauncherArrival();
-    if (initialUrl === null || arrival === null || !matchesReloadPageUrl(initialUrl, initialPage.url)) {
+    if (initialUrl === null || arrival === null || !matchesReloadPageUrl(initialUrl, initialPage.url, scope)) {
         return initialPage;
     }
 
@@ -364,6 +371,7 @@ export function observeStaleLauncherArrival(version: Page['version'], legacyShow
  */
 export function observeLinksLauncherArrivals(
     isTargetPage: (page: { component: string; url: string }) => boolean,
+    timing: 'immediate' | 'afterVisit' = 'immediate',
 ): () => void {
     let candidate: { page: Page; sourceUrl?: string; pushed: boolean } | null = null;
 
@@ -390,7 +398,11 @@ export function observeLinksLauncherArrivals(
             if (pushed) {
                 const origin = visitOrigins.get(page);
                 visitOrigins.delete(page);
-                rememberLinksLauncherArrival(page, sourceUrl, origin);
+                // Inertiaのglobal successはvisit.onSuccessより先。rememberによるPage差替えを
+                // CommitObserverとvisitが同じPageを照合した後に回せるようにする。
+                const remember = () => rememberLinksLauncherArrival(page, sourceUrl, origin);
+                if (timing === 'afterVisit') queueMicrotask(remember);
+                else remember();
             }
         }),
         router.on('error', () => {
@@ -414,13 +426,14 @@ function subscribe(listener: () => void): () => void {
     };
 }
 
-export default function useLinksLauncherHistory(topUrl?: string): boolean {
+export default function useLinksLauncherHistory(topUrl?: string, topAliases?: readonly string[]): boolean {
     const page = usePage();
     const showHistoryBack = useSyncExternalStore(subscribe, () => {
         const arrival = readLinksLauncherArrival(page);
         if (arrival === null) {
             return false;
         }
+        if (arrival.sourceUrl && topAliases?.includes(arrival.sourceUrl)) return false;
         const topPath = topUrl === undefined ? null : historyPath(topUrl);
         return topPath === null || arrival.sourceUrl === undefined || historyPath(arrival.sourceUrl) !== topPath;
     }, () => false);

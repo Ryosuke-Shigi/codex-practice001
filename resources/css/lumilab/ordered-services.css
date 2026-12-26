@@ -1,0 +1,70 @@
+.guide-services .links-launcher-page:has(.guide-services-list) {
+    grid-template-rows: auto 1fr;
+    background:
+        radial-gradient(ellipse at 50% 5%, #325e4e, transparent 65%),
+        linear-gradient(165deg, #123a32, #081e1c);
+}
+
+.guide-services .links-launcher-header:has(+ .guide-services-list) {
+    padding-inline-end: 0;
+}
+
+.guide-services-list {
+    display: grid;
+    gap: clamp(0.6rem, 1.7vh, 1rem);
+    margin: auto;
+    padding: clamp(1rem, 4vh, 3rem) 0;
+    width: min(100%, 42rem);
+    list-style: none;
+}
+
+.guide-services-list li {
+    min-width: 0;
+}
+
+.links-launcher-page .guide-services-list button {
+    display: grid;
+    width: 100%;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    text-align: start;
+    gap: clamp(0.65rem, 2vw, 1.4rem);
+    min-height: 3.5rem;
+    padding: clamp(0.85rem, 2.35vh, 1.55rem) clamp(0.8rem, 3vw, 1.9rem);
+    border: 1px solid #f4f2dc4d;
+    border-radius: 0.85rem;
+    background: #102d28cc;
+    color: #fffdf6;
+    font-size: clamp(1rem, 2.3vw, 1.3rem);
+    font-weight: 600;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.guide-services-detail {
+    display: inline-block;
+    max-width: 100%;
+    font-size: 0.92em;
+}
+
+.guide-services-mark {
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    color: #102d28;
+    background: #f4c568;
+}
+
+.guide-services-list button[aria-current="true"],
+.guide-services-list button:hover {
+    background: #f8f5e9;
+    color: #102d28;
+}
+
+.guide-services-list button:focus-visible {
+    outline: 3px solid #f4c568;
+    outline-offset: 3px;
+}

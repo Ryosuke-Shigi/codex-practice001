@@ -214,6 +214,32 @@ describe('LinksLauncher reload arrival boundary', () => {
         window.history.replaceState(null, '', '/');
     });
 
+    const guide = '/launchers/00000000-0000-4000-8000-000000000001';
+    const article = '/introductions/00000000-0000-4000-8000-000000000002';
+
+    it.each([
+        ['introduction', article, guide],
+        ['selected launcher', guide + '?selectedLinkKey=00000000-0000-4000-8000-000000000002', '/'],
+    ])('preserves a local %s arrival only for a matching reload', (_, url, sourceUrl) => {
+        const page: Page = {
+            component: 'Fixture/Guide', url, version: 'current-build',
+            clearHistory: false, encryptHistory: false, props: { errors: {} }, flash: {}, rememberedState: {},
+        };
+        window.history.replaceState({ page }, '', url);
+        expect(prepareLinksLauncherHistoryReload(page, 'local')).toBe(page);
+
+        const arrival = { url, sourceUrl };
+        inertia.remembered.set(arrivalKey, arrival);
+        expect(prepareLinksLauncherHistoryReload(page)).toBe(page);
+        const other = { ...page, url: url + '#other' };
+        expect(prepareLinksLauncherHistoryReload(other, 'local')).toBe(other);
+
+        const prepared = prepareLinksLauncherHistoryReload(page, 'local');
+        inertia.remembered.clear();
+        dispatch('navigate', { page: prepared });
+        expect(inertia.remembered.get(arrivalKey)).toEqual(arrival);
+    });
+
     it.each([
         ['another launcher', '/links-launchers/00000000-0000-4000-8000-000000000001?tag=one&tag=two&z=+', browserUrl],
         ['a different selection value', path + '?tag=one&tag=three&z=+', browserUrl],

@@ -15,7 +15,7 @@ import { createPortal } from 'react-dom';
 
 import usePrefersReducedMotion from '@/Hooks/usePrefersReducedMotion';
 
-import { settingsForVisit, type Settings, type TransitionEffect } from './visitEffect';
+import { settingsForTarget, settingsForVisit, type Settings, type TransitionEffect, type TransitionTargets } from './visitEffect';
 
 import './pageTransition.css';
 
@@ -28,7 +28,7 @@ type HistoryTarget = {
 };
 
 type Operation = {
-    back?: HistoryTarget & { popped: boolean; timer?: number };
+    back?: HistoryTarget & { popped: boolean; timer?: number; pending?: Page };
     id: string;
     href: string;
     options: VisitOptions;
@@ -142,20 +142,31 @@ export function usePageTransition(effect?: TransitionEffect) {
     const page = usePage();
     const reducedMotion = usePrefersReducedMotion();
     const settings = settingsFor(page);
+    const targets = page.props?.transitionTargets as TransitionTargets | undefined;
     const enabled = settings !== null;
     const shouldAnimate = context !== null && enabled && !reducedMotion;
 
     const visit: Visit = (href, options, release) => {
-        const visitSettings = settingsForVisit(settings, effect);
+        const visitSettings = settingsForTarget(settingsForVisit(settings, effect), targets, href, window.location.origin);
         if (context === null || visitSettings === null || reducedMotion) {
             return visitNormally(href, options, release, context !== null);
         }
         return context.start(visitSettings, href, options, release);
     };
 
-    // 復路には押したリンクの起点で有効だった色だけを使う。現在の画面のON/OFFは変更しない。
-    const back = (target?: HistoryTarget & { color: string }) => {
+    const back = (target?: HistoryTarget & { color: string }, sourceUrl?: string) => {
         if (context?.inProgress) return;
+        // 到着印と画面の復路設定が揃ったときだけ、実際の履歴移動を覆う。URLを新規訪問しない。
+        if (context && !reducedMotion && targets && sourceUrl) {
+            const reverse = settingsForTarget(settings, targets, sourceUrl, window.location.origin);
+            if (reverse?.zoom?.reverse) {
+                const matchesUrl = (url: string) => isSameUrl(sourceUrl, url);
+                context.start(reverse, window.location.href, undefined, undefined, {
+                    matchesUrl, matchesPage: (restored) => matchesUrl(restored.url),
+                });
+                return;
+            }
+        }
         if (!target || !context || reducedMotion) {
             window.history.back();
             return;
@@ -164,7 +175,7 @@ export function usePageTransition(effect?: TransitionEffect) {
         context.start(fade, window.location.href, undefined, undefined, target);
     };
 
-    return { enabled, shouldAnimate, visit, back, color: settings?.color, inProgress: context?.inProgress ?? false };
+    return { enabled, shouldAnimate, visit, back, hasTargets: !!targets, color: settings?.color, inProgress: context?.inProgress ?? false };
 }
 
 /** 到着先の既存focus処理は、画面を操作できるようになってから再開します。 */
@@ -207,6 +218,23 @@ function TransitionLayer({
     onAnimationComplete: (layer: Layer) => void;
 }) {
     const [imageLoaded, setImageLoaded] = useState(false);
+    const { zoom } = layer.settings;
+    const duration = zoom ? 360 : animationDuration;
+
+    // 遮蔽は既存のレイヤーに任せ、下の実画面を同じ時間だけ動かす。待機・中断時にも必ず解除する。
+    useLayoutEffect(() => {
+        if (!zoom || !root?.animate || layer.phase === 'waiting') return;
+        const departing = layer.phase === 'in';
+        const factor = departing ? zoom.scale : Math.sqrt(zoom.scale);
+        const scale = zoom.reverse ? 1 / factor : factor;
+        const transformOrigin = `${zoom.x}% ${zoom.y}%`;
+        const still = { transform: 'scale(1)', transformOrigin };
+        const moving = { transform: `scale(${scale})`, transformOrigin };
+        const animation = root.animate(departing ? [still, moving] : [moving, still], {
+            duration, easing: departing ? 'ease-in' : 'ease-out', fill: 'both',
+        });
+        return () => animation.cancel();
+    }, [duration, layer.phase, root, zoom]);
 
     useLayoutEffect(() => {
         if (!root) return;
@@ -226,9 +254,9 @@ function TransitionLayer({
     useEffect(() => {
         if (layer.phase === 'waiting') return;
         // CSS animationの完了通知が無い場合も、同じ操作・状態の完了だけを処理します。
-        const timer = window.setTimeout(() => onAnimationComplete(layer), animationDuration + 80);
+        const timer = window.setTimeout(() => onAnimationComplete(layer), duration + 80);
         return () => window.clearTimeout(timer);
-    }, [layer, onAnimationComplete]);
+    }, [duration, layer, onAnimationComplete]);
 
     const pattern = layer.phase === 'out' ? layer.settings.out_pattern : layer.settings.in_pattern;
     // 未知のパターンIDは既定のfadeへ戻します。
@@ -240,7 +268,8 @@ function TransitionLayer({
             role="status"
             className={`page-transition-layer page-transition-layer--${animation}-${layer.phase}`}
             data-page-transition-phase={layer.phase}
-            style={{ backgroundColor: layer.settings.color, animationDuration: `${animationDuration}ms` }}
+            data-page-transition-zoom={zoom ? (zoom.reverse ? 'back' : 'forward') : undefined}
+            style={{ backgroundColor: layer.settings.color, animationDuration: `${duration}ms` }}
             onAnimationEnd={(event) => {
                 if (event.target === event.currentTarget && layer.phase !== 'waiting') {
                     onAnimationComplete(layer);
@@ -397,6 +426,13 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
                 operation.sourcePage = page;
                 return;
             }
+            // ChromeではInertiaによる復元先のcommitが、こちらのpopstate通知に先行し得る。
+            // 対応する履歴移動を受け取るまで、照合済みのPageだけを保留する。
+            if (operation.settings.zoom && operation.dispatched && !operation.back.popped
+                && operation.back.matchesPage(page) && operation.back.matchesUrl(window.location.href)) {
+                operation.back.pending = page;
+                return;
+            }
             if (!operation.back.popped || !operation.back.matchesPage(page)) {
                 interrupt(operation);
                 return;
@@ -519,6 +555,8 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
             if (operation?.back && operation.dispatched && !operation.back.popped
                 && operation.back.matchesUrl(window.location.href)) {
                 operation.back.popped = true;
+                const pending = operation.back.pending;
+                if (pending && pending === committed.current) observe(pending);
                 return;
             }
             if (operation) interrupt(operation);
@@ -542,7 +580,7 @@ export function PageTransitionProvider({ children, root }: { children: ReactNode
                 operation.release();
             }
         };
-    }, [interrupt, release]);
+    }, [interrupt, observe, release]);
 
     return (
         <Context.Provider value={context}>
