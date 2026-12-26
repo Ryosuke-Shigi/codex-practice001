@@ -8,6 +8,7 @@ import Top from '@/Pages/LumiLab/Top';
 
 vi.mock('@inertiajs/react', () => ({
     Head: () => null,
+    usePage: () => ({ props: {} }),
     Link: ({ children, ...props }: ComponentProps<'a'>) => <a {...props}>{children}</a>,
 }));
 

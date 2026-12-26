@@ -6,6 +6,11 @@ $realEstate = '7cd2055a-a03c-4b94-b6c0-9d4b28742d6c';
 return [
     'host' => 'lumilab.ada-works.dev',
     'entry' => $businesses,
+    // 遷移先のUUIDに紐付く支点（画面に対する百分率）と試作倍率。復路は同じ設定を逆再生する。
+    'transitions' => [
+        $businesses => ['effect' => 'zoom-fade', 'x' => 50, 'y' => 73, 'scale' => 1.18],
+        $realEstate => ['effect' => 'zoom-fade', 'x' => 50, 'y' => 50, 'scale' => 1.26],
+    ],
     'display' => [
         'background' => '#183c32',
         'content' => 'text',

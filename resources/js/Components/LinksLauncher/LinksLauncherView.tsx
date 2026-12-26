@@ -44,7 +44,7 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
     const initialPresentation = presentations.find(({ id }) => id === linksLauncher.initialPresentation)?.id
         ?? defaultPresentation;
     const {
-        canSwitch, goBack, isNavigating, next, openSelected, previous, select, selectByKey, selected, selectedIndex, showHistoryBack,
+        canSwitch, goBack, goTop, isNavigating, next, openSelected, previous, select, selectByKey, selected, selectedIndex, showHistoryBack,
     } = useLinksLauncherNavigation(props);
     const reducedMotion = usePrefersReducedMotion();
     const transition = usePageTransition();
@@ -142,7 +142,7 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
             {display && <LinksLauncherBackground display={display} reducedMotion={reducedMotion} />}
 
             <header className="links-launcher-header">
-                {transition.shouldAnimate ? (
+                {transition.shouldAnimate || transition.hasTargets ? (
                     <a
                         className="links-launcher-top"
                         href={props.navigation.topUrl}
@@ -151,7 +151,7 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
                                 || event.ctrlKey || event.metaKey || event.shiftKey
                                 || event.currentTarget.origin !== window.location.origin) return;
                             event.preventDefault();
-                            transition.visit(props.navigation.topUrl);
+                            goTop();
                         }}
                     >
                         TOPへ

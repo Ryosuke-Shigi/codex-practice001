@@ -371,6 +371,7 @@ export function observeStaleLauncherArrival(version: Page['version'], legacyShow
  */
 export function observeLinksLauncherArrivals(
     isTargetPage: (page: { component: string; url: string }) => boolean,
+    timing: 'immediate' | 'afterVisit' = 'immediate',
 ): () => void {
     let candidate: { page: Page; sourceUrl?: string; pushed: boolean } | null = null;
 
@@ -397,7 +398,11 @@ export function observeLinksLauncherArrivals(
             if (pushed) {
                 const origin = visitOrigins.get(page);
                 visitOrigins.delete(page);
-                rememberLinksLauncherArrival(page, sourceUrl, origin);
+                // Inertiaのglobal successはvisit.onSuccessより先。rememberによるPage差替えを
+                // CommitObserverとvisitが同じPageを照合した後に回せるようにする。
+                const remember = () => rememberLinksLauncherArrival(page, sourceUrl, origin);
+                if (timing === 'afterVisit') queueMicrotask(remember);
+                else remember();
             }
         }),
         router.on('error', () => {

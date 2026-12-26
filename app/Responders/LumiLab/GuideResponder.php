@@ -6,7 +6,10 @@ use App\DTO\LinksLauncher\LinkDTO;
 use App\DTO\LinksLauncher\LinkListDTO;
 use App\DTO\LumiLab\GuideLauncherDTO;
 use App\DTO\LumiLab\IntroductionDTO;
+use App\DTO\PageTransition\PageTransitionDTO;
 use App\Responders\LinksLauncher\LinkDisplayResolver;
+use App\Support\PageTransition\PageTransitionCommon;
+use Illuminate\Http\Request;
 use Inertia\Response;
 use Inertia\ResponseFactory;
 
@@ -15,11 +18,15 @@ final readonly class GuideResponder
     public function __construct(
         private ResponseFactory $inertia,
         private LinkDisplayResolver $display,
+        private Request $request,
     ) {}
 
     public function top(): Response
     {
-        return $this->page('Top', ['enterUrl' => $this->launcherUrl(config('lumilab.entry'))]);
+        $entry = config('lumilab.entry');
+        $url = $this->launcherUrl($entry);
+
+        return $this->page('Top', ['enterUrl' => $url], [$url => config("lumilab.transitions.$entry")]);
     }
 
     public function launcher(GuideLauncherDTO $guide): Response
@@ -28,13 +35,28 @@ final readonly class GuideResponder
         $launcher = $result->linksLauncher;
         abort_if($launcher === null, 404);
 
+        $targets = [];
+        $inbound = config("lumilab.transitions.$launcher->linksLauncherKey");
+        if ($inbound && $guide->parentKey !== null) {
+            $targets[$this->launcherUrl($guide->parentKey)] = $inbound + ['reverse' => true];
+        } elseif ($inbound && $launcher->linksLauncherKey === config('lumilab.entry')) {
+            foreach (['lumilab.top', 'lumilab.materials.service-guides.first'] as $route) {
+                $targets[route($route, absolute: false)] = $inbound + ['reverse' => true];
+            }
+        }
+
         $links = [];
         foreach ($result->links as $link) {
+            $child = $link->destinationLinksLauncherKey;
+            if ($child !== null) {
+                $destination = $this->launcherUrl($child);
+                $targets[$destination] = config("lumilab.transitions.$child");
+            } else {
+                $destination = route('lumilab.introduction', ['linkKey' => $link->linkKey], false);
+            }
             $links[] = new LinkDTO(
                 $link->linkKey,
-                $link->destinationLinksLauncherKey !== null
-                    ? $this->launcherUrl($link->destinationLinksLauncherKey)
-                    : route('lumilab.introduction', ['linkKey' => $link->linkKey], false),
+                $destination,
                 $this->display->resolve($link, $link->sphereColor),
             );
         }
@@ -52,7 +74,7 @@ final readonly class GuideResponder
             ],
             'linkList' => (new LinkListDTO($links))->toArray(),
             'selectedLinkKey' => $result->selectedLinkKey,
-        ]);
+        ], $targets);
     }
 
     public function introduction(?IntroductionDTO $item): Response
@@ -74,9 +96,21 @@ final readonly class GuideResponder
         return route('lumilab.launcher', compact('launcherKey', 'selectedLinkKey'), false);
     }
 
-    /** @param array<string, mixed> $props */
-    private function page(string $name, array $props): Response
+    /**
+     * @param  array<string, mixed>  $props
+     * @param  array<string, array<string, mixed>|null>  $targets
+     */
+    private function page(string $name, array $props, array $targets = []): Response
     {
+        $targets = array_filter($targets);
+        if ($targets !== []) {
+            PageTransitionCommon::configure($this->request, new PageTransitionDTO(
+                enabled: true,
+                color: config('lumilab.display.background'),
+            ));
+            $props['transitionTargets'] = $targets;
+        }
+
         $factory = clone $this->inertia;
         $factory->setRootView('lumilab.app');
 

@@ -170,10 +170,17 @@ export default function useLinksLauncherNavigation({
 
     const goBack = () => {
         if (!showHistoryBack || navigating.current || transition.inProgress) return;
-        transition.back(launcherBackTarget(page));
+        transition.back(launcherBackTarget(page), readLinksLauncherArrival(page)?.sourceUrl);
+    };
+
+    const goTop = () => {
+        const source = readLinksLauncherArrival(page)?.sourceUrl;
+        if (transition.hasTargets && source === topUrl) transition.back(undefined, source);
+        else transition.visit(topUrl);
     };
 
     return {
+        goTop,
         goBack,
         showHistoryBack,
         canSwitch,

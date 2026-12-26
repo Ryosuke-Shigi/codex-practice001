@@ -65,6 +65,31 @@ final class LumiLabNavigationTest extends TestCase
         $this->assertSame([], DB::getQueryLog());
     }
 
+    public function test_transition_targets_cover_only_the_two_outbound_paths_and_their_returns(): void
+    {
+        $top = $this->page('/', 'Top');
+        $entry = $top['enterUrl'];
+        $business = $this->page($entry, 'Launcher');
+        $list = $business['linkList']['links'][0]['destinationUrl'];
+        $services = $this->page($list, 'Launcher');
+        $intro = $this->page($services['linkList']['links'][0]['destinationUrl'], 'Introduction');
+
+        $this->assertTrue($top['pageTransition']['enabled']);
+        $this->assertSame([$entry], array_keys($top['transitionTargets']));
+        $this->assertSame('zoom-fade', $top['transitionTargets'][$entry]['effect']);
+        $this->assertNotSame($top['transitionTargets'][$entry]['y'], $business['transitionTargets'][$list]['y']);
+        $this->assertTrue($business['transitionTargets']['/']['reverse']);
+        $this->assertTrue($business['transitionTargets']['/materials/service-guides/first']['reverse']);
+        $this->assertSame([$entry], array_keys($services['transitionTargets']));
+        $this->assertTrue($services['transitionTargets'][$entry]['reverse']);
+        $this->assertNull($intro['pageTransition']);
+        $this->assertArrayNotHasKey('transitionTargets', $intro);
+
+        config(['lumilab.transitions' => []]);
+        $this->assertNull($this->page('/', 'Top')['pageTransition']);
+        $this->assertNull($this->page($entry, 'Launcher')['pageTransition']);
+    }
+
     public function test_presentation_and_display_settings_are_local_to_the_guide(): void
     {
         $key = config('lumilab.entry');
