@@ -1,0 +1,88 @@
+.guide-introduction {
+    box-sizing: border-box;
+    margin: auto;
+    max-width: 72rem;
+    padding: 1rem clamp(1rem, 5vw, 4rem) 3rem;
+    font: 1rem/1.85 sans-serif;
+    overflow-wrap: anywhere;
+    --ink: color-mix(in srgb, var(--topic) 35%, #131507);
+}
+
+.guide-introduction nav {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.guide-introduction :is(button, a) {
+    box-sizing: border-box;
+    min-height: 2.75rem;
+    padding: 0.65rem 1.15rem;
+    font: 600 0.94rem/1.5 sans-serif;
+}
+
+.guide-introduction article {
+    margin-top: 1.3rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 0.75rem;
+}
+
+.guide-introduction p, .guide-introduction h1 { margin: 0; }
+
+.guide-introduction p[lang] {
+    font: 1.6rem Georgia, serif;
+    letter-spacing: -0.03em;
+    color: #85601f;
+}
+
+.guide-introduction h1 {
+    font: 700 clamp(1.4rem, 3.5vw, 2.35rem)/1.45 var(--mincho);
+    color: var(--ink);
+    text-wrap: balance;
+}
+
+.guide-lead { text-wrap: pretty; }
+
+.guide-illustration {
+    aspect-ratio: 16/9;
+    background: center / contain no-repeat;
+    width: 100%;
+    align-self: center;
+}
+
+.guide-introduction details {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--topic);
+    background: linear-gradient(105deg, color-mix(in srgb, var(--topic) 13%, transparent), transparent);
+}
+
+.guide-introduction summary {
+    cursor: pointer;
+    padding: 0.8rem;
+    font: 700 clamp(1rem, 2.4vw, 1.3rem)/1.6 var(--mincho);
+    color: var(--ink);
+}
+
+.guide-introduction ul {
+    padding-inline: 2rem 0.75rem;
+    margin: 0 0 1rem;
+}
+
+.guide-introduction li::marker { color: var(--ink); }
+
+@media (min-width: 48rem) {
+    .guide-introduction article:has(.guide-illustration) {
+        grid-template-columns: 1fr 45%;
+        column-gap: 2rem;
+        margin-block: 2rem;
+    }
+
+    .guide-illustration { grid-area: 1 / 2 / 4; }
+    .guide-introduction details:first-of-type { margin-top: 1.5rem; }
+    .guide-introduction ul { columns: 2; column-gap: 3rem; }
+    .guide-introduction li { break-inside: avoid; }
+    .guide-introduction ul:has(> :only-child) { columns: auto; }
+}

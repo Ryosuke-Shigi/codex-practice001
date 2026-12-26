@@ -8,7 +8,31 @@ $businessBrokerage = 'dcbaa7e5-285c-4f2b-b297-ee2d6c35140b';
 $corporateRealEstate = 'd9923e58-736c-42d7-bcef-ece7e453364d';
 $propertySupport = 'f78bc29d-f438-40a8-bbbc-0e50b957d5fe';
 
+$meadow = [
+    'sky' => '/images/lumilab/meadow/sky.webp',
+    'meadow' => '/images/lumilab/meadow/path-landscape.webp',
+    'portrait' => '/images/lumilab/meadow/path-portrait.webp',
+    'flowers' => '/images/lumilab/meadow/flowers.webp',
+];
+
 return [
+    'tagline' => '全ての人に最幸の選択肢を',
+    'scenes' => [
+        'top' => $meadow,
+        $businesses => $meadow + [
+            'gate' => [
+                'inside' => '/images/lumilab/entrance/gate/inside.webp',
+                'frame' => '/images/lumilab/entrance/gate/frame.webp',
+                // 同じ意匠を左右に配置。片側だけを差し替えることもできる。
+                'left' => '/images/lumilab/entrance/gate/door.webp',
+                'right' => '/images/lumilab/entrance/gate/door.webp',
+            ],
+        ],
+        $realEstate => [
+            'city' => '/images/lumilab/services/town.webp',
+            'portrait' => '/images/lumilab/services/town-portrait.webp',
+        ],
+    ],
     'host' => 'lumilab.ada-works.dev',
     'entry' => $businesses,
     // 一覧はLauncher UUID、紹介はLink UUIDで演出を選ぶ。拡縮の支点はアプリのルート要素に対する百分率。
@@ -46,6 +70,9 @@ return [
                     'title' => '不動産コーディネーション',
                     'color' => '#f4c568',
                     'launcher' => $realEstate,
+                    'content' => 'icon',
+                    'icon' => '/images/lumilab/entrance/icons/house-key.webp',
+                    'description' => '任意売却から相続・空き家のご相談まで',
                 ],
             ],
         ],
@@ -56,27 +83,143 @@ return [
                 $voluntarySale => [
                     'title' => '任意売却（個人再生・企業再生）',
                     'color' => '#f4c568',
-                    'body' => '個人の方と企業の方に向けた任意売却のご案内です。',
+                    'illustration' => '/images/lumilab/introductions/voluntary-sale/consultation.webp',
+                    'body' => '個人・法人を問わず、不動産の任意売却を通じて、ご家族や関係者の再出発をお手伝いします。',
+                    'sections' => [
+                        [
+                            'heading' => '売却価格',
+                            'items' => [
+                                '市場価格を踏まえ、売却後に残る債務を減らせるように売却価格を検討します。',
+                            ],
+                        ],
+                        [
+                            'heading' => '持ち出し費用',
+                            'items' => [
+                                '仲介手数料や滞納管理費などの諸費用を、売却代金から精算できるか確認します。',
+                            ],
+                        ],
+                        [
+                            'heading' => '引っ越し時期・費用',
+                            'items' => [
+                                '買主や債権者との調整により、引っ越しの希望時期や費用について交渉できる場合があります。',
+                            ],
+                        ],
+                        [
+                            'heading' => 'プライバシー',
+                            'items' => [
+                                '通常の不動産売却と同じ方法で進めるため、近隣に事情を知られにくいのが特徴です。',
+                            ],
+                        ],
+                        [
+                            'heading' => '残債の返済方法',
+                            'items' => [
+                                '収入や生活状況に応じて、売却後に残る債務の分割払いなどを債権者と相談します。',
+                            ],
+                        ],
+                    ],
                 ],
                 $resaleRenovation => [
                     'title' => '買取再販・リフォーム',
                     'color' => '#94d4a6',
-                    'body' => '不動産の買取からリフォーム、再販売までの流れをご紹介します。',
+                    'illustration' => '/images/lumilab/introductions/resale-renovation/renovation.webp',
+                    'body' => '郊外の築古物件を自社で買い取り、自社施工のリフォームで再生して、再び市場に送り出します。',
+                    'sections' => [
+                        [
+                            'heading' => '築古物件の買取・仕入',
+                            'items' => [
+                                '郊外の中古戸建て買取',
+                                '郊外の中古マンション買取',
+                                '小規模収益物件・古家付土地の買取',
+                            ],
+                        ],
+                        [
+                            'heading' => '自社施工リノベーション',
+                            'items' => [
+                                '古民家・築古戸建て再生リフォーム',
+                                '現代モダンクラシック仕様改修',
+                                '機能性・デザイン性向上工事',
+                            ],
+                        ],
+                    ],
                 ],
                 $businessBrokerage => [
                     'title' => '事業者向け仲介（BtoB）',
                     'color' => '#95cef8',
-                    'body' => '事業者の方に向けた不動産仲介のご案内です。',
+                    'illustration' => '/images/lumilab/introductions/business-brokerage/properties.webp',
+                    'body' => '宅建業者様に向けて、開発用地や一棟収益物件、事業用不動産をご紹介し、仲介します。',
+                    'sections' => [
+                        [
+                            'heading' => '開発用地（売買）',
+                            'items' => [
+                                '戸建分譲（建売）用地',
+                                '一棟マンション用地',
+                                '一棟ハイツ・アパート用地',
+                            ],
+                        ],
+                        [
+                            'heading' => '一棟収益物件（売買）',
+                            'items' => [
+                                '一棟収益マンション',
+                                '一棟収益アパート',
+                                '一棟テナントビル・商業ビル',
+                            ],
+                        ],
+                        [
+                            'heading' => '事業用不動産（売買・賃貸）',
+                            'items' => [
+                                '商業ビル・テナントビル',
+                                '店舗・事務所用地',
+                                'ロードサイド物件',
+                            ],
+                        ],
+                    ],
                 ],
                 $corporateRealEstate => [
                     'title' => '法人向けCRE戦略',
                     'color' => '#c6acee',
-                    'body' => '企業が保有する不動産を事業にどう生かすかを考えます。',
+                    'illustration' => '/images/lumilab/introductions/corporate-real-estate/planning.webp',
+                    'body' => '中小法人の財務状況や資産形成を見据え、不動産の購入や保有資産の活用方法をご提案します。',
+                    'sections' => [
+                        [
+                            'heading' => '収益不動産・資産購入コンサルティング',
+                            'items' => [
+                                '法人の財務状況に応じた収益物件の選定・提案',
+                                '節税・資産形成を目的とした一般不動産の購入支援',
+                                '本業とのシナジーを生む事業用不動産の取得戦略',
+                            ],
+                        ],
+                        [
+                            'heading' => '保有不動産の最適化・有効活用',
+                            'items' => [
+                                '社有地・遊休資産の有効活用・組換え提案',
+                                '拠点（事務所・店舗・倉庫）の移転・統廃合コンサルティング',
+                                '保有資産の流動化・処分支援',
+                            ],
+                        ],
+                        [
+                            'heading' => '不動産コスト・管理見直し',
+                            'items' => [
+                                '賃料・保有コスト適正化サポート',
+                                '企業不動産の維持管理・バリューアップ戦略',
+                            ],
+                        ],
+                    ],
                 ],
                 $propertySupport => [
                     'title' => 'サポート・活用支援',
                     'color' => '#f8aaa6',
-                    'body' => '不動産の活用についてのサポートをご紹介します。',
+                    'illustration' => '/images/lumilab/introductions/property-support/consultation.webp',
+                    'body' => '個人のお客様から、不動産の売買や買取、相続、空き家についてのご相談を承ります。',
+                    'sections' => [
+                        [
+                            'heading' => '一般不動産サポート',
+                            'items' => [
+                                '不動産買取相談・査定',
+                                '権利調整・特殊物件の相談',
+                                '相続・空き家対策コンサルティング',
+                            ],
+                        ],
+                    ],
                 ],
             ],
         ],

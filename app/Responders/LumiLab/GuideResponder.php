@@ -26,7 +26,11 @@ final readonly class GuideResponder
         $entry = config('lumilab.entry');
         $url = $this->launcherUrl($entry);
 
-        return $this->page('Top', ['enterUrl' => $url], [$url => PageTransitionCommon::effect($this->request, $entry)]);
+        return $this->page('Top', [
+            'enterUrl' => $url,
+            'scene' => config('lumilab.scenes.top'),
+            'tagline' => config('lumilab.tagline'),
+        ], [$url => PageTransitionCommon::effect($this->request, $entry)]);
     }
 
     public function launcher(GuideLauncherDTO $guide): Response
@@ -63,6 +67,7 @@ final readonly class GuideResponder
         }
 
         return $this->page('Launcher', [
+            'scene' => config("lumilab.scenes.$launcher->linksLauncherKey"),
             'navigation' => [
                 'topUrl' => route('lumilab.top', absolute: false),
                 'topAliases' => [route('lumilab.materials.service-guides.first', absolute: false)],
@@ -90,6 +95,9 @@ final readonly class GuideResponder
         return $this->page('Introduction', [
             'title' => $item->title,
             'body' => $item->body,
+            'color' => $item->color,
+            'sections' => $item->sections,
+            'illustration' => $item->illustration,
             'navigation' => [
                 'topUrl' => route('lumilab.top', absolute: false),
                 'parentUrl' => $this->launcherUrl($item->launcherKey, $item->linkKey),
