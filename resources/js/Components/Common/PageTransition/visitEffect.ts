@@ -7,7 +7,9 @@ type Zoom = {
     readonly arrival?: 'expand';
 };
 
-export type TransitionTargets = Readonly<Record<string, Zoom>>;
+type Fade = { readonly effect: TransitionEffect };
+
+export type TransitionTargets = Readonly<Record<string, Zoom | Fade>>;
 
 export type Settings = {
     readonly zoom?: Zoom;
@@ -35,8 +37,9 @@ export function settingsForTarget(
 ): Settings | null {
     if (!settings || !targets) return settings;
     const url = new URL(href, origin);
-    const zoom = url.origin === origin ? targets[url.pathname] : undefined;
-    if (zoom?.effect !== 'zoom-fade' || !(zoom.scale > 1 && zoom.scale <= 2)
-        || !(zoom.x >= 0 && zoom.x <= 100 && zoom.y >= 0 && zoom.y <= 100)) return null;
-    return { ...settings, zoom };
+    const target = url.origin === origin ? targets[url.pathname] : undefined;
+    if (target?.effect === 'fade') return settingsForVisit(settings, target.effect);
+    if (target?.effect !== 'zoom-fade' || !(target.scale > 1 && target.scale <= 2)
+        || !(target.x >= 0 && target.x <= 100 && target.y >= 0 && target.y <= 100)) return null;
+    return { ...settings, zoom: target };
 }

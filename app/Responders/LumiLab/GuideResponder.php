@@ -50,10 +50,11 @@ final readonly class GuideResponder
             $child = $link->destinationLinksLauncherKey;
             if ($child !== null) {
                 $destination = $this->launcherUrl($child);
-                $targets[$destination] = config("lumilab.transitions.$child");
             } else {
                 $destination = route('lumilab.introduction', ['linkKey' => $link->linkKey], false);
             }
+            $targetKey = $child ?? $link->linkKey;
+            $targets[$destination] = config("lumilab.transitions.$targetKey");
             $links[] = new LinkDTO(
                 $link->linkKey,
                 $destination,
