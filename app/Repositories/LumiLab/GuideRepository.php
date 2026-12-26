@@ -31,11 +31,11 @@ final readonly class GuideRepository implements LinksLauncherRepositoryInterface
             $links[] = new LinkSnapshotDTO(
                 linkKey: $key,
                 title: $item['title'],
-                description: null,
+                description: $item['description'] ?? null,
                 selectionImageReference: $item['image'] ?? null,
                 selectionImagePosterReference: null,
                 sphereColor: $item['color'],
-                iconImageReference: null,
+                iconImageReference: $item['icon'] ?? null,
                 lucideIconName: null,
                 backgroundColor: $this->config->get('lumilab.display.background'),
                 backgroundImageReference: $item['background'] ?? null,
@@ -76,7 +76,15 @@ final readonly class GuideRepository implements LinksLauncherRepositoryInterface
         foreach ($this->config->get('lumilab.launchers') as $key => $launcher) {
             $item = $launcher['links'][$linkKey] ?? null;
             if (isset($item['body'])) {
-                return new IntroductionDTO($key, $linkKey, $item['title'], $item['body']);
+                return new IntroductionDTO(
+                    launcherKey: $key,
+                    linkKey: $linkKey,
+                    title: $item['title'],
+                    body: $item['body'],
+                    color: $item['color'],
+                    sections: $item['sections'] ?? [],
+                    illustration: $item['illustration'] ?? null,
+                );
             }
         }
 

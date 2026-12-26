@@ -22,6 +22,12 @@ it('returns keyboard focus to ENTER with the server-provided destination when TO
         const enter = host.querySelector('a');
         expect(enter?.getAttribute('href')).toBe('/entry');
         expect(document.activeElement).toBe(enter);
+        act(() => root.render(<Top enterUrl="/entry" scene={{ sky: '/sky.png', meadow: '/meadow.png' }} />));
+        const scene = host.querySelector('.guide-scene');
+        expect(scene?.getAttribute('aria-hidden')).toBe('true');
+        expect(scene?.querySelector('.guide-meadow')?.getAttribute('style')).toContain('/meadow.png');
+        expect(scene?.querySelector('a, button, h1, p')).toBeNull();
+        expect(host.querySelector('a')).toBe(enter);
     } finally {
         act(() => root.unmount());
         host.remove();

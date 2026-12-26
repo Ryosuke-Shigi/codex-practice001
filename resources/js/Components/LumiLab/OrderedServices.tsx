@@ -1,4 +1,5 @@
-import { ArrowUpRight, Check } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
+import type { CSSProperties } from 'react';
 
 import type { FixedPresentationProps } from '@/Components/LinksLauncher/types';
 
@@ -11,7 +12,7 @@ export default function OrderedServices({ links, selected, selectionButton, open
                 const current = linkKey === selected.linkKey;
                 const detail = displayValues.title.indexOf('（');
                 return (
-                    <li key={linkKey}>
+                    <li key={linkKey} style={{ '--topic': displayValues.sphereColor } as CSSProperties}>
                         <button
                             type="button"
                             ref={current ? selectionButton : undefined}
@@ -20,7 +21,7 @@ export default function OrderedServices({ links, selected, selectionButton, open
                             disabled={isNavigating || !destinationUrl}
                             onClick={() => openByKey(linkKey)}
                         >
-                            <span className="guide-services-mark" aria-hidden="true" style={{ background: displayValues.sphereColor ?? undefined }}>
+                            <span className="guide-services-mark" aria-hidden="true">
                                 {current && <Check size={17} strokeWidth={3} />}
                             </span>
                             <span>
@@ -28,7 +29,7 @@ export default function OrderedServices({ links, selected, selectionButton, open
                                     <>{displayValues.title.slice(0, detail)}<span className="guide-services-detail">{displayValues.title.slice(detail)}</span></>
                                 ) : displayValues.title}
                             </span>
-                            <ArrowUpRight aria-hidden="true" size={20} />
+                            <ChevronRight aria-hidden="true" size={20} />
                         </button>
                     </li>
                 );

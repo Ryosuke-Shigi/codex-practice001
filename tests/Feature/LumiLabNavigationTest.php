@@ -180,6 +180,82 @@ final class LumiLabNavigationTest extends TestCase
         $this->assertSame($list['transitionTargets'], $other['transitionTargets']);
     }
 
+    public function test_each_scene_and_service_has_its_own_available_web_artwork(): void
+    {
+        $top = $this->page('/', 'Top');
+        $this->assertSame('全ての人に最幸の選択肢を', $top['tagline']);
+        $entry = $this->page($top['enterUrl'], 'Launcher');
+        $business = $entry['linkList']['links'][0];
+        $this->assertSame('icon', $business['displayValues']['button']['content']);
+        $list = $this->page($business['destinationUrl'], 'Launcher');
+        $this->assertSame(['sky', 'meadow', 'portrait', 'flowers'], array_keys($top['scene']));
+        $this->assertSame(['inside', 'frame', 'left', 'right'], array_keys($entry['scene']['gate']));
+        $this->assertSame(['city', 'portrait'], array_keys($list['scene']));
+        $paths = [$top['scene'], $entry['scene'], $list['scene'], $business['displayValues']['iconImageSource']];
+        foreach ($list['linkList']['links'] as $link) {
+            $paths[] = $this->page($link['destinationUrl'], 'Introduction')['illustration'];
+        }
+        array_walk_recursive($paths, function (string $path) {
+            $this->assertStringStartsWith('/images/lumilab/', $path);
+            $this->assertFileExists(public_path($path));
+        });
+    }
+
+    public function test_published_guide_keeps_the_source_classification_and_omits_comparison_figures(): void
+    {
+        $entry = $this->page('/', 'Top')['enterUrl'];
+        $path = $this->page($entry, 'Launcher')['linkList']['links'][0]['destinationUrl'];
+        $links = $this->page($path, 'Launcher')['linkList']['links'];
+        $counts = [[1, 1, 1, 1, 1], [3, 3], [3, 3, 3], [3, 3, 2], [3]];
+        foreach ($links as $index => $link) {
+            $detail = $this->page($link['destinationUrl'], 'Introduction');
+            $sections = $detail['sections'];
+            $items = array_column($sections, 'items');
+            $this->assertSame($counts[$index], array_map('count', $items));
+            $this->assertSameSize($sections, array_unique(array_column($sections, 'heading')));
+            $labels = array_merge(...$items);
+            $this->assertSameSize($labels, array_unique($labels));
+            if ($index === 0) {
+                $this->assertDoesNotMatchRegularExpression('/競売|[0-9０-９]|円|[〇一二三四五六七八九十]割|%|％/u', $detail['body'].implode($labels));
+            }
+            if ($index === 1) {
+                $this->assertContains('現代モダンクラシック仕様改修', $labels);
+            }
+        }
+    }
+
+    public function test_each_screen_only_receives_its_own_artwork_and_introduction(): void
+    {
+        $entry = config('lumilab.entry');
+        $business = array_key_first(config("lumilab.launchers.$entry.links"));
+        $list = config("lumilab.launchers.$entry.links.$business.launcher");
+        $first = array_key_first(config("lumilab.launchers.$list.links"));
+        $sections = [['heading' => '分類', 'items' => ['項目A', '項目B']]];
+        config([
+            'lumilab.scenes.top' => ['meadow' => '/meadow.png'],
+            "lumilab.scenes.$entry" => ['gate' => ['frame' => '/frame.png']],
+            "lumilab.launchers.$entry.links.$business.icon" => '/house.png',
+            "lumilab.launchers.$entry.links.$business.content" => 'icon',
+            "lumilab.launchers.$list.links.$first.sections" => $sections,
+            "lumilab.launchers.$list.links.$first.illustration" => '/detail.png',
+        ]);
+
+        $top = $this->page('/', 'Top');
+        $this->assertSame(['meadow' => '/meadow.png'], $top['scene']);
+        $this->assertSame($top['scene'], $this->page('/materials/service-guides/first', 'Top')['scene']);
+        $businesses = $this->page($top['enterUrl'], 'Launcher');
+        $this->assertSame(['gate' => ['frame' => '/frame.png']], $businesses['scene']);
+        $door = $businesses['linkList']['links'][0];
+        $this->assertSame('/house.png', $door['displayValues']['iconImageSource']);
+        $links = $this->page($door['destinationUrl'], 'Launcher')['linkList']['links'];
+        $this->assertArrayNotHasKey('sections', $links[0]);
+        $detail = $this->page($links[0]['destinationUrl'], 'Introduction');
+        $this->assertSame($sections, $detail['sections']);
+        $this->assertSame('/detail.png', $detail['illustration']);
+        $this->assertArrayNotHasKey('scene', $detail);
+        $this->assertNotSame($sections, $this->page($links[1]['destinationUrl'], 'Introduction')['sections']);
+    }
+
     public function test_unknown_paths_and_cross_host_requests_stay_isolated(): void
     {
         $entry = $this->page('/', 'Top')['enterUrl'];

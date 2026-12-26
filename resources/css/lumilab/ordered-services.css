@@ -1,26 +1,27 @@
 .guide-services .links-launcher-page:has(.guide-services-list) {
     grid-template-rows: auto 1fr;
-    background:
-        radial-gradient(ellipse at 50% 5%, #325e4e, transparent 65%),
-        linear-gradient(165deg, #123a32, #081e1c);
 }
 
 .guide-services .links-launcher-header:has(+ .guide-services-list) {
     padding-inline-end: 0;
 }
 
+.guide-services .links-launcher-header h1 {
+    width: 100%;
+    text-align: center;
+    font-size: clamp(1.1rem, 4.6vw, 2.15rem);
+}
+
 .guide-services-list {
     display: grid;
-    gap: clamp(0.6rem, 1.7vh, 1rem);
+    gap: clamp(0.7rem, 2dvh, 1.1rem);
     margin: auto;
-    padding: clamp(1rem, 4vh, 3rem) 0;
-    width: min(100%, 42rem);
+    padding: 1rem 0;
+    width: min(100%, 41rem);
     list-style: none;
 }
 
-.guide-services-list li {
-    min-width: 0;
-}
+.guide-services-list li { min-width: 0; }
 
 .links-launcher-page .guide-services-list button {
     display: grid;
@@ -28,14 +29,15 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     text-align: start;
-    gap: clamp(0.65rem, 2vw, 1.4rem);
+    gap: clamp(0.45rem, 1.6vw, 1rem);
     min-height: 3.5rem;
-    padding: clamp(0.85rem, 2.35vh, 1.55rem) clamp(0.8rem, 3vw, 1.9rem);
-    border: 1px solid #f4f2dc4d;
-    border-radius: 0.85rem;
-    background: #102d28cc;
-    color: #fffdf6;
-    font-size: clamp(1rem, 2.3vw, 1.3rem);
+    padding: clamp(0.8rem, 1.9dvh, 1.35rem) clamp(0.65rem, 2vw, 1.75rem);
+    border: 1px solid color-mix(in srgb, var(--topic) 75%, #5a431d);
+    border-radius: 2.4rem;
+    background: linear-gradient(110deg, #fffef7 20%, color-mix(in srgb, var(--topic) 55%, #fff));
+    box-shadow: inset 0 0 0 3px #ffffffb3, 0 0.3rem 0.8rem #573d1c26;
+    color: #212e2d;
+    font-size: clamp(0.975rem, 2.25vw, 1.35rem);
     font-weight: 600;
     line-height: 1.55;
     overflow-wrap: anywhere;
@@ -45,26 +47,29 @@
 .guide-services-detail {
     display: inline-block;
     max-width: 100%;
-    font-size: 0.92em;
+    font-size: 0.84em;
 }
 
 .guide-services-mark {
     display: grid;
     place-items: center;
-    width: 1.6rem;
-    height: 1.6rem;
+    width: 1.45rem;
+    height: 1.45rem;
     border-radius: 50%;
-    color: #102d28;
-    background: #f4c568;
+    color: #253832;
+    background: var(--topic);
+    box-shadow: inset 0 -0.15rem 0.32rem #3a26132b;
 }
 
-.guide-services-list button[aria-current="true"],
-.guide-services-list button:hover {
-    background: #f8f5e9;
-    color: #102d28;
+.guide-services-list button:is([aria-current="true"], :hover) {
+    background: linear-gradient(110deg, #fffdf7, var(--topic));
+    border-color: #67583b;
 }
 
-.guide-services-list button:focus-visible {
-    outline: 3px solid #f4c568;
-    outline-offset: 3px;
+@media (min-width: 48rem) {
+    .guide-services-list li { width: 82%; }
+    .guide-services-list li:nth-child(2) { margin-left: 4.5%; }
+    .guide-services-list li:nth-child(3) { margin-left: 9%; }
+    .guide-services-list li:nth-child(4) { margin-left: 13.5%; }
+    .guide-services-list li:nth-child(5) { margin-left: 18%; }
 }
