@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\LinksPageNavigation;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
@@ -66,14 +67,13 @@ final class LumiLabNavigationTest extends TestCase
         $this->assertSame([], DB::getQueryLog());
     }
 
-    public function test_zoom_routes_keep_their_returns_and_only_outbound_introductions_fade(): void
+    public function test_zoom_routes_keep_their_returns_and_introductions_fade_in_both_directions(): void
     {
         $top = $this->page('/', 'Top');
         $entry = $top['enterUrl'];
         $business = $this->page($entry, 'Launcher');
         $list = $business['linkList']['links'][0]['destinationUrl'];
         $services = $this->page($list, 'Launcher');
-        $intro = $this->page($services['linkList']['links'][0]['destinationUrl'], 'Introduction');
 
         $this->assertTrue($top['pageTransition']['enabled']);
         $this->assertSame([$entry], array_keys($top['transitionTargets']));
@@ -89,12 +89,19 @@ final class LumiLabNavigationTest extends TestCase
         $this->assertSame([$entry, ...array_values($introductions)], array_keys($services['transitionTargets']));
         foreach ($introductions as $url) {
             $this->assertSame(['effect' => 'fade'], $services['transitionTargets'][$url]);
+            $intro = $this->page($url, 'Introduction');
+            $this->assertTrue($intro['pageTransition']['enabled']);
+            $this->assertSame([$list => ['reverse' => true, 'effect' => 'fade']], $intro['transitionTargets']);
         }
         $this->assertTrue($services['transitionTargets'][$entry]['reverse']);
-        $this->assertNull($intro['pageTransition']);
-        $this->assertArrayNotHasKey('transitionTargets', $intro);
 
         $first = array_key_first($introductions);
+        config(["lumilab.returns.$first" => null]);
+        $this->assertNull($this->page($introductions[$first], 'Introduction')['pageTransition']);
+        $this->assertSame(['effect' => 'fade'], $this->page($list, 'Launcher')['transitionTargets'][$introductions[$first]]);
+        $slide = ['effect' => 'slide', 'duration' => 420];
+        config(["lumilab.returns.$first" => $slide]);
+        $this->assertSame([$list => ['reverse' => true] + $slide], $this->page($introductions[$first], 'Introduction')['transitionTargets']);
         config(["lumilab.transitions.$first" => null]);
         $mixed = $this->page($list, 'Launcher');
         $this->assertArrayNotHasKey($introductions[$first], $mixed['transitionTargets']);
@@ -105,6 +112,36 @@ final class LumiLabNavigationTest extends TestCase
         $this->assertNull($this->page('/', 'Top')['pageTransition']);
         $this->assertNull($this->page($entry, 'Launcher')['pageTransition']);
         $this->assertNull($this->page($list, 'Launcher')['pageTransition']);
+    }
+
+    public function test_navigation_is_opted_into_at_the_source_route_and_can_be_removed(): void
+    {
+        $this->withoutMiddleware(LinksPageNavigation::class);
+        $top = $this->page('/', 'Top');
+        $this->assertNull($top['pageTransition']);
+        $this->assertArrayNotHasKey('transitionTargets', $top);
+        $this->assertNull($this->page($top['enterUrl'], 'Launcher')['pageTransition']);
+    }
+
+    public function test_route_settings_are_local_and_keep_direction_separate_from_history(): void
+    {
+        $entry = config('lumilab.entry');
+        $slide = ['effect' => 'slide', 'duration' => 420];
+        config(["lumilab.transitions.$entry" => $slide]);
+        $alias = '/materials/service-guides/first';
+        $top = $this->page($alias, 'Top');
+        $this->assertSame([$top['enterUrl'] => $slide], $top['transitionTargets']);
+        $business = $this->page($top['enterUrl'], 'Launcher');
+        $this->assertSame(['reverse' => true] + $slide, $business['transitionTargets'][$alias]);
+        $this->assertSame($business['transitionTargets'][$alias], $business['transitionTargets']['/']);
+
+        $effect = ['effect' => 'pickup-zoom-out', 'x' => 20, 'y' => 80, 'scale' => 1.4];
+        config(["lumilab.transitions.$entry" => $effect]);
+        $this->assertSame($effect, $this->page('/', 'Top')['transitionTargets'][$top['enterUrl']]);
+        config(['lumilab.transitions' => 'invalid']);
+        $this->assertNull($this->page('/', 'Top')['pageTransition']);
+        config(['lumilab.transitions' => [$entry => 'fade']]);
+        $this->assertNull($this->page('/', 'Top')['pageTransition']);
     }
 
     public function test_presentation_and_display_settings_are_local_to_the_guide(): void

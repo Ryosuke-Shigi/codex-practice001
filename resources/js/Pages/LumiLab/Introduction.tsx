@@ -1,6 +1,7 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 
-import useLinksLauncherHistory from '@/Hooks/useLinksLauncherHistory';
+import { usePageTransition } from '@/Components/Common/PageTransition/PageTransition';
+import useLinksLauncherHistory, { readLinksLauncherArrival } from '@/Hooks/useLinksLauncherHistory';
 
 type Props = {
     readonly title: string;
@@ -9,6 +10,8 @@ type Props = {
 };
 
 export default function Introduction({ title, body, navigation }: Props) {
+    const page = usePage();
+    const transition = usePageTransition();
     const canGoBack = useLinksLauncherHistory(navigation.topUrl);
 
     return (
@@ -16,9 +19,17 @@ export default function Introduction({ title, body, navigation }: Props) {
             <Head title={title + ' | Lumilab'} />
             <nav aria-label="サービス案内">
                 {canGoBack ? (
-                    <button type="button" onClick={() => window.history.back()}>一覧に戻る</button>
+                    <button type="button" onClick={() => transition.back(undefined, readLinksLauncherArrival(page)?.sourceUrl)}>一覧に戻る</button>
                 ) : (
-                    <Link href={navigation.parentUrl} replace>一覧に戻る</Link>
+                    <a
+                        href={navigation.parentUrl}
+                        onClick={event => {
+                            if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey
+                                || event.metaKey || event.shiftKey) return;
+                            event.preventDefault();
+                            transition.visit(navigation.parentUrl, { replace: true });
+                        }}
+                    >一覧に戻る</a>
                 )}
                 <Link href={navigation.topUrl}>TOPへ</Link>
             </nav>

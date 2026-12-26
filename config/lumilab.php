@@ -12,9 +12,19 @@ return [
     'host' => 'lumilab.ada-works.dev',
     'entry' => $businesses,
     // 一覧はLauncher UUID、紹介はLink UUIDで演出を選ぶ。拡縮の支点はアプリのルート要素に対する百分率。
+    // fade / slide は覆い、pickup-zoom-in / pickup-zoom-out は x・y・scale で実画面を動かす。
+    // duration は片道の各アニメーション時間（ms）。zoom-fade は既存の往復表現を維持する。
     'transitions' => [
         $businesses => ['effect' => 'zoom-fade', 'x' => 50, 'y' => 73, 'scale' => 1.18, 'arrival' => 'expand'],
         $realEstate => ['effect' => 'zoom-fade', 'x' => 50, 'y' => 50, 'scale' => 1.26, 'arrival' => 'expand'],
+        $voluntarySale => ['effect' => 'fade'],
+        $resaleRenovation => ['effect' => 'fade'],
+        $businessBrokerage => ['effect' => 'fade'],
+        $corporateRealEstate => ['effect' => 'fade'],
+        $propertySupport => ['effect' => 'fade'],
+    ],
+    // 紹介から一覧へ戻る演出は、紹介を開くときと独立して選択する。
+    'returns' => [
         $voluntarySale => ['effect' => 'fade'],
         $resaleRenovation => ['effect' => 'fade'],
         $businessBrokerage => ['effect' => 'fade'],
