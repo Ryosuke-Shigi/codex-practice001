@@ -77,6 +77,8 @@ final class LumiLabNavigationTest extends TestCase
         $this->assertTrue($top['pageTransition']['enabled']);
         $this->assertSame([$entry], array_keys($top['transitionTargets']));
         $this->assertSame('zoom-fade', $top['transitionTargets'][$entry]['effect']);
+        $this->assertSame('expand', $top['transitionTargets'][$entry]['arrival']);
+        $this->assertSame('expand', $business['transitionTargets'][$list]['arrival']);
         $this->assertNotSame($top['transitionTargets'][$entry]['y'], $business['transitionTargets'][$list]['y']);
         $this->assertTrue($business['transitionTargets']['/']['reverse']);
         $this->assertSame(['/materials/service-guides/first'], $business['navigation']['topAliases']);

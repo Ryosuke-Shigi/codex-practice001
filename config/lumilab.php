@@ -8,8 +8,8 @@ return [
     'entry' => $businesses,
     // 遷移先のUUIDに紐付く支点（画面に対する百分率）と試作倍率。復路は同じ設定を逆再生する。
     'transitions' => [
-        $businesses => ['effect' => 'zoom-fade', 'x' => 50, 'y' => 73, 'scale' => 1.18],
-        $realEstate => ['effect' => 'zoom-fade', 'x' => 50, 'y' => 50, 'scale' => 1.26],
+        $businesses => ['effect' => 'zoom-fade', 'x' => 50, 'y' => 73, 'scale' => 1.18, 'arrival' => 'expand'],
+        $realEstate => ['effect' => 'zoom-fade', 'x' => 50, 'y' => 50, 'scale' => 1.26, 'arrival' => 'expand'],
     ],
     'display' => [
         'background' => '#183c32',

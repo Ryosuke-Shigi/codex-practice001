@@ -157,7 +157,7 @@ body {
  * 復路の最小倍率は 1/1.26。縦73%支点では上に 0.73×0.18 = 13.14% 必要。
  * 画面を切るのは共通の body に任せ、操作部の背面だけを四辺14%延長する。
  */
-body:has(> [data-page-transition-zoom="back"]) {
+body:has(> [data-page-transition-zoom="back"], > [data-page-transition-arrival="expand"]) {
     .guide-top {
         position: relative;
         isolation: isolate;

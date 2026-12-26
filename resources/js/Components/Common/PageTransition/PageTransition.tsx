@@ -220,13 +220,15 @@ function TransitionLayer({
     const [imageLoaded, setImageLoaded] = useState(false);
     const { zoom } = layer.settings;
     const duration = zoom ? 360 : animationDuration;
+    // 往路の到着演出だけを切り替え、履歴上の復路とは区別する。
+    const expandOnArrival = layer.phase === 'out' && !zoom?.reverse && zoom?.arrival === 'expand';
 
     // 遮蔽は既存のレイヤーに任せ、下の実画面を同じ時間だけ動かす。待機・中断時にも必ず解除する。
     useLayoutEffect(() => {
         if (!zoom || !root?.animate || layer.phase === 'waiting') return;
         const departing = layer.phase === 'in';
         const factor = departing ? zoom.scale : Math.sqrt(zoom.scale);
-        const scale = zoom.reverse ? 1 / factor : factor;
+        const scale = zoom.reverse || expandOnArrival ? 1 / factor : factor;
         const transformOrigin = `${zoom.x}% ${zoom.y}%`;
         const still = { transform: 'scale(1)', transformOrigin };
         const moving = { transform: `scale(${scale})`, transformOrigin };
@@ -234,7 +236,7 @@ function TransitionLayer({
             duration, easing: departing ? 'ease-in' : 'ease-out', fill: 'both',
         });
         return () => animation.cancel();
-    }, [duration, layer.phase, root, zoom]);
+    }, [duration, expandOnArrival, layer.phase, root, zoom]);
 
     useLayoutEffect(() => {
         if (!root) return;
@@ -268,6 +270,7 @@ function TransitionLayer({
             role="status"
             className={`page-transition-layer page-transition-layer--${animation}-${layer.phase}`}
             data-page-transition-phase={layer.phase}
+            data-page-transition-arrival={expandOnArrival ? 'expand' : undefined}
             data-page-transition-zoom={zoom ? (zoom.reverse ? 'back' : 'forward') : undefined}
             style={{ backgroundColor: layer.settings.color, animationDuration: `${duration}ms` }}
             onAnimationEnd={(event) => {

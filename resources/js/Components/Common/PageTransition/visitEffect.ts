@@ -4,6 +4,7 @@ type Zoom = {
     readonly y: number;
     readonly scale: number;
     readonly reverse?: boolean;
+    readonly arrival?: 'expand';
 };
 
 export type TransitionTargets = Readonly<Record<string, Zoom>>;
