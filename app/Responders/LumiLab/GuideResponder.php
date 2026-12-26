@@ -64,6 +64,7 @@ final readonly class GuideResponder
         return $this->page('Launcher', [
             'navigation' => [
                 'topUrl' => route('lumilab.top', absolute: false),
+                'topAliases' => [route('lumilab.materials.service-guides.first', absolute: false)],
                 'parentUrl' => $guide->parentKey === null ? null : $this->launcherUrl($guide->parentKey),
             ],
             'linksLauncher' => [
@@ -71,6 +72,7 @@ final readonly class GuideResponder
                 'title' => $launcher->title,
                 'description' => $launcher->description,
                 'initialPresentation' => $result->initialPresentation?->value,
+                'fixedPresentation' => $guide->fixedPresentation,
             ],
             'linkList' => (new LinkListDTO($links))->toArray(),
             'selectedLinkKey' => $result->selectedLinkKey,

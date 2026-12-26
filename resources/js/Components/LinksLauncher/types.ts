@@ -38,7 +38,7 @@ export type LinksLauncherLink = {
 };
 
 export type LinksLauncherPageProps = {
-    readonly navigation: { readonly topUrl: string; readonly parentUrl?: string | null };
+    readonly navigation: { readonly topUrl: string; readonly topAliases?: readonly string[]; readonly parentUrl?: string | null };
     readonly linksLauncher: {
         readonly linksLauncherKey: string;
         /** 旧履歴には未収録。対応していない方式は表示時に既定値へ戻します。 */
@@ -51,6 +51,15 @@ export type LinksLauncherPageProps = {
 };
 
 export type LinksLauncherDirection = -1 | 1;
+
+/** 利用側が専用表示を固定するときも、決定と選択の管理は共通ナビゲーションに委ねる。 */
+export type FixedPresentationProps = {
+    readonly links: readonly LinksLauncherLink[];
+    readonly selected: LinksLauncherLink;
+    readonly selectionButton: RefObject<HTMLButtonElement | null>;
+    readonly isNavigating: boolean;
+    readonly openByKey: (key: string) => void;
+};
 
 /** 描画方式間で共有する画面内の契約。InertiaのPage Propsには含めません。 */
 export type LinksLauncherPresentationProps = {

@@ -426,13 +426,14 @@ function subscribe(listener: () => void): () => void {
     };
 }
 
-export default function useLinksLauncherHistory(topUrl?: string): boolean {
+export default function useLinksLauncherHistory(topUrl?: string, topAliases?: readonly string[]): boolean {
     const page = usePage();
     const showHistoryBack = useSyncExternalStore(subscribe, () => {
         const arrival = readLinksLauncherArrival(page);
         if (arrival === null) {
             return false;
         }
+        if (arrival.sourceUrl && topAliases?.includes(arrival.sourceUrl)) return false;
         const topPath = topUrl === undefined ? null : historyPath(topUrl);
         return topPath === null || arrival.sourceUrl === undefined || historyPath(arrival.sourceUrl) !== topPath;
     }, () => false);

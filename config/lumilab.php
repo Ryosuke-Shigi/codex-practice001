@@ -31,7 +31,7 @@ return [
         ],
         $realEstate => [
             'title' => '不動産コーディネート',
-            'presentation' => 'carousel',
+            'presentation' => 'ordered-list',
             'links' => [
                 'fa325cbe-cd38-4c5d-a514-d37fdedc3309' => [
                     'title' => '任意売却（個人再生・企業再生）',

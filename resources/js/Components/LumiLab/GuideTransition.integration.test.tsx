@@ -13,20 +13,21 @@ import Launcher from '@/Pages/LumiLab/Launcher';
 import Top from '@/Pages/LumiLab/Top';
 
 it('zooms the real page only on guide visits and releases input on veto, return and reduced motion', async () => {
+    const alias = '/materials/service-guides/first';
     const entry = '/launchers/00000000-0000-4000-8000-000000000001';
     const pageTransition = { enabled: true, in_pattern: 1, out_pattern: 1, color: '#183c32', image: null };
     const road = { effect: 'zoom-fade', x: 50, y: 73, scale: 1.18 };
     const top: Page = {
-        component: 'LumiLab/Top', url: '/', version: null, clearHistory: false, encryptHistory: false,
+        component: 'LumiLab/Top', url: alias, version: null, clearHistory: false, encryptHistory: false,
         props: { errors: {}, enterUrl: entry, pageTransition, transitionTargets: { [entry]: road } },
         flash: {}, rememberedState: {},
     };
     const business = {
         ...top, component: 'LumiLab/Launcher', url: entry,
         props: {
-            errors: {}, pageTransition, transitionTargets: { '/': { ...road, reverse: true } },
+            errors: {}, pageTransition, transitionTargets: { [alias]: { ...road, reverse: true } },
             linksLauncher: { linksLauncherKey: 'fixture', title: '事業を選ぶ', description: null },
-            navigation: { topUrl: '/' }, linkList: { links: [] }, selectedLinkKey: null,
+            navigation: { topUrl: '/', topAliases: [alias] }, linkList: { links: [] }, selectedLinkKey: null,
         },
     };
     const host = document.body.appendChild(document.createElement('div'));
@@ -68,6 +69,7 @@ it('zooms the real page only on guide visits and releases input on veto, return 
     const click = async () => act(async () => { host.querySelector('a')!.click(); });
     try {
         await act(async () => {
+            window.history.replaceState(null, '', alias);
             await createInertiaApp({
                 id: host.id, page: top, progress: false,
                 resolve: name => withPageTransitionCommitObserver(name === top.component ? Top : Launcher),
@@ -92,6 +94,7 @@ it('zooms the real page only on guide visits and releases input on veto, return 
             expect(layer()).toBeNull();
         });
         expect(request).toHaveBeenCalledTimes(1);
+        expect(host.querySelector('.links-launcher-back')).toBeNull();
         await click();
         expect(layer()?.dataset.pageTransitionZoom).toBe('back');
         await wait(() => {
@@ -99,6 +102,7 @@ it('zooms the real page only on guide visits and releases input on veto, return 
             expect(layer()).toBeNull();
         });
         expect(document.activeElement).toBe(host.querySelector('a'));
+        expect(window.location.pathname).toBe(alias);
         expect(host.hasAttribute('aria-busy')).toBe(false);
         expect(cancel).toHaveBeenCalledTimes(5);
         await act(async () => {

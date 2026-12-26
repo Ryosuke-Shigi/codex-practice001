@@ -7,6 +7,7 @@ import {
     useLayoutEffect,
     useRef,
     useState,
+    type ComponentType,
     type CSSProperties,
 } from 'react';
 
@@ -18,7 +19,7 @@ import LinkDescription from './LinkDescription';
 import LinksLauncherBackground from './LinksLauncherBackground';
 import LinksLauncherCarouselView from './LinksLauncherCarouselView';
 import LinksLauncherSingleView from './LinksLauncherSingleView';
-import type { LinksLauncherDirection, LinksLauncherPageProps } from './types';
+import type { FixedPresentationProps, LinksLauncherDirection, LinksLauncherPageProps } from './types';
 import useLinksLauncherNavigation from './useLinksLauncherNavigation';
 
 import './linksLauncher.css';
@@ -38,13 +39,15 @@ type RotationIntent = {
     readonly direction: LinksLauncherDirection;
 };
 
-export default function LinksLauncherView(props: LinksLauncherPageProps) {
-    const { linksLauncher } = props;
+type Props = LinksLauncherPageProps & { readonly fixedView?: ComponentType<FixedPresentationProps> };
+
+export default function LinksLauncherView(props: Props) {
+    const { linksLauncher, fixedView: FixedView } = props;
     const launcherKey = linksLauncher.linksLauncherKey;
     const initialPresentation = presentations.find(({ id }) => id === linksLauncher.initialPresentation)?.id
         ?? defaultPresentation;
     const {
-        canSwitch, goBack, goTop, isNavigating, next, openSelected, previous, select, selectByKey, selected, selectedIndex, showHistoryBack,
+        canSwitch, goBack, goTop, isDeciding, isNavigating, next, openByKey, openSelected, previous, select, selectByKey, selected, selectedIndex, showHistoryBack,
     } = useLinksLauncherNavigation(props);
     const reducedMotion = usePrefersReducedMotion();
     const transition = usePageTransition();
@@ -96,7 +99,7 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
     useSwipeNavigation({
         onSwipeLeft: selectNext,
         onSwipeRight: selectPrevious,
-        disabled: !canSwitch || navigationBlocked,
+        disabled: !!FixedView || !canSwitch || navigationBlocked,
     });
 
     useLayoutEffect(() => {
@@ -106,7 +109,7 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
     }, [launcherKey, selectedKey, transition.inProgress]);
 
     useEffect(() => {
-        if (!canSwitch || navigationBlocked) {
+        if (FixedView || !canSwitch || navigationBlocked) {
             return;
         }
 
@@ -128,7 +131,7 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
 
         window.addEventListener('keydown', onArrow);
         return () => window.removeEventListener('keydown', onArrow);
-    }, [canSwitch, navigationBlocked, selectRelative]);
+    }, [FixedView, canSwitch, navigationBlocked, selectRelative]);
 
     const display = selected?.displayValues;
     const theme = {
@@ -141,7 +144,15 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
         <main className="links-launcher-page" style={theme}>
             {display && <LinksLauncherBackground display={display} reducedMotion={reducedMotion} />}
 
-            <header className="links-launcher-header">
+            <header
+                className="links-launcher-header"
+                onClickCapture={FixedView ? (event) => {
+                    // 選択履歴のreplaceから紹介へのvisit完了まで、別の帰還操作を重ねない。
+                    if (!isDeciding()) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                } : undefined}
+            >
                 {transition.shouldAnimate || transition.hasTargets ? (
                     <a
                         className="links-launcher-top"
@@ -177,7 +188,7 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
                 )}
                 {linksLauncher.title !== null && <h1>{linksLauncher.title}</h1>}
                 {linksLauncher.description !== null && <p>{linksLauncher.description}</p>}
-                <button
+                {!FixedView && <button
                     className="links-launcher-mode"
                     type="button"
                     aria-label="表示方式を切り替える"
@@ -189,12 +200,20 @@ export default function LinksLauncherView(props: LinksLauncherPageProps) {
                     }}
                 >
                     <RefreshCw aria-hidden="true" size={22} />
-                </button>
-                <span className="sr-only" id={modeStatusId} role="status">{label}</span>
+                </button>}
+                {!FixedView && <span className="sr-only" id={modeStatusId} role="status">{label}</span>}
             </header>
 
             {selected === null ? (
                 <p className="links-launcher-empty">表示できるリンクはありません</p>
+            ) : FixedView ? (
+                <FixedView
+                    links={props.linkList.links}
+                    selected={selected}
+                    selectionButton={selectionButton}
+                    isNavigating={navigationBlocked}
+                    openByKey={openByKey}
+                />
             ) : (
                 <>
                     <View

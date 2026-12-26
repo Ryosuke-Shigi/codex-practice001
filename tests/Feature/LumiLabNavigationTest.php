@@ -79,6 +79,7 @@ final class LumiLabNavigationTest extends TestCase
         $this->assertSame('zoom-fade', $top['transitionTargets'][$entry]['effect']);
         $this->assertNotSame($top['transitionTargets'][$entry]['y'], $business['transitionTargets'][$list]['y']);
         $this->assertTrue($business['transitionTargets']['/']['reverse']);
+        $this->assertSame(['/materials/service-guides/first'], $business['navigation']['topAliases']);
         $this->assertTrue($business['transitionTargets']['/materials/service-guides/first']['reverse']);
         $this->assertSame([$entry], array_keys($services['transitionTargets']));
         $this->assertTrue($services['transitionTargets'][$entry]['reverse']);
@@ -104,6 +105,26 @@ final class LumiLabNavigationTest extends TestCase
         $display = $launcher['linkList']['links'][0]['displayValues'];
         $this->assertSame('#123456', $display['backgroundColor']);
         $this->assertSame('icon', $display['button']['content']);
+    }
+
+    public function test_ordered_presentation_is_local_and_switching_it_keeps_routes_and_selection(): void
+    {
+        $entry = $this->page('/', 'Top')['enterUrl'];
+        $business = $this->page($entry, 'Launcher');
+        $this->assertNull($business['linksLauncher']['fixedPresentation']);
+        $url = $business['linkList']['links'][0]['destinationUrl'];
+        $list = $this->page($url, 'Launcher');
+        $this->assertSame('ordered-list', $list['linksLauncher']['fixedPresentation']);
+        $key = $list['linksLauncher']['linksLauncherKey'];
+        $selected = $list['linkList']['links'][2]['linkKey'];
+
+        config(["lumilab.launchers.$key.presentation" => 'single']);
+        $other = $this->page($url.'?selectedLinkKey='.$selected, 'Launcher');
+        $this->assertNull($other['linksLauncher']['fixedPresentation']);
+        $this->assertSame('single', $other['linksLauncher']['initialPresentation']);
+        $this->assertSame($list['linkList'], $other['linkList']);
+        $this->assertSame($selected, $other['selectedLinkKey']);
+        $this->assertSame($list['transitionTargets'], $other['transitionTargets']);
     }
 
     public function test_unknown_paths_and_cross_host_requests_stay_isolated(): void
