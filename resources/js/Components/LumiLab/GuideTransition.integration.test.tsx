@@ -12,11 +12,11 @@ import { observeLinksLauncherArrivals } from '@/Hooks/useLinksLauncherHistory';
 import Launcher from '@/Pages/LumiLab/Launcher';
 import Top from '@/Pages/LumiLab/Top';
 
-it('zooms the real page only on guide visits and releases input on veto, return and reduced motion', async () => {
+it('expands only the forward arrival and releases guide input on veto, return and reduced motion', async () => {
     const alias = '/materials/service-guides/first';
     const entry = '/launchers/00000000-0000-4000-8000-000000000001';
     const pageTransition = { enabled: true, in_pattern: 1, out_pattern: 1, color: '#183c32', image: null };
-    const road = { effect: 'zoom-fade', x: 50, y: 73, scale: 1.18 };
+    const road = { effect: 'zoom-fade', x: 50, y: 73, scale: 1.18, arrival: 'expand' };
     const top: Page = {
         component: 'LumiLab/Top', url: alias, version: null, clearHistory: false, encryptHistory: false,
         props: { errors: {}, enterUrl: entry, pageTransition, transitionTargets: { [entry]: road } },
@@ -93,6 +93,11 @@ it('zooms the real page only on guide visits and releases input on veto, return 
             expect(host.querySelector('h1')?.textContent).toBe('事業を選ぶ');
             expect(layer()).toBeNull();
         });
+        const factor = Math.sqrt(road.scale);
+        const zoom = (scale: number) => ({ transform: `scale(${scale})`, transformOrigin: '50% 73%' });
+        const timings = { duration: 360, easing: 'ease-out', fill: 'both' };
+        expect(host.animate).toHaveBeenNthCalledWith(2, [zoom(1), zoom(road.scale)], { ...timings, easing: 'ease-in' });
+        expect(host.animate).toHaveBeenLastCalledWith([zoom(1 / factor), zoom(1)], timings);
         expect(request).toHaveBeenCalledTimes(1);
         expect(host.querySelector('.links-launcher-back')).toBeNull();
         await click();
@@ -102,6 +107,8 @@ it('zooms the real page only on guide visits and releases input on veto, return 
             expect(layer()).toBeNull();
         });
         expect(document.activeElement).toBe(host.querySelector('a'));
+        expect(host.animate).toHaveBeenNthCalledWith(4, [zoom(1), zoom(1 / road.scale)], { ...timings, easing: 'ease-in' });
+        expect(host.animate).toHaveBeenLastCalledWith([zoom(1 / factor), zoom(1)], timings);
         expect(window.location.pathname).toBe(alias);
         expect(host.hasAttribute('aria-busy')).toBe(false);
         expect(cancel).toHaveBeenCalledTimes(5);

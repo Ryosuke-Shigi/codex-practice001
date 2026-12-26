@@ -37,10 +37,11 @@ final class LumiLabNavigationTest extends TestCase
         $this->assertSame('/', $businesses['navigation']['topUrl']);
         $this->assertCount(1, $businesses['linkList']['links']);
         $business = $businesses['linkList']['links'][0];
-        $this->assertSame('不動産コーディネート', $business['displayValues']['title']);
+        $this->assertSame('不動産コーディネーション', $business['displayValues']['title']);
         $path = $business['destinationUrl'];
         $services = $this->page($path, 'Launcher');
         $this->assertSame($entry, $services['navigation']['parentUrl']);
+        $this->assertSame('不動産コーディネーション', $services['linksLauncher']['title']);
         $links = $services['linkList']['links'];
         $this->assertSame([
             '任意売却（個人再生・企業再生）',
@@ -77,6 +78,8 @@ final class LumiLabNavigationTest extends TestCase
         $this->assertTrue($top['pageTransition']['enabled']);
         $this->assertSame([$entry], array_keys($top['transitionTargets']));
         $this->assertSame('zoom-fade', $top['transitionTargets'][$entry]['effect']);
+        $this->assertSame('expand', $top['transitionTargets'][$entry]['arrival']);
+        $this->assertSame('expand', $business['transitionTargets'][$list]['arrival']);
         $this->assertNotSame($top['transitionTargets'][$entry]['y'], $business['transitionTargets'][$list]['y']);
         $this->assertTrue($business['transitionTargets']['/']['reverse']);
         $this->assertSame(['/materials/service-guides/first'], $business['navigation']['topAliases']);

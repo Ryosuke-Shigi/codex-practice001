@@ -8,8 +8,8 @@ return [
     'entry' => $businesses,
     // 遷移先のUUIDに紐付く支点（画面に対する百分率）と試作倍率。復路は同じ設定を逆再生する。
     'transitions' => [
-        $businesses => ['effect' => 'zoom-fade', 'x' => 50, 'y' => 73, 'scale' => 1.18],
-        $realEstate => ['effect' => 'zoom-fade', 'x' => 50, 'y' => 50, 'scale' => 1.26],
+        $businesses => ['effect' => 'zoom-fade', 'x' => 50, 'y' => 73, 'scale' => 1.18, 'arrival' => 'expand'],
+        $realEstate => ['effect' => 'zoom-fade', 'x' => 50, 'y' => 50, 'scale' => 1.26, 'arrival' => 'expand'],
     ],
     'display' => [
         'background' => '#183c32',
@@ -23,14 +23,14 @@ return [
             'presentation' => 'carousel',
             'links' => [
                 '12b833d4-b80f-4930-890b-8c0110092b52' => [
-                    'title' => '不動産コーディネート',
+                    'title' => '不動産コーディネーション',
                     'color' => '#f4c568',
                     'launcher' => $realEstate,
                 ],
             ],
         ],
         $realEstate => [
-            'title' => '不動産コーディネート',
+            'title' => '不動産コーディネーション',
             'presentation' => 'ordered-list',
             'links' => [
                 'fa325cbe-cd38-4c5d-a514-d37fdedc3309' => [
