@@ -56,7 +56,7 @@ return [
         $propertySupport => ['effect' => 'fade'],
     ],
     'display' => [
-        'background' => '#183c32',
+        'background' => '#fffdf6',
         'content' => 'text',
     ],
 
@@ -65,56 +65,58 @@ return [
         $businesses => [
             'title' => '事業を選ぶ',
             'presentation' => 'carousel',
+            'showPresentationSwitch' => false,
             'links' => [
                 '12b833d4-b80f-4930-890b-8c0110092b52' => [
                     'title' => '不動産コーディネーション',
                     'color' => '#f4c568',
                     'launcher' => $realEstate,
                     'content' => 'icon',
-                    'icon' => '/images/lumilab/entrance/icons/house-key.webp',
-                    'description' => '任意売却から相続・空き家のご相談まで',
+                    'icon' => '/images/lumilab/entrance/icons/house-key.svg',
+                    'description' => '不動産の売買・再生・活用を通じて、お客様に合った選択肢を提案します。',
                 ],
             ],
         ],
         $realEstate => [
             'title' => '不動産コーディネーション',
             'presentation' => 'ordered-list',
+            'showTopLink' => false,
             'links' => [
                 $voluntarySale => [
                     'title' => '任意売却（個人再生・企業再生）',
                     'color' => '#f4c568',
                     'illustration' => '/images/lumilab/introductions/voluntary-sale/consultation.webp',
-                    'body' => '個人・法人を問わず、不動産の任意売却を通じて、ご家族や関係者の再出発をお手伝いします。',
+                    'body' => '個人・法人の再生',
                     'sections' => [
                         [
                             'heading' => '売却価格',
-                            'items' => [
-                                '市場価格を踏まえ、売却後に残る債務を減らせるように売却価格を検討します。',
-                            ],
+                            'image' => '/images/lumilab/introductions/voluntary-sale/sections/price.webp',
+                            'feature' => '市場価格に近い価格で売れるため、残債を多く減らせる',
+                            'items' => [],
                         ],
                         [
                             'heading' => '持ち出し費用',
-                            'items' => [
-                                '仲介手数料や滞納管理費などの諸費用を、売却代金から精算できるか確認します。',
-                            ],
+                            'image' => '/images/lumilab/introductions/voluntary-sale/sections/fees.webp',
+                            'feature' => '仲介手数料や滞納管理費などの諸費用は、売却代金から精算可能',
+                            'items' => [],
                         ],
                         [
                             'heading' => '引っ越し時期・費用',
-                            'items' => [
-                                '買主や債権者との調整により、引っ越しの希望時期や費用について交渉できる場合があります。',
-                            ],
+                            'image' => '/images/lumilab/introductions/voluntary-sale/sections/moving.webp',
+                            'feature' => '買主様・債権者との調整により、希望時期の相談や引っ越し代の確保が交渉できる場合がある',
+                            'items' => [],
                         ],
                         [
                             'heading' => 'プライバシー',
-                            'items' => [
-                                '通常の不動産売却と同じ方法で進めるため、近隣に事情を知られにくいのが特徴です。',
-                            ],
+                            'image' => '/images/lumilab/introductions/voluntary-sale/sections/privacy.webp',
+                            'feature' => '通常の不動産売却と同じ方法のため、近隣に事情を知られにくい',
+                            'items' => [],
                         ],
                         [
                             'heading' => '残債の返済方法',
-                            'items' => [
-                                '収入や生活状況に応じて、売却後に残る債務の分割払いなどを債権者と相談します。',
-                            ],
+                            'image' => '/images/lumilab/introductions/voluntary-sale/sections/repayment.webp',
+                            'feature' => '収入や生活状況に応じて、分割払いなど柔軟に交渉できる',
+                            'items' => [],
                         ],
                     ],
                 ],
@@ -122,10 +124,12 @@ return [
                     'title' => '買取再販・リフォーム',
                     'color' => '#94d4a6',
                     'illustration' => '/images/lumilab/introductions/resale-renovation/renovation.webp',
-                    'body' => '郊外の築古物件を自社で買い取り、自社施工のリフォームで再生して、再び市場に送り出します。',
+                    'body' => '郊外築古物件の自社買取＆自社施工再生',
                     'sections' => [
                         [
                             'heading' => '築古物件の買取・仕入',
+                            'image' => '/images/lumilab/introductions/resale-renovation/sections/purchase.webp',
+                            'feature' => '遠方や築古、権利関係で敬遠されがちな物件もスピーディーに査定・買取',
                             'items' => [
                                 '郊外の中古戸建て買取',
                                 '郊外の中古マンション買取',
@@ -134,6 +138,8 @@ return [
                         ],
                         [
                             'heading' => '自社施工リノベーション',
+                            'image' => '/images/lumilab/introductions/resale-renovation/sections/renovation.webp',
+                            'feature' => '外注コストを抑え、細部（床材や巾木、収納など）までこだわり抜いた高品質な自社施工によるバリューアップ',
                             'items' => [
                                 '古民家・築古戸建て再生リフォーム',
                                 '現代モダンクラシック仕様改修',
@@ -146,10 +152,12 @@ return [
                     'title' => '事業者向け仲介（BtoB）',
                     'color' => '#95cef8',
                     'illustration' => '/images/lumilab/introductions/business-brokerage/properties.webp',
-                    'body' => '宅建業者様に向けて、開発用地や一棟収益物件、事業用不動産をご紹介し、仲介します。',
+                    'body' => '宅建業者様向けの土地・一棟物件仲介',
                     'sections' => [
                         [
                             'heading' => '開発用地（売買）',
+                            'image' => '/images/lumilab/introductions/business-brokerage/sections/site.webp',
+                            'feature' => '用途に応じた法令制限、事業収支、造成特性などを的確に把握し、宅建業者様のスムーズな事業化をサポート',
                             'items' => [
                                 '戸建分譲（建売）用地',
                                 '一棟マンション用地',
@@ -158,6 +166,8 @@ return [
                         ],
                         [
                             'heading' => '一棟収益物件（売買）',
+                            'image' => '/images/lumilab/introductions/business-brokerage/sections/apartment.webp',
+                            'feature' => '投資妙味のある一棟物件を、同業者間ネットワークを活かしてスピーディーにマッチング',
                             'items' => [
                                 '一棟収益マンション',
                                 '一棟収益アパート',
@@ -166,6 +176,8 @@ return [
                         ],
                         [
                             'heading' => '事業用不動産（売買・賃貸）',
+                            'image' => '/images/lumilab/introductions/business-brokerage/sections/commercial.webp',
+                            'feature' => '事業用特有の立地条件やリーシングを見据えた物件情報を展開',
                             'items' => [
                                 '商業ビル・テナントビル',
                                 '店舗・事務所用地',
@@ -178,10 +190,12 @@ return [
                     'title' => '法人向けCRE戦略',
                     'color' => '#c6acee',
                     'illustration' => '/images/lumilab/introductions/corporate-real-estate/planning.webp',
-                    'body' => '中小法人の財務状況や資産形成を見据え、不動産の購入や保有資産の活用方法をご提案します。',
+                    'body' => '中小法人の財務・資産形成を見据えた不動産購入・活用コンサルティング',
                     'sections' => [
                         [
                             'heading' => '収益不動産・資産購入コンサルティング',
+                            'image' => '/images/lumilab/introductions/corporate-real-estate/sections/investment.webp',
+                            'feature' => '単なる物件紹介ではなく、企業の財務改善や中長期の資産価値向上を見据えた「買うべき物件」をプロの視点で的確にコンサルティング',
                             'items' => [
                                 '法人の財務状況に応じた収益物件の選定・提案',
                                 '節税・資産形成を目的とした一般不動産の購入支援',
@@ -190,6 +204,8 @@ return [
                         ],
                         [
                             'heading' => '保有不動産の最適化・有効活用',
+                            'image' => '/images/lumilab/introductions/corporate-real-estate/sections/office.webp',
+                            'feature' => '企業の財務体質強化や事業成長を見据えた、不動産の多角的な最適化を支援',
                             'items' => [
                                 '社有地・遊休資産の有効活用・組換え提案',
                                 '拠点（事務所・店舗・倉庫）の移転・統廃合コンサルティング',
@@ -198,6 +214,8 @@ return [
                         ],
                         [
                             'heading' => '不動産コスト・管理見直し',
+                            'image' => '/images/lumilab/introductions/corporate-real-estate/sections/management.webp',
+                            'feature' => '経営視点に立った不動産コストの見直しと資産価値の最大化を提案',
                             'items' => [
                                 '賃料・保有コスト適正化サポート',
                                 '企業不動産の維持管理・バリューアップ戦略',
@@ -209,10 +227,12 @@ return [
                     'title' => 'サポート・活用支援',
                     'color' => '#f8aaa6',
                     'illustration' => '/images/lumilab/introductions/property-support/consultation.webp',
-                    'body' => '個人のお客様から、不動産の売買や買取、相続、空き家についてのご相談を承ります。',
+                    'body' => '一般個人の不動産売買・買取・相続等の相談',
                     'sections' => [
                         [
                             'heading' => '一般不動産サポート',
+                            'image' => '/images/lumilab/introductions/property-support/sections/support.webp',
+                            'feature' => '地域に根差したネットワークと実務経験に基づく、柔軟な課題解決力',
                             'items' => [
                                 '不動産買取相談・査定',
                                 '権利調整・特殊物件の相談',

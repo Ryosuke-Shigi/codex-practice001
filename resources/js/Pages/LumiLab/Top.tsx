@@ -18,13 +18,15 @@ export default function Top({ enterUrl, scene, tagline }: Props) {
     }, [transition.inProgress, transition.shouldAnimate]);
 
     return (
-        <main className="guide-top">
+        <main className="guide-top" translate="no">
             <Head title="サービス案内 | Lumilab" />
             <GuideScene scene={scene} />
             <header>
-                <p lang="en">Lumilab</p>
-                <h1>サービス案内</h1>
-                {tagline && <p className="guide-tagline">{tagline}</p>}
+                <h1 lang="en">
+                    <img src="/images/lumilab/top/lotus.svg" alt="" />
+                    <img src="/images/lumilab/top/wordmark.svg" alt="Lumilab" />
+                </h1>
+                {tagline && <img className="guide-tagline" src="/images/lumilab/top/tagline.svg" alt={tagline} />}
             </header>
             {transition.shouldAnimate ? (
                 <a

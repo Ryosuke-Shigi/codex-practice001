@@ -79,6 +79,8 @@ final readonly class GuideResponder
                 'description' => $launcher->description,
                 'initialPresentation' => $result->initialPresentation?->value,
                 'fixedPresentation' => $guide->fixedPresentation,
+                'showPresentationSwitch' => config("lumilab.launchers.$launcher->linksLauncherKey.showPresentationSwitch", true),
+                'showTopLink' => config("lumilab.launchers.$launcher->linksLauncherKey.showTopLink", true),
             ],
             'linkList' => (new LinkListDTO($links))->toArray(),
             'selectedLinkKey' => $result->selectedLinkKey,

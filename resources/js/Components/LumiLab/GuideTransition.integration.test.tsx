@@ -26,7 +26,7 @@ it('expands only the forward arrival and releases guide input on veto, return an
         ...top, component: 'LumiLab/Launcher', url: entry,
         props: {
             errors: {}, pageTransition, transitionTargets: { [alias]: { ...road, reverse: true } },
-            linksLauncher: { linksLauncherKey: 'fixture', title: '事業を選ぶ', description: null },
+            linksLauncher: { linksLauncherKey: 'fixture', title: '事業を選ぶ', showPresentationSwitch: false, description: null },
             navigation: { topUrl: '/', topAliases: [alias] }, linkList: { links: [] }, selectedLinkKey: null,
         },
     };
@@ -91,6 +91,7 @@ it('expands only the forward arrival and releases guide input on veto, return an
         await click();
         await wait(() => {
             expect(host.querySelector('h1')?.textContent).toBe('事業を選ぶ');
+            expect(host.querySelector('.links-launcher-mode')).toBeNull();
             expect(layer()).toBeNull();
         });
         const factor = Math.sqrt(road.scale);

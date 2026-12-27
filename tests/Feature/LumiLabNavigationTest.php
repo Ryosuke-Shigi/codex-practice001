@@ -165,8 +165,12 @@ final class LumiLabNavigationTest extends TestCase
         $entry = $this->page('/', 'Top')['enterUrl'];
         $business = $this->page($entry, 'Launcher');
         $this->assertNull($business['linksLauncher']['fixedPresentation']);
+        $this->assertFalse($business['linksLauncher']['showPresentationSwitch']);
+        $this->assertTrue($business['linksLauncher']['showTopLink']);
         $url = $business['linkList']['links'][0]['destinationUrl'];
         $list = $this->page($url, 'Launcher');
+        $this->assertFalse($list['linksLauncher']['showTopLink']);
+        $this->assertTrue($list['linksLauncher']['showPresentationSwitch']);
         $this->assertSame('ordered-list', $list['linksLauncher']['fixedPresentation']);
         $key = $list['linksLauncher']['linksLauncherKey'];
         $selected = $list['linkList']['links'][2]['linkKey'];
@@ -206,22 +210,30 @@ final class LumiLabNavigationTest extends TestCase
         $entry = $this->page('/', 'Top')['enterUrl'];
         $path = $this->page($entry, 'Launcher')['linkList']['links'][0]['destinationUrl'];
         $links = $this->page($path, 'Launcher')['linkList']['links'];
-        $counts = [[1, 1, 1, 1, 1], [3, 3], [3, 3, 3], [3, 3, 2], [3]];
+        $images = [];
+        $counts = [[0, 0, 0, 0, 0], [3, 3], [3, 3, 3], [3, 3, 2], [3]];
         foreach ($links as $index => $link) {
             $detail = $this->page($link['destinationUrl'], 'Introduction');
             $sections = $detail['sections'];
             $items = array_column($sections, 'items');
+            $this->assertSame('#fffdf6', $detail['pageTransition']['color']);
+            foreach ($sections as $section) {
+                $this->assertFileExists(public_path($section['image']));
+                $this->assertNotEmpty($section['feature']);
+                $images[] = $section['image'];
+            }
             $this->assertSame($counts[$index], array_map('count', $items));
             $this->assertSameSize($sections, array_unique(array_column($sections, 'heading')));
             $labels = array_merge(...$items);
             $this->assertSameSize($labels, array_unique($labels));
             if ($index === 0) {
-                $this->assertDoesNotMatchRegularExpression('/競売|[0-9０-９]|円|[〇一二三四五六七八九十]割|%|％/u', $detail['body'].implode($labels));
+                $this->assertDoesNotMatchRegularExpression('/競売|[0-9０-９]|円|[〇一二三四五六七八九十]割|%|％/u', $detail['body'].implode(array_column($sections, 'feature')));
             }
             if ($index === 1) {
                 $this->assertContains('現代モダンクラシック仕様改修', $labels);
             }
         }
+        $this->assertCount(14, array_unique($images));
     }
 
     public function test_each_screen_only_receives_its_own_artwork_and_introduction(): void
@@ -230,7 +242,7 @@ final class LumiLabNavigationTest extends TestCase
         $business = array_key_first(config("lumilab.launchers.$entry.links"));
         $list = config("lumilab.launchers.$entry.links.$business.launcher");
         $first = array_key_first(config("lumilab.launchers.$list.links"));
-        $sections = [['heading' => '分類', 'items' => ['項目A', '項目B']]];
+        $sections = [['heading' => '分類', 'feature' => '説明', 'image' => '/row.webp', 'items' => ['項目A', '項目B']]];
         config([
             'lumilab.scenes.top' => ['meadow' => '/meadow.png'],
             "lumilab.scenes.$entry" => ['gate' => ['frame' => '/frame.png']],

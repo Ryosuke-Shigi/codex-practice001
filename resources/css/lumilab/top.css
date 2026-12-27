@@ -62,9 +62,9 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
 
 /* 開口中心を支点付近に合わせ、門を小さくしても絵と蝶番の相対位置を保つ。 */
 .guide-gate {
-    width: min(81%, 46dvh, 35rem);
-    aspect-ratio: 0.72;
-    top: 45%;
+    width: min(75%, 52dvh, 36rem);
+    aspect-ratio: 0.85;
+    top: 42%;
     left: 50%;
     transform: translate(-50%, -50%);
     perspective: 65rem;
@@ -73,6 +73,9 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
 
 .guide-gate-inside {
     inset: 19% 13% 0;
+    background-color: #fff6c6;
+    background-blend-mode: screen;
+    box-shadow: inset 0 0 3rem #f4bc49;
     mask-image: linear-gradient(black 87%, transparent);
 }
 .guide-gate-frame { inset: 0; }
@@ -82,14 +85,14 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
     width: 40%;
     height: 79%;
     transform-origin: 8% 50%;
-    transform: rotateY(-65deg);
+    transform: rotateY(-123deg);
 }
 
 .guide-gate-left { left: 12%; }
 .guide-gate-right {
     right: 12%;
     transform-origin: 92% 50%;
-    transform: rotateY(65deg) translateX(-84%) scaleX(-1);
+    transform: rotateY(123deg) translateX(-84%) scaleX(-1);
 }
 
 /* 文字と操作は独立したHTML。ロゴの交換はヘッダー内だけで行う。 */
@@ -106,29 +109,20 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
 }
 
 .guide-top header {
-    text-shadow: 0 0 0.75rem #fff, 0 1px 2px #fff;
-}
-
-.guide-top p { margin: 0; }
-
-.guide-top p[lang] {
-    font: 400 clamp(3rem, min(14vw, 11dvh), 6.5rem)/1.08 Georgia, serif;
-    letter-spacing: -0.045em;
-    color: #805a19;
+    width: min(85vw, 27rem);
+    filter: drop-shadow(0 1px 5px #fff);
 }
 
 .guide-top h1 {
-    margin: 0.7rem 0 min(3dvh, 1.6rem);
-    letter-spacing: 0.27em;
-    text-indent: 0.27em;
-    font-size: 0.95rem;
+    display: flex;
+    align-items: end;
+    gap: 3%;
+    margin: 0 0 0.6rem;
 }
 
-.guide-tagline {
-    font-size: clamp(1.04rem, min(5vw, 3.6dvh), 1.9rem);
-    letter-spacing: 0.1em;
-    font-weight: 600;
-}
+.guide-top h1 img:first-child { width: 29%; }
+.guide-top h1 img:last-child { width: 67%; padding-bottom: 1%; }
+.guide-tagline { display: block; width: 100%; }
 
 .guide-top a, .guide-introduction :is(a, button),
 .links-launcher-page :is(.links-launcher-top, .links-launcher-back, .links-launcher-mode) {
@@ -142,11 +136,13 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
 }
 
 .guide-top a {
-    padding: 1rem 2.6rem;
-    font: 600 1.06rem/1.2 Georgia, serif;
+    padding: 0.7rem 2.8rem;
+    font: 500 1.06rem/1.35 sans-serif;
     letter-spacing: 0.22em;
     text-indent: 0.22em;
-    box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4px #dfcc98, 0 0.35rem 1rem #67411644;
+    background: #fffdf4bf;
+    box-shadow: none;
+    color: #815b10;
 }
 
 .guide-top a:hover, .guide-introduction :is(a, button):hover {
@@ -165,11 +161,10 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
 @media (min-aspect-ratio: 6/5) {
     .guide-top {
         text-align: start;
-        padding-top: 7dvh;
+        padding-top: 17dvh;
     }
 
-    .guide-top header { justify-self: start; margin-inline-start: 17vw; }
-    .guide-tagline { margin-left: 0.1em; }
+    .guide-top header { justify-self: start; margin-inline-start: 3vw; width: min(38vw, 30rem); }
 }
 
 
@@ -200,6 +195,7 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
     text-shadow: none;
 }
 
+.guide-entrance .links-launcher-header h1,
 .links-launcher-page .sr-only,
 .page-transition-layer > .sr-only {
     position: absolute;
@@ -230,13 +226,14 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
 .guide-entrance .links-launcher-message {
     box-sizing: border-box;
     margin: auto;
-    width: min(100%, 32rem);
+    width: 100%;
     min-height: 0;
     border: 1px solid #c4a866;
-    border-radius: 1.25rem;
-    background: #fffef4f2;
+    border-radius: 0.6rem;
+    background: #fffef4dc;
     box-shadow: 0 0.5rem 1rem #72451d21;
-    text-align: center;
+    text-align: start;
+    padding: 0.65rem 1rem;
 }
 
 .guide-entrance .links-launcher-message h2 {
@@ -250,3 +247,29 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
     width: 74%;
     height: 74%;
 }
+
+.guide-entrance .links-launcher-button-face[data-shape="sphere"] .links-launcher-button-body {
+    border: 1px solid #d4a12d;
+    background: radial-gradient(ellipse at 28% 16%, white 2%, transparent 24%),
+        radial-gradient(circle at 50% 42%, #fffcdf80 30%, #ffd86d99 62%, #fffde3 70%);
+    box-shadow: inset 0 0 0 3px #fffad9a8, 0 0.65rem 1.3rem #c5973445;
+}
+
+.guide-entrance .links-launcher-sphere-icon { filter: none; }
+
+.guide-orb {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: min(20%, 10dvh);
+    aspect-ratio: 1;
+    top: 42%;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    background: radial-gradient(circle at 32% 18%, white, transparent 26%),
+        radial-gradient(circle, white, color-mix(in srgb, currentColor 30%, white) 62%, white 72%);
+    box-shadow: 0 0.5rem 0.8rem #825f1826;
+}
+.guide-leaf { left: -9%; color: #659747; }
+.guide-light { right: -9%; color: #4c9bb8; }
+.guide-orb svg { width: 52%; height: 52%; }

@@ -47,6 +47,7 @@ it('opens exactly the pressed item after its selection has been recorded and res
         render('Bravo');
         const buttons = () => Array.from(host.querySelectorAll<HTMLButtonElement>('ol button'));
         expect(buttons().map(b => b.getAttribute('aria-label'))).toEqual(['Bravo', 'Alpha', 'Charlie']);
+        expect(host.querySelectorAll('.guide-services-mark:empty')).toHaveLength(3);
         expect(host.querySelector('.links-launcher-mode')).toBeNull();
         act(() => { buttons()[2].click(); buttons()[1].click(); });
         const topClick = new MouseEvent('click', { bubbles: true, cancelable: true });

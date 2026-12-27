@@ -1,4 +1,4 @@
-import { Check, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 import type { FixedPresentationProps } from '@/Components/LinksLauncher/types';
@@ -21,12 +21,10 @@ export default function OrderedServices({ links, selected, selectionButton, open
                             disabled={isNavigating || !destinationUrl}
                             onClick={() => openByKey(linkKey)}
                         >
-                            <span className="guide-services-mark" aria-hidden="true">
-                                {current && <Check size={17} strokeWidth={3} />}
-                            </span>
+                            <span className="guide-services-mark" aria-hidden="true" />
                             <span>
                                 {detail > 0 ? (
-                                    <>{displayValues.title.slice(0, detail)}<span className="guide-services-detail">{displayValues.title.slice(detail)}</span></>
+                                    <><span className="guide-services-name">{displayValues.title.slice(0, detail)}</span><span className="guide-services-detail">{displayValues.title.slice(detail)}</span></>
                                 ) : displayValues.title}
                             </span>
                             <ChevronRight aria-hidden="true" size={20} />
