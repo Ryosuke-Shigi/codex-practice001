@@ -8,7 +8,6 @@ import {
     useRef,
     useState,
     type ComponentType,
-    type ReactNode,
     type CSSProperties,
 } from 'react';
 
@@ -45,8 +44,6 @@ type Props = LinksLauncherPageProps & {
     readonly fixedView?: ComponentType<FixedPresentationProps>;
     /** 画像を使う場合も見出しの読み上げ名には一覧のタイトルを使う。 */
     readonly headingImage?: string;
-    /** 現在の表示がカルーセルのときだけ重ねる装飾。リンクの件数や回転計算には含めない。 */
-    readonly carouselDecoration?: ReactNode;
 };
 
 export default function LinksLauncherView(props: Props) {
@@ -246,7 +243,6 @@ export default function LinksLauncherView(props: Props) {
                         openSelected={openSelected}
                         takeRotationDirection={takeRotationDirection}
                     />
-                    {presentationId === 'carousel' && props.carouselDecoration}
                     <LinkDescription
                         key={selected.linkKey}
                         display={selected.displayValues}

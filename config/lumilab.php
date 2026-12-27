@@ -70,6 +70,21 @@ return [
                     'icon' => '/images/lumilab/entrance/icons/house-key.svg',
                     'description' => '不動産の売買・再生・活用を通じて、お客様に合った選択肢を提案します。',
                 ],
+                // 共通カルーセルで選択できるが、公開する紹介・子一覧はまだない。
+                '2fcc7602-7e37-44e5-a0ca-e3399666749f' => [
+                    'title' => '電球（作成中）',
+                    'description' => '開発中',
+                    'color' => '#4196bf',
+                    'content' => 'icon',
+                    'lucide' => 'Lightbulb',
+                ],
+                '089759ed-4630-4b86-86b3-66a309735ab3' => [
+                    'title' => '葉（作成中）',
+                    'description' => '開発中',
+                    'color' => '#6b9c39',
+                    'content' => 'icon',
+                    'lucide' => 'Leaf',
+                ],
             ],
         ],
         $realEstate => [
