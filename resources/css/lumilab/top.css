@@ -47,8 +47,32 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
 }
 
 .guide-scene .guide-meadow {
-    inset: auto var(--bleed) var(--bleed);
-    height: 140%;
+    inset: var(--bleed);
+    background-size: cover;
+}
+
+/* 採用時の構図を画面内に保ち、縮小時だけ外周に同じ背景を延長する。 */
+.guide-top .guide-meadow {
+    inset: 0;
+}
+
+.guide-top .guide-meadow::before {
+    content: "";
+    position: absolute;
+    inset: var(--bleed);
+    z-index: -1;
+    background: inherit;
+    filter: blur(0.65rem);
+}
+
+/* 端の木を残し、縦長では中央の道と開口部を優先する。 */
+.guide-entrance .guide-meadow {
+    background-size: max(100%, 82dvh) 100%;
+}
+
+@media (max-aspect-ratio: 1/1) {
+    .guide-top .guide-meadow { background-position: 42% 50%; }
+    .guide-services .guide-city { background-position: 42% 50%; }
 }
 
 .guide-scene :is(.guide-city, .guide-meadow) {
@@ -60,39 +84,99 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
     height: min(106vw, 65dvh);
 }
 
-/* 開口中心を支点付近に合わせ、門を小さくしても絵と蝶番の相対位置を保つ。 */
-.guide-gate {
-    width: min(75%, 52dvh, 36rem);
-    aspect-ratio: 0.85;
-    top: 42%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    perspective: 65rem;
-    filter: drop-shadow(0 0.75rem 0.55rem #67411636);
+/* 地平線で投影を合わせ、道と根元は元の背景を残す。
+   同じ位置の暖色の枝葉だけを門の手前へ。背景交換時は canopy.svg の色域も確認する。 */
+.guide-entrance .guide-meadow::before,
+.guide-entrance .guide-meadow::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: inherit;
+    transform-origin: 50% 56%;
+    transform: perspective(83dvh) rotateX(-12deg) scaleY(1.17);
+    mask-image: linear-gradient(black 55%, transparent 56.5%);
 }
+
+.guide-entrance .guide-meadow::after {
+    z-index: 1;
+    filter: url("/images/lumilab/entrance/canopy.svg#tree");
+    mask-image: linear-gradient(black 51%, transparent 55%);
+}
+
+/* 門の足元を視点の基準とし、開口と両扉にも同じ上方収束を適用する。 */
+.guide-gate {
+    width: min(63%, 66dvh, 40rem);
+    height: min(61dvh, 100vw, 38rem);
+    bottom: calc(32% - min(3dvh, 4vw));
+    left: 50%;
+    transform-origin: center bottom;
+    transform-style: preserve-3d;
+    --gate-distance: min(100dvh, 168vw, 62rem);
+    --eye-height: calc(var(--gate-distance) * .325);
+    transform: translate(-50%, calc(-1 * var(--eye-height)))
+        perspective(var(--gate-distance)) translateY(var(--eye-height))
+        rotateX(17deg) scaleY(1.065);
+}
+
+.guide-gate::before, .guide-gate::after {
+    content: "";
+    position: absolute;
+    width: 66%;
+    height: 8%;
+    bottom: -4%;
+    background: radial-gradient(ellipse 39% 46% at 60% 48%, #69412194, #8161365c 41%, transparent 100%),
+        radial-gradient(ellipse 47% 20% at 49% 53%, #85522876, transparent 100%);
+    transform: translateZ(-1px);
+}
+
+.guide-gate::before { left: -28%; }
+
+.guide-gate::after { right: -18%; }
 
 .guide-gate-inside {
-    inset: 19% 13% 0;
-    background-color: #fff6c6;
+    inset: 13% 14% 0;
     background-blend-mode: screen;
-    box-shadow: inset 0 0 3rem #f4bc49;
-    mask-image: linear-gradient(black 87%, transparent);
+    background-color: #fff3af;
+    box-shadow: inset 0 1.4rem 2.9rem #e6a139b5, inset 0 0 1rem #fff5bd;
+    mask-image: linear-gradient(black 85%, transparent);
 }
-.guide-gate-frame { inset: 0; }
+
+.guide-gate-frame { inset: 0; filter: drop-shadow(0 .25rem .25rem #9b692552); }
 
 .guide-gate-left, .guide-gate-right {
-    top: 20%;
-    width: 40%;
-    height: 79%;
-    transform-origin: 8% 50%;
-    transform: rotateY(-123deg);
+    width: 36.5%;
+    transform-origin: left center;
+    top: 13.5%;
+    height: 86.5%;
+    transform-style: preserve-3d;
 }
 
-.guide-gate-left { left: 12%; }
-.guide-gate-right {
-    right: 12%;
-    transform-origin: 92% 50%;
-    transform: rotateY(123deg) translateX(-84%) scaleX(-1);
+.guide-gate-left { left: 13.5%; transform: rotateY(-126deg); }
+
+.guide-gate-right { right: 13.5%; transform-origin: right center; transform: rotateY(126deg) scaleX(-1) translateX(100%); }
+
+.guide-gate-left::after, .guide-gate-right::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 99.7%;
+    width: 11%;
+    transform-origin: left;
+    transform: rotateY(-90deg);
+    background: linear-gradient(90deg, #fff4d6, #b18951 9%, #e0be87 24%, #ac7748 91%, #755133);
+}
+
+.guide-gate-right::after {
+    background: linear-gradient(90deg, #fff9e2, #eac584 10%, #ffecbd 30%, #dbaf70 90%, #956439);
+}
+
+.guide-gate-left::before, .guide-gate-right::before {
+    content: "";
+    position: absolute;
+    inset: 0 92% 0 0;
+    background: linear-gradient(90deg, #6b482955, transparent);
 }
 
 /* 文字と操作は独立したHTML。ロゴの交換はヘッダー内だけで行う。 */
@@ -220,7 +304,7 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
 
 /* 1事業のときは門の内部に収まる大きさを共通カルーセルに渡す。 */
 .guide-entrance .links-launcher-carousel--single {
-    --links-launcher-orbit-preferred-ball: clamp(2.75rem, min(10vw, 6dvh), 5rem);
+    --links-launcher-orbit-preferred-ball: clamp(2.91rem, min(11vw, 6.6dvh), 5.5rem);
 }
 
 .guide-entrance .links-launcher-message {
@@ -257,19 +341,34 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
 
 .guide-entrance .links-launcher-sphere-icon { filter: none; }
 
-.guide-orb {
+/* 実リンクが1件のときの装飾。実項目の位置・回転は共通カルーセルが決める。 */
+.guide-placeholders {
     position: absolute;
+    inset: 42.5% 0 auto;
+    transform: translateY(-50%);
+    display: flex;
+    justify-content: space-between;
+    width: min(94%, 94dvh, 56rem);
+    margin-inline: auto;
+    pointer-events: none;
+}
+
+.guide-orb {
+    transform: scale(.93);
+    filter: saturate(.75) contrast(.91) brightness(1.05);
+    box-sizing: border-box;
+    padding: 0;
+    opacity: 1;
     display: grid;
     place-items: center;
-    width: min(20%, 10dvh);
+    width: min(19%, 15dvh, 9rem);
     aspect-ratio: 1;
-    top: 42%;
     border-radius: 50%;
     border: 1px solid currentColor;
     background: radial-gradient(circle at 32% 18%, white, transparent 26%),
         radial-gradient(circle, white, color-mix(in srgb, currentColor 30%, white) 62%, white 72%);
     box-shadow: 0 0.5rem 0.8rem #825f1826;
 }
-.guide-leaf { left: -9%; color: #659747; }
-.guide-light { right: -9%; color: #4c9bb8; }
+.guide-leaf { color: #659747; }
+.guide-light { color: #4c9bb8; }
 .guide-orb svg { width: 52%; height: 52%; }

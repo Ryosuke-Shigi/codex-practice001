@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 560" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="ivory" x2=".3" y2="1">
+      <stop stop-color="#fffdf1"/><stop offset=".55" stop-color="#fff6de"/><stop offset="1" stop-color="#efd5a8"/>
+    </linearGradient>
+    <linearGradient id="brass">
+      <stop stop-color="#7c4b24"/><stop offset=".2" stop-color="#d6a251"/><stop offset=".39" stop-color="#fff4bd"/>
+      <stop offset=".56" stop-color="#eaba60"/><stop offset=".84" stop-color="#9b5e21"/><stop offset="1" stop-color="#f8ce7e"/>
+    </linearGradient>
+    <radialGradient id="knob" cx=".33" cy=".26" r=".74">
+      <stop stop-color="white"/><stop offset=".3" stop-color="#ffe89e"/><stop offset=".68" stop-color="#d39a3b"/>
+      <stop offset=".9" stop-color="#87501e"/><stop offset="1" stop-color="#f5c664"/>
+    </radialGradient>
+    <pattern id="pencil" width="32" height="53" patternUnits="userSpaceOnUse">
+      <path stroke="#945424" stroke-width=".8" opacity=".46" fill="none" d="M2 0l-.7 32M2 43v10M5 9l.5 38M9 0l-.5 19M9 26v27M12 16l1 30M18 0l-.5 53M21 8v19M24 17l1 31M29 0l-.6 39M29 45v8"/>
+      <path stroke="white" opacity=".8" d="M4 0v23M7 24v23M13 0v14M16 7v46M23 0v29M27 25v28"/>
+    </pattern>
+    <pattern id="shade" width="13" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <path stroke="#744426" stroke-width="1.1" opacity=".5" d="M1 0v17M4 0l.6 17M8 2v13M11 0v17"/>
+    </pattern>
+    <filter id="tooth" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="3" seed="12"/>
+      <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .25  0 0 0 0 .1  1 0 0 0 -.38"/>
+    </filter>
+
+    <linearGradient id="reveal" x2="0" y2="1">
+      <stop stop-color="#99612f"/><stop offset=".3" stop-color="#c5965c"/><stop offset="1" stop-color="#ffdd94"/>
+    </linearGradient>
+    <linearGradient id="enamel">
+      <stop stop-color="#b77a3f"/><stop offset=".08" stop-color="#ffe1a5"/><stop offset=".16" stop-color="#fffdf6"/>
+      <stop offset=".62" stop-color="#ffefce"/><stop offset=".8" stop-color="#f4ce93"/><stop offset=".88" stop-color="#fff6db"/><stop offset="1" stop-color="#ba7936"/>
+    </linearGradient>
+    <linearGradient id="soffit" x2="0" y2="1">
+      <stop stop-color="#84532d"/><stop offset=".24" stop-color="#b98952"/><stop offset=".8" stop-color="#e1b981"/><stop offset="1" stop-color="#ffe8b4"/>
+    </linearGradient>
+    <linearGradient id="return">
+      <stop stop-color="#82512e"/><stop offset=".09" stop-color="#a57443"/><stop offset=".64" stop-color="#dfb781"/><stop offset="1" stop-color="#fff2cb"/>
+    </linearGradient>
+    <linearGradient id="shaft">
+      <stop stop-color="#d2a269"/><stop offset=".14" stop-color="#fff4d6"/><stop offset=".23" stop-color="#fffdf3"/><stop offset=".78" stop-color="#ead1a1"/><stop offset=".9" stop-color="#fff2c8"/><stop offset="1" stop-color="#bc9053"/>
+    </linearGradient>
+    <g id="jamb">
+      <path d="M26 73H106V553H26Z" fill="url(#shaft)"/>
+      <path d="M105 77L137 125V536L105 553Z" fill="url(#return)"/>
+      <path d="M106 78L137 125V536L106 553Z" fill="url(#shade)" opacity=".19"/>
+      <path d="M135 124V534" stroke="#fff6cc" stroke-width="5"/>
+      <path d="M82 99H105V503H82Z" fill="url(#enamel)"/>
+      <path d="M87 108H99V493H87Z" fill="#fff4db" stroke="#d7b178" stroke-width="2"/>
+      <path d="M20 74H108V110H20Z" fill="url(#ivory)"/>
+      <path d="M108 74L141 112V139L108 110Z" fill="url(#soffit)"/>
+      <path d="M17 105H109V113H17Z" fill="url(#enamel)" stroke="#b88a4b"/>
+      <path d="M17 482H112V554H17Z" fill="url(#shaft)"/>
+      <path d="M112 482L145 478V537L112 554Z" fill="url(#return)"/>
+      <path d="M17 482L29 472H106L145 478L112 486Z" fill="#ffefcd"/>
+      <path d="M15 485H113V494H15Z" fill="url(#ivory)" stroke="#a87942"/>
+      <path d="M113 485L145 478V486L113 494Z" fill="#af7e47"/>
+      <path d="M9 541H119V559H9Z" fill="url(#ivory)" stroke="#b38450" stroke-width="2"/>
+      <path d="M119 541L149 529V540L119 559Z" fill="#b68b59"/>
+      <path d="M10 556H119L149 538" stroke="#865630" fill="none" stroke-width="4"/>
+      <rect x="22" y="86" width="110" height="465" filter="url(#tooth)" opacity=".4"/>
+    </g>
+  </defs>
+  <use href="#jamb"/><use href="#jamb" transform="translate(600 0) scale(-1 1)"/>
+  <path d="M82 78H518L462 131H138Z" fill="url(#soffit)"/>
+  <path d="M87 80H513L462 131H138Z" fill="url(#shade)" opacity=".24"/>
+  <path d="M111 101H489L469 121H131Z" fill="#996e40"/>
+  <path d="M119 106H481L469 121H131Z" fill="#e4bc85"/>
+  <path d="M137 128H463" stroke="#fff2c1" stroke-width="6"/>
+  <path d="M20 12H580V79H20Z" fill="url(#ivory)" stroke="#be8b4a" stroke-width="2"/>
+  <path d="M0 1H600V18H0Z" fill="url(#ivory)" stroke="#c8934d" stroke-width="2"/>
+  <path d="M0 18H600L567 42H33Z" fill="url(#soffit)"/>
+  <path d="M3 20H597L568 42H32Z" fill="url(#shade)" opacity=".32"/>
+  <path d="M13 25H587M25 36H575" stroke="#fff5d9" stroke-width="3"/>
+  <path d="M18 41H582V52H18ZM16 72H584V83H16Z" fill="url(#ivory)" stroke="#bf8c4b" stroke-width="2"/>
+  <path d="M30 53H570V70H30Z" fill="#fff3d8" stroke="#edc17b" stroke-width="2"/>
+  <path d="M24 82H576L558 94H42Z" fill="url(#soffit)"/>
+  <path d="M43 94H557" stroke="#ffdfa0" stroke-width="3"/>
+  <rect x="21" y="2" width="558" height="86" filter="url(#tooth)" opacity=".38"/>
+</svg>

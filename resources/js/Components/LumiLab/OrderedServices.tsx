@@ -5,6 +5,10 @@ import type { FixedPresentationProps } from '@/Components/LinksLauncher/types';
 
 import '../../../css/lumilab/ordered-services.css';
 
+/**
+ * Config 順で描画し、決定は共通の openByKey に渡す。
+ * 復帰時に元の項目へフォーカスを戻せるよう、選択中のボタンだけを共通の参照に接続する。
+ */
 export default function OrderedServices({ links, selected, selectionButton, openByKey, isNavigating }: FixedPresentationProps) {
     return (
         <ol className="guide-services-list" aria-label="サービスを選ぶ">
