@@ -8,6 +8,7 @@ import {
     useRef,
     useState,
     type ComponentType,
+    type ReactNode,
     type CSSProperties,
 } from 'react';
 
@@ -39,7 +40,14 @@ type RotationIntent = {
     readonly direction: LinksLauncherDirection;
 };
 
-type Props = LinksLauncherPageProps & { readonly fixedView?: ComponentType<FixedPresentationProps> };
+type Props = LinksLauncherPageProps & {
+    /** 呼出側が固定する表示方式。選択・履歴・遷移は共通処理を使い、切替候補には含めない。 */
+    readonly fixedView?: ComponentType<FixedPresentationProps>;
+    /** 画像を使う場合も見出しの読み上げ名には一覧のタイトルを使う。 */
+    readonly headingImage?: string;
+    /** 現在の表示がカルーセルのときだけ重ねる装飾。リンクの件数や回転計算には含めない。 */
+    readonly carouselDecoration?: ReactNode;
+};
 
 export default function LinksLauncherView(props: Props) {
     const { linksLauncher, fixedView: FixedView } = props;
@@ -186,7 +194,13 @@ export default function LinksLauncherView(props: Props) {
                         戻る
                     </button>
                 )}
-                {linksLauncher.title !== null && <h1>{linksLauncher.title}</h1>}
+                {linksLauncher.title !== null && (
+                    <h1>
+                        {props.headingImage
+                            ? <img src={props.headingImage} alt={linksLauncher.title} />
+                            : linksLauncher.title}
+                    </h1>
+                )}
                 {linksLauncher.description !== null && <p>{linksLauncher.description}</p>}
                 {!FixedView && linksLauncher.showPresentationSwitch !== false && <button
                     className="links-launcher-mode"
@@ -232,6 +246,7 @@ export default function LinksLauncherView(props: Props) {
                         openSelected={openSelected}
                         takeRotationDirection={takeRotationDirection}
                     />
+                    {presentationId === 'carousel' && props.carouselDecoration}
                     <LinkDescription
                         key={selected.linkKey}
                         display={selected.displayValues}

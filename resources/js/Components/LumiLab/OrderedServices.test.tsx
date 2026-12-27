@@ -34,8 +34,9 @@ it('opens exactly the pressed item after its selection has been recorded and res
     const root = createRoot(host);
     const render = (selected: string) => act(() => root.render(
         <Launcher
+            scene={{ heading: '/guide-title.svg' }}
             linksLauncher={{
-                linksLauncherKey: 'guide', title: '一覧', description: null,
+                linksLauncherKey: 'guide', title: '不動産コーディネーション', description: null,
                 initialPresentation: 'carousel', fixedPresentation: 'ordered-list',
             }}
             navigation={{ topUrl: '/', parentUrl: '/business' }}
@@ -45,6 +46,9 @@ it('opens exactly the pressed item after its selection has been recorded and res
     ));
     try {
         render('Bravo');
+        const title = host.querySelector('h1 img');
+        expect(title?.getAttribute('src')).toBe('/guide-title.svg');
+        expect(title?.getAttribute('alt')).toBe('不動産コーディネーション');
         const buttons = () => Array.from(host.querySelectorAll<HTMLButtonElement>('ol button'));
         expect(buttons().map(b => b.getAttribute('aria-label'))).toEqual(['Bravo', 'Alpha', 'Charlie']);
         expect(host.querySelectorAll('.guide-services-mark:empty')).toHaveLength(3);
@@ -66,6 +70,36 @@ it('opens exactly the pressed item after its selection has been recorded and res
         render('Charlie');
         expect(document.activeElement).toBe(buttons()[2]);
         expect(buttons()[2].getAttribute('aria-current')).toBe('true');
+    } finally {
+        act(() => root.unmount());
+        host.remove();
+        vi.unstubAllGlobals();
+    }
+});
+
+it('keeps future businesses out of the launcher selection and removes placeholders when links arrive', () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const host = document.body.appendChild(document.createElement('div'));
+    const root = createRoot(host);
+    const render = (keys: string[]) => act(() => root.render(
+        <Launcher
+            linksLauncher={{ linksLauncherKey: 'business', title: '事業を選ぶ', description: null, initialPresentation: 'carousel' }}
+            navigation={{ topUrl: '/', parentUrl: null }}
+            selectedLinkKey={keys[0]}
+            linkList={{ links: keys.map(link) }}
+        />,
+    ));
+    try {
+        render(['Alpha']);
+        expect(host.querySelectorAll('.guide-orb:disabled')).toHaveLength(2);
+        expect(host.querySelectorAll('.links-launcher-orbit-button')).toHaveLength(1);
+        const mode = host.querySelector<HTMLButtonElement>('.links-launcher-mode')!;
+        act(() => mode.click());
+        expect(host.querySelector('.guide-orb')).toBeNull();
+        act(() => mode.click());
+        expect(host.querySelectorAll('.guide-orb:disabled')).toHaveLength(2);
+        render(['Alpha', 'Bravo']);
+        expect(host.querySelector('.guide-orb')).toBeNull();
     } finally {
         act(() => root.unmount());
         host.remove();

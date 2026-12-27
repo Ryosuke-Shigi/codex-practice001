@@ -8,29 +8,23 @@ $businessBrokerage = 'dcbaa7e5-285c-4f2b-b297-ee2d6c35140b';
 $corporateRealEstate = 'd9923e58-736c-42d7-bcef-ece7e453364d';
 $propertySupport = 'f78bc29d-f438-40a8-bbbc-0e50b957d5fe';
 
-$meadow = [
-    'sky' => '/images/lumilab/meadow/sky.webp',
-    'meadow' => '/images/lumilab/meadow/path-landscape.webp',
-    'portrait' => '/images/lumilab/meadow/path-portrait.webp',
-    'flowers' => '/images/lumilab/meadow/flowers.webp',
-];
-
 return [
     'tagline' => '全ての人に最幸の選択肢を',
     'scenes' => [
-        'top' => $meadow,
-        $businesses => $meadow + [
+        'top' => ['meadow' => '/images/lumilab/meadow/three-paths.webp'],
+        $businesses => [
+            'meadow' => '/images/lumilab/entrance/clearing.webp',
             'gate' => [
                 'inside' => '/images/lumilab/entrance/gate/inside.webp',
-                'frame' => '/images/lumilab/entrance/gate/frame.webp',
+                'frame' => '/images/lumilab/entrance/gate/portal.svg',
                 // 同じ意匠を左右に配置。片側だけを差し替えることもできる。
-                'left' => '/images/lumilab/entrance/gate/door.webp',
-                'right' => '/images/lumilab/entrance/gate/door.webp',
+                'left' => '/images/lumilab/entrance/gate/panel.svg',
+                'right' => '/images/lumilab/entrance/gate/panel.svg',
             ],
         ],
         $realEstate => [
-            'city' => '/images/lumilab/services/town.webp',
-            'portrait' => '/images/lumilab/services/town-portrait.webp',
+            'heading' => '/images/lumilab/services/heading.svg',
+            'city' => '/images/lumilab/services/streetscape.webp',
         ],
     ],
     'host' => 'lumilab.ada-works.dev',
@@ -64,6 +58,7 @@ return [
     'launchers' => [
         $businesses => [
             'title' => '事業を選ぶ',
+            // 門の背景とは独立して、共通の回転・選択を利用する。
             'presentation' => 'carousel',
             'showPresentationSwitch' => false,
             'links' => [
@@ -79,6 +74,7 @@ return [
         ],
         $realEstate => [
             'title' => '不動産コーディネーション',
+            // この一覧だけ専用表示に固定し、Portfolio の切替候補には加えない。
             'presentation' => 'ordered-list',
             'showTopLink' => false,
             'links' => [

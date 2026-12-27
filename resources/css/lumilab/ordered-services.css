@@ -12,6 +12,13 @@
     font-size: clamp(1.1rem, 4.6vw, 2.15rem);
 }
 
+.guide-services .links-launcher-header h1 img {
+    display: block;
+    width: min(100%, 30rem);
+    margin-inline: auto;
+    filter: drop-shadow(0 0 0.3rem white);
+}
+
 .guide-services-list {
     display: grid;
     gap: clamp(0.7rem, 2dvh, 1.1rem);

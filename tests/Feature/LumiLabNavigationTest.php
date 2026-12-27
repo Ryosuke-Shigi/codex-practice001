@@ -192,9 +192,10 @@ final class LumiLabNavigationTest extends TestCase
         $business = $entry['linkList']['links'][0];
         $this->assertSame('icon', $business['displayValues']['button']['content']);
         $list = $this->page($business['destinationUrl'], 'Launcher');
-        $this->assertSame(['sky', 'meadow', 'portrait', 'flowers'], array_keys($top['scene']));
+        $this->assertSame(['meadow'], array_keys($top['scene']));
+        $this->assertNotSame($top['scene']['meadow'], $entry['scene']['meadow']);
         $this->assertSame(['inside', 'frame', 'left', 'right'], array_keys($entry['scene']['gate']));
-        $this->assertSame(['city', 'portrait'], array_keys($list['scene']));
+        $this->assertSame(['heading', 'city'], array_keys($list['scene']));
         $paths = [$top['scene'], $entry['scene'], $list['scene'], $business['displayValues']['iconImageSource']];
         foreach ($list['linkList']['links'] as $link) {
             $paths[] = $this->page($link['destinationUrl'], 'Introduction')['illustration'];
