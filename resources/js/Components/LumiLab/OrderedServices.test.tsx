@@ -77,7 +77,7 @@ it('opens exactly the pressed item after its selection has been recorded and res
     }
 });
 
-it('keeps future businesses out of the launcher selection and removes placeholders when links arrive', () => {
+it('rotates a developing business into focus without opening a page', () => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     const host = document.body.appendChild(document.createElement('div'));
     const root = createRoot(host);
@@ -86,20 +86,19 @@ it('keeps future businesses out of the launcher selection and removes placeholde
             linksLauncher={{ linksLauncherKey: 'business', title: '事業を選ぶ', description: null, initialPresentation: 'carousel' }}
             navigation={{ topUrl: '/', parentUrl: null }}
             selectedLinkKey={keys[0]}
-            linkList={{ links: keys.map(link) }}
+            linkList={{ links: keys.map(key => key === 'Alpha' ? link(key) : { ...link(key), destinationUrl: null }) }}
         />,
     ));
     try {
-        render(['Alpha']);
-        expect(host.querySelectorAll('.guide-orb:disabled')).toHaveLength(2);
-        expect(host.querySelectorAll('.links-launcher-orbit-button')).toHaveLength(1);
-        const mode = host.querySelector<HTMLButtonElement>('.links-launcher-mode')!;
-        act(() => mode.click());
-        expect(host.querySelector('.guide-orb')).toBeNull();
-        act(() => mode.click());
-        expect(host.querySelectorAll('.guide-orb:disabled')).toHaveLength(2);
-        render(['Alpha', 'Bravo']);
-        expect(host.querySelector('.guide-orb')).toBeNull();
+        vi.clearAllMocks();
+        render(['Alpha', 'Bravo', 'Charlie']);
+        const items = host.querySelectorAll<HTMLButtonElement>('.links-launcher-orbit-button');
+        expect(items).toHaveLength(3);
+        act(() => items[1].click());
+        expect(items[1].getAttribute('aria-current')).toBe('true');
+        expect(items[1].getAttribute('aria-disabled')).toBe('true');
+        act(() => items[1].click());
+        expect(inertia.visit).not.toHaveBeenCalled();
     } finally {
         act(() => root.unmount());
         host.remove();

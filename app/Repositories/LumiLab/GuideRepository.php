@@ -36,7 +36,7 @@ final readonly class GuideRepository implements LinksLauncherRepositoryInterface
                 selectionImagePosterReference: null,
                 sphereColor: $item['color'],
                 iconImageReference: $item['icon'] ?? null,
-                lucideIconName: null,
+                lucideIconName: $item['lucide'] ?? null,
                 backgroundColor: $this->config->get('lumilab.display.background'),
                 backgroundImageReference: $item['background'] ?? null,
                 backgroundImagePosterReference: null,

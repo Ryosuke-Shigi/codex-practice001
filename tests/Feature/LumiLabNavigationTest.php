@@ -28,6 +28,23 @@ final class LumiLabNavigationTest extends TestCase
         return $response->viewData('page')['props'];
     }
 
+    public function test_developing_businesses_can_be_selected_but_have_no_page_or_transition(): void
+    {
+        $entry = $this->page('/', 'Top')['enterUrl'];
+        $page = $this->page($entry, 'Launcher');
+        $links = $page['linkList']['links'];
+        $this->assertSame($links[0]['linkKey'], $page['selectedLinkKey']);
+        $this->assertSame(['Lightbulb', 'Leaf'], array_column(array_column(array_slice($links, 1), 'displayValues'), 'lucideIconName'));
+        foreach (array_slice($links, 1) as $link) {
+            $key = $link['linkKey'];
+            $this->assertNull($link['destinationUrl']);
+            $this->assertSame('開発中', $link['displayValues']['description']);
+            $this->assertSame($key, $this->page($entry.'?selectedLinkKey='.$key, 'Launcher')['selectedLinkKey']);
+            $this->assertArrayNotHasKey('/introductions/'.$key, $page['transitionTargets']);
+            $this->get(self::HOST.'/introductions/'.$key)->assertNotFound();
+        }
+    }
+
     public function test_follow_the_rendered_links_and_restore_each_selection_without_portfolio_data(): void
     {
         DB::enableQueryLog();
@@ -36,7 +53,7 @@ final class LumiLabNavigationTest extends TestCase
         $businesses = $this->page($entry, 'Launcher');
         $this->assertSame('carousel', $businesses['linksLauncher']['initialPresentation']);
         $this->assertSame('/', $businesses['navigation']['topUrl']);
-        $this->assertCount(1, $businesses['linkList']['links']);
+        $this->assertCount(3, $businesses['linkList']['links']);
         $business = $businesses['linkList']['links'][0];
         $this->assertSame('不動産コーディネーション', $business['displayValues']['title']);
         $path = $business['destinationUrl'];

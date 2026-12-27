@@ -50,15 +50,19 @@ final readonly class GuideResponder
         }
 
         $links = [];
+        $items = config("lumilab.launchers.$launcher->linksLauncherKey.links");
         foreach ($result->links as $link) {
             $child = $link->destinationLinksLauncherKey;
+            // 紹介の直開きと同じ本文の有無を基準に、選択専用の球にはURLも演出も作らない。
+            $destination = null;
             if ($child !== null) {
                 $destination = $this->launcherUrl($child);
-            } else {
+            } elseif (isset($items[$link->linkKey]['body'])) {
                 $destination = route('lumilab.introduction', ['linkKey' => $link->linkKey], false);
             }
-            $targetKey = $child ?? $link->linkKey;
-            $targets[$destination] = PageTransitionCommon::effect($this->request, $targetKey);
+            if ($destination !== null) {
+                $targets[$destination] = PageTransitionCommon::effect($this->request, $child ?? $link->linkKey);
+            }
             $links[] = new LinkDTO(
                 $link->linkKey,
                 $destination,
