@@ -17,8 +17,10 @@ it('returns keyboard focus to ENTER with the server-provided destination when TO
     const host = document.body.appendChild(document.createElement('div'));
     const root = createRoot(host);
     try {
-        act(() => root.render(<Top enterUrl="/entry" />));
-        expect(host.querySelector('p[lang="en"]')?.textContent).toBe('Lumilab');
+        act(() => root.render(<Top enterUrl="/entry" tagline="全ての人に最幸の選択肢を" />));
+        expect(host.querySelector('h1 img[alt="Lumilab"]')?.getAttribute('alt')).toBe('Lumilab');
+        expect(host.querySelector('.guide-tagline')?.getAttribute('alt')).toBe('全ての人に最幸の選択肢を');
+        expect(host.textContent).not.toContain('サービス案内');
         const enter = host.querySelector('a');
         expect(enter?.getAttribute('href')).toBe('/entry');
         expect(document.activeElement).toBe(enter);

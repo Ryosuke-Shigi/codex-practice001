@@ -153,7 +153,7 @@ export default function LinksLauncherView(props: Props) {
                     event.stopPropagation();
                 } : undefined}
             >
-                {transition.shouldAnimate || transition.hasTargets ? (
+                {linksLauncher.showTopLink !== false && (transition.shouldAnimate || transition.hasTargets ? (
                     <a
                         className="links-launcher-top"
                         href={props.navigation.topUrl}
@@ -171,7 +171,7 @@ export default function LinksLauncherView(props: Props) {
                     <Link className="links-launcher-top" href={props.navigation.topUrl}>
                         TOPへ
                     </Link>
-                )}
+                ))}
                 {!showHistoryBack && props.navigation.parentUrl && (
                     <Link className="links-launcher-back" href={props.navigation.parentUrl} replace>
                         戻る
@@ -188,7 +188,7 @@ export default function LinksLauncherView(props: Props) {
                 )}
                 {linksLauncher.title !== null && <h1>{linksLauncher.title}</h1>}
                 {linksLauncher.description !== null && <p>{linksLauncher.description}</p>}
-                {!FixedView && <button
+                {!FixedView && linksLauncher.showPresentationSwitch !== false && <button
                     className="links-launcher-mode"
                     type="button"
                     aria-label="表示方式を切り替える"

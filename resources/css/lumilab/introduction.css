@@ -1,11 +1,11 @@
 .guide-introduction {
     box-sizing: border-box;
     margin: auto;
-    max-width: 72rem;
+    max-width: 52rem;
     padding: 1rem clamp(1rem, 5vw, 4rem) 3rem;
     font: 1rem/1.85 sans-serif;
     overflow-wrap: anywhere;
-    --ink: color-mix(in srgb, var(--topic) 35%, #131507);
+    --ink: color-mix(in srgb, var(--topic) 48%, #131507);
 }
 
 .guide-introduction nav {
@@ -27,62 +27,63 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    gap: 0.75rem;
+    gap: clamp(0.4rem, 1.25dvh, 0.75rem);
 }
 
 .guide-introduction p, .guide-introduction h1 { margin: 0; }
 
-.guide-introduction p[lang] {
-    font: 1.6rem Georgia, serif;
-    letter-spacing: -0.03em;
-    color: #85601f;
-}
-
 .guide-introduction h1 {
-    font: 700 clamp(1.4rem, 3.5vw, 2.35rem)/1.45 var(--mincho);
+    font: 700 clamp(1.35rem, 4.4vw, 2.3rem)/1.4 var(--mincho);
     color: var(--ink);
+    text-align: center;
     text-wrap: balance;
 }
 
-.guide-lead { text-wrap: pretty; }
+.guide-introduction h1:focus { outline: none; }
+
+.guide-lead {
+    font: 600 clamp(0.9rem, 2.5vw, 1.05rem)/1.55 var(--mincho);
+    text-align: center;
+    text-wrap: balance;
+}
 
 .guide-illustration {
-    aspect-ratio: 16/9;
     background: center / contain no-repeat;
-    width: 100%;
-    align-self: center;
+    aspect-ratio: 16/9;
+    width: min(100%, 46dvh);
+    justify-self: center;
 }
 
 .guide-introduction details {
-    grid-column: 1 / -1;
-    border-top: 1px solid var(--topic);
-    background: linear-gradient(105deg, color-mix(in srgb, var(--topic) 13%, transparent), transparent);
+    border: 1px solid color-mix(in srgb, var(--topic) 50%, #d3c8a9);
+    border-radius: 0.7rem;
+    background: #fffefa;
 }
 
 .guide-introduction summary {
     cursor: pointer;
-    padding: 0.8rem;
-    font: 700 clamp(1rem, 2.4vw, 1.3rem)/1.6 var(--mincho);
+    display: grid;
+    grid-template-columns: 24% 1fr auto;
+    align-items: center;
+    gap: clamp(0.5rem, 2vw, 1rem);
+    padding: 0.25rem 1rem 0.25rem 0.4rem;
+    border-radius: inherit;
+    background: linear-gradient(110deg, #fffefa, color-mix(in srgb, var(--topic) 23%, white));
+    font: 700 clamp(1rem, 2.8vw, 1.3rem)/1.45 var(--mincho);
     color: var(--ink);
 }
 
-.guide-introduction ul {
-    padding-inline: 2rem 0.75rem;
-    margin: 0 0 1rem;
+.guide-introduction summary::-webkit-details-marker { display: none; }
+.guide-introduction summary img { width: 100%; height: clamp(2.9rem, 14vw, 5.5rem); object-fit: contain; }
+.guide-introduction summary::after {
+    content: "";
+    width: 0.55rem;
+    height: 0.55rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
 }
-
+.guide-introduction details[open] summary::after { transform: rotate(225deg); }
+.guide-introduction details p { padding: 0.75rem 1rem; }
+.guide-introduction ul { padding-inline: 2rem 0.75rem; margin: 0 0 1rem; }
 .guide-introduction li::marker { color: var(--ink); }
-
-@media (min-width: 48rem) {
-    .guide-introduction article:has(.guide-illustration) {
-        grid-template-columns: 1fr 45%;
-        column-gap: 2rem;
-        margin-block: 2rem;
-    }
-
-    .guide-illustration { grid-area: 1 / 2 / 4; }
-    .guide-introduction details:first-of-type { margin-top: 1.5rem; }
-    .guide-introduction ul { columns: 2; column-gap: 3rem; }
-    .guide-introduction li { break-inside: avoid; }
-    .guide-introduction ul:has(> :only-child) { columns: auto; }
-}

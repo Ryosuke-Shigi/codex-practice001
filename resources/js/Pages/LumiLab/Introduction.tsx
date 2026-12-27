@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import type { CSSProperties } from 'react';
 
 import { usePageTransition } from '@/Components/Common/PageTransition/PageTransition';
@@ -9,7 +9,7 @@ type Props = {
     readonly body: string;
     readonly color: string;
     readonly illustration: string | null;
-    readonly sections: readonly { readonly heading: string; readonly items: readonly string[] }[];
+    readonly sections: readonly { readonly heading: string; readonly image: string; readonly feature: string; readonly items: readonly string[] }[];
     readonly navigation: { readonly parentUrl: string; readonly topUrl: string };
 };
 
@@ -35,19 +35,23 @@ export default function Introduction({ title, body, navigation, color, illustrat
                         }}
                     >一覧に戻る</a>
                 )}
-                <Link href={navigation.topUrl}>TOPへ</Link>
             </nav>
             <article>
-                <p lang="en">Lumilab</p>
                 <h1 tabIndex={-1} data-page-transition-arrival-focus ref={heading => heading?.focus({ preventScroll: true })}>{title}</h1>
                 <p className="guide-lead">{body}</p>
                 {illustration && <div className="guide-illustration" aria-hidden="true" style={{ backgroundImage: `url("${illustration}")` }} />}
-                {sections.map(({ heading, items }) => (
-                    <details key={heading} open>
-                        <summary>{heading}</summary>
-                        <ul>
-                            {items.map(item => <li key={item}>{item}</li>)}
-                        </ul>
+                {sections.map(({ heading, image, feature, items }) => (
+                    <details key={heading}>
+                        <summary>
+                            <img src={image} alt="" width="120" height="80" />
+                            <span>{heading}</span>
+                        </summary>
+                        <p>{feature}</p>
+                        {items.length > 0 && (
+                            <ul>
+                                {items.map(item => <li key={item}>{item}</li>)}
+                            </ul>
+                        )}
                     </details>
                 ))}
             </article>

@@ -1,3 +1,4 @@
+import { Leaf, Lightbulb } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 export type Scene = {
@@ -41,6 +42,9 @@ export default function GuideScene({ scene }: { scene?: Scene | null }) {
                     <Layer name="gate-frame" src={gate.frame} />
                     <Layer name="gate-left" src={gate.left} />
                     <Layer name="gate-right" src={gate.right} />
+                    {/* 行き先が未定の両側は背景の意匠のみ。 */}
+                    <span className="guide-orb guide-leaf"><Leaf /></span>
+                    <span className="guide-orb guide-light"><Lightbulb /></span>
                 </div>
             )}
             <Layer name="flowers" src={scene?.flowers} />
