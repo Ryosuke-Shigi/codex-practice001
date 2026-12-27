@@ -42,6 +42,8 @@ export type LinksLauncherPageProps = {
     readonly linksLauncher: {
         readonly linksLauncherKey: string;
         /** 旧履歴には未収録。対応していない方式は表示時に既定値へ戻します。 */
+        readonly showPresentationSwitch?: boolean;
+        readonly showTopLink?: boolean;
         readonly initialPresentation?: string | null;
         readonly title: string | null;
         readonly description: string | null;
