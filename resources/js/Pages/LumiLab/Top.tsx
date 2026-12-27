@@ -23,7 +23,7 @@ export default function Top({ enterUrl, scene, tagline }: Props) {
             <GuideScene scene={scene} />
             <header>
                 <h1 lang="en">
-                    <img src="/images/lumilab/top/lotus.svg" alt="" />
+                    <img src="/images/lumilab/top/brand-mark.png" alt="" />
                     <img src="/images/lumilab/top/wordmark.svg" alt="Lumilab" />
                 </h1>
                 {tagline && <img className="guide-tagline" src="/images/lumilab/top/tagline.svg" alt={tagline} />}

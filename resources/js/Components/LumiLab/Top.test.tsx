@@ -18,6 +18,7 @@ it('returns keyboard focus to ENTER with the server-provided destination when TO
     const root = createRoot(host);
     try {
         act(() => root.render(<Top enterUrl="/entry" tagline="全ての人に最幸の選択肢を" />));
+        expect(host.querySelector('h1 img[alt=""]')?.getAttribute('src')).toBe('/images/lumilab/top/brand-mark.png');
         expect(host.querySelector('h1 img[alt="Lumilab"]')?.getAttribute('alt')).toBe('Lumilab');
         expect(host.querySelector('.guide-tagline')?.getAttribute('alt')).toBe('全ての人に最幸の選択肢を');
         expect(host.textContent).not.toContain('サービス案内');
