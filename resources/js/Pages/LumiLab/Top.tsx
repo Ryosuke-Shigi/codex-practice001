@@ -26,7 +26,7 @@ export default function Top({ enterUrl, scene, tagline }: Props) {
                     <img src="/images/lumilab/top/brand-mark.png" alt="" />
                     <img src="/images/lumilab/top/wordmark.svg" alt="Lumilab" />
                 </h1>
-                {tagline && <img className="guide-tagline" src="/images/lumilab/top/tagline.svg" alt={tagline} />}
+                {tagline && <img className="guide-tagline" src="/images/lumilab/top/tagline.svg?v=2" alt={tagline} />}
             </header>
             {transition.shouldAnimate ? (
                 <a
