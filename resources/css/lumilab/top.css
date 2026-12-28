@@ -77,6 +77,9 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
     opacity: 0;
 }
 
+/* resources/js/Components/Common/PageTransition/PageTransition.tsx の TransitionLayer と同期。
+   往復とも等倍でぼかしが残らないよう、共通ズームの既定の360msと出発時のease-inに合わせ、
+   到着時は逆再生でease-outにする。共通側の時間やイージングを変える際はここも確認する。 */
 body:has(> [data-page-transition-bleed]) .guide-meadow::before {
     opacity: 1;
     animation: guide-feather 360ms ease-in both;
