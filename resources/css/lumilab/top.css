@@ -51,24 +51,42 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
     background-size: cover;
 }
 
-/* 縮小時だけ原画の端をぼかした外周と重ね、境界を隠す。
-   外周を片側20%広げると、元の絵の端は全幅・全高の約14.3%地点。 */
+/* 外周を片側20%広げた絵のうち、原画の外側（20/140）は常に覆う。
+   内側のぼかし幅だけをズームとともに変え、等倍でゼロにする。 */
+@property --guide-feather {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+}
+
+@keyframes guide-feather {
+    from { --guide-feather: 0%; }
+    to { --guide-feather: 5%; }
+}
+
 .guide-scene .guide-meadow::before {
-    --edge: #000 15%, transparent 19% 81%, #000 85%;
+    --edge: calc(100% / 7);
+    --soft: calc(var(--edge) + var(--guide-feather));
+    --mask: #000 var(--edge), transparent var(--soft) calc(100% - var(--soft)), #000 calc(100% - var(--edge));
     content: "";
     position: absolute;
     inset: -20%;
     background: inherit;
     filter: blur(0.65rem);
-    mask-image: linear-gradient(to right, var(--edge)), linear-gradient(to bottom, var(--edge));
+    mask-image: linear-gradient(to right, var(--mask)), linear-gradient(to bottom, var(--mask));
     opacity: 0;
-    transition: opacity 80ms;
 }
 
+/* resources/js/Components/Common/PageTransition/PageTransition.tsx の TransitionLayer と同期。
+   往復とも等倍でぼかしが残らないよう、共通ズームの既定の360msと出発時のease-inに合わせ、
+   到着時は逆再生でease-outにする。共通側の時間やイージングを変える際はここも確認する。 */
 body:has(> [data-page-transition-bleed]) .guide-meadow::before {
-    /* 縮小の初フレームから端を覆い、等倍に戻った後だけ消す。 */
-    transition: none;
     opacity: 1;
+    animation: guide-feather 360ms ease-in both;
+}
+
+body:has(> [data-page-transition-bleed][data-page-transition-phase="out"]) .guide-meadow::before {
+    animation-direction: reverse;
 }
 
 @media (max-aspect-ratio: 1/1) {
