@@ -209,9 +209,13 @@ final class LumiLabNavigationTest extends TestCase
         $business = $entry['linkList']['links'][0];
         $this->assertSame('icon', $business['displayValues']['button']['content']);
         $list = $this->page($business['destinationUrl'], 'Launcher');
-        $this->assertSame(['meadow'], array_keys($top['scene']));
-        $this->assertNotSame($top['scene']['meadow'], $entry['scene']['meadow']);
-        $this->assertSame(['inside', 'frame', 'left', 'right'], array_keys($entry['scene']['gate']));
+        foreach (['meadow' => [1672, 941], 'portrait' => [934, 1684]] as $key => $size) {
+            $this->assertNotSame($top['scene'][$key], $entry['scene'][$key]);
+            foreach ([$top, $entry] as $page) {
+                $this->assertSame($size, array_slice(getimagesize(public_path($page['scene'][$key])), 0, 2));
+            }
+        }
+        $this->assertArrayNotHasKey('gate', $entry['scene']);
         $this->assertSame(['heading', 'city'], array_keys($list['scene']));
         $paths = [$top['scene'], $entry['scene'], $list['scene'], $business['displayValues']['iconImageSource']];
         foreach ($list['linkList']['links'] as $link) {
@@ -262,8 +266,8 @@ final class LumiLabNavigationTest extends TestCase
         $first = array_key_first(config("lumilab.launchers.$list.links"));
         $sections = [['heading' => '分類', 'feature' => '説明', 'image' => '/row.webp', 'items' => ['項目A', '項目B']]];
         config([
-            'lumilab.scenes.top' => ['meadow' => '/meadow.png'],
-            "lumilab.scenes.$entry" => ['gate' => ['frame' => '/frame.png']],
+            'lumilab.scenes.top' => ['meadow' => '/meadow.png', 'portrait' => '/hill.png'],
+            "lumilab.scenes.$entry" => ['portrait' => '/grove.png', 'gate' => ['frame' => '/frame.png']],
             "lumilab.launchers.$entry.links.$business.icon" => '/house.png',
             "lumilab.launchers.$entry.links.$business.content" => 'icon',
             "lumilab.launchers.$list.links.$first.sections" => $sections,
@@ -271,10 +275,10 @@ final class LumiLabNavigationTest extends TestCase
         ]);
 
         $top = $this->page('/', 'Top');
-        $this->assertSame(['meadow' => '/meadow.png'], $top['scene']);
+        $this->assertSame(['meadow' => '/meadow.png', 'portrait' => '/hill.png'], $top['scene']);
         $this->assertSame($top['scene'], $this->page('/materials/service-guides/first', 'Top')['scene']);
         $businesses = $this->page($top['enterUrl'], 'Launcher');
-        $this->assertSame(['gate' => ['frame' => '/frame.png']], $businesses['scene']);
+        $this->assertSame(['portrait' => '/grove.png', 'gate' => ['frame' => '/frame.png']], $businesses['scene']);
         $door = $businesses['linkList']['links'][0];
         $this->assertSame('/house.png', $door['displayValues']['iconImageSource']);
         $links = $this->page($door['destinationUrl'], 'Launcher')['linkList']['links'];

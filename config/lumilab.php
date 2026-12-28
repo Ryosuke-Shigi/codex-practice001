@@ -11,16 +11,13 @@ $propertySupport = 'f78bc29d-f438-40a8-bbbc-0e50b957d5fe';
 return [
     'tagline' => '全ての人に最幸の選択肢を',
     'scenes' => [
-        'top' => ['meadow' => '/images/lumilab/meadow/three-paths.webp'],
+        'top' => [
+            'meadow' => '/images/lumilab/meadow/top-wide.png',
+            'portrait' => '/images/lumilab/meadow/top-portrait.png',
+        ],
         $businesses => [
-            'meadow' => '/images/lumilab/entrance/clearing.webp',
-            'gate' => [
-                'inside' => '/images/lumilab/entrance/gate/inside.webp',
-                'frame' => '/images/lumilab/entrance/gate/portal.svg',
-                // 同じ意匠を左右に配置。片側だけを差し替えることもできる。
-                'left' => '/images/lumilab/entrance/gate/panel.svg',
-                'right' => '/images/lumilab/entrance/gate/panel.svg',
-            ],
+            'meadow' => '/images/lumilab/entrance/business-wide.png',
+            'portrait' => '/images/lumilab/entrance/business-portrait.png',
         ],
         $realEstate => [
             'heading' => '/images/lumilab/services/heading.svg',
