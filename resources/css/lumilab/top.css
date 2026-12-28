@@ -47,16 +47,12 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
 }
 
 .guide-scene .guide-meadow {
-    inset: var(--bleed);
+    inset: 0;
     background-size: cover;
 }
 
 /* 採用時の構図を画面内に保ち、縮小時だけ外周に同じ背景を延長する。 */
-.guide-top .guide-meadow {
-    inset: 0;
-}
-
-.guide-top .guide-meadow::before {
+.guide-scene .guide-meadow::before {
     content: "";
     position: absolute;
     inset: var(--bleed);
@@ -65,13 +61,8 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
     filter: blur(0.65rem);
 }
 
-/* 端の木を残し、縦長では中央の道と開口部を優先する。 */
-.guide-entrance .guide-meadow {
-    background-size: max(100%, 82dvh) 100%;
-}
-
 @media (max-aspect-ratio: 1/1) {
-    .guide-top .guide-meadow { background-position: 42% 50%; }
+    .guide-top .guide-meadow { background-position: 36% 58%; }
     .guide-services .guide-city { background-position: 42% 50%; }
 }
 
@@ -84,24 +75,8 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
     height: min(106vw, 65dvh);
 }
 
-/* 地平線で投影を合わせ、道と根元は元の背景を残す。
-   同じ位置の暖色の枝葉だけを門の手前へ。背景交換時は canopy.svg の色域も確認する。 */
-.guide-entrance .guide-meadow::before,
-.guide-entrance .guide-meadow::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: inherit;
-    transform-origin: 50% 56%;
-    transform: perspective(83dvh) rotateX(-12deg) scaleY(1.17);
-    mask-image: linear-gradient(black 55%, transparent 56.5%);
-}
-
-.guide-entrance .guide-meadow::after {
-    z-index: 1;
-    filter: url("/images/lumilab/entrance/canopy.svg#tree");
-    mask-image: linear-gradient(black 51%, transparent 55%);
+@media (2/3 <= aspect-ratio < 1/1) {
+    .guide-entrance .guide-meadow { background-position: 50% 72%; }
 }
 
 /* 門の足元を視点の基準とし、開口と両扉にも同じ上方収束を適用する。 */
@@ -315,6 +290,18 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
     --links-launcher-orbit-center-y: 58cqh;
 }
 
+/* 縦長の構図では門の上枠が球の上に見える高さに合わせる。 */
+@media (aspect-ratio < 1/1) {
+    .guide-entrance .links-launcher-description-layer { inset-block: 4rem auto; }
+    .guide-entrance .links-launcher-orbit { --links-launcher-orbit-center-y: 62cqh; }
+}
+
+/* スマホでは門の開口に球を合わせる。 */
+@media (aspect-ratio <= 2/3) {
+    .guide-entrance .links-launcher-orbit { --links-launcher-orbit-center-y: calc(62cqh + 6dvh); }
+    .guide-entrance .links-launcher-orbit-button .links-launcher-button-body { scale: .85; }
+}
+
 /* 共通の計測要素では操作余白を半径に含めない。 */
 .guide-entrance .links-launcher-orbit-measurement-values {
     box-sizing: content-box;
@@ -354,7 +341,7 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
     background: #fffef4dc;
     box-shadow: 0 0.5rem 1rem #72451d21;
     text-align: start;
-    padding: 0.65rem 1rem;
+    padding: 0.5rem 1rem;
 }
 
 .guide-entrance .links-launcher-message h2 {
@@ -363,6 +350,28 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
 }
 
 .guide-entrance .links-launcher-message p { font: 0.875rem/1.55 sans-serif; }
+
+/* 横画面の分岐を残し、タイトルと説明を横に並べる。 */
+@media (aspect-ratio > 1/1) and (min-width: 35rem) {
+    .guide-entrance .links-launcher-message {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        padding: .25rem .55rem;
+    }
+
+    .guide-entrance .links-launcher-message :is(h2, p) { margin: 0; }
+    .guide-entrance .links-launcher-message h2 { flex-shrink: 0; }
+}
+
+/* 高さの低い横画面は、分岐から説明を離して戻るボタンの横へ置く。 */
+@media (orientation: landscape) and (min-width: 35rem) and (max-height: 33.75rem) {
+    .guide-entrance .links-launcher-description-layer {
+        inset-block: .4rem auto;
+        inset-inline-start: 6.5rem;
+    }
+    .guide-entrance .links-launcher-message { padding: .15rem .4rem; gap: .5rem; }
+}
 
 /* 既存アイコンとガラス面の反射を分離し、選択色を球の縁にも反映する。 */
 .guide-entrance .links-launcher-button-face[data-shape="sphere"] .links-launcher-button-body {
