@@ -204,7 +204,8 @@ final class LumiLabNavigationTest extends TestCase
     public function test_each_scene_and_service_has_its_own_available_web_artwork(): void
     {
         $top = $this->page('/', 'Top');
-        $this->assertSame('全ての人に最幸の選択肢を', $top['tagline']);
+        $this->assertSame('すべての人に最幸の選択肢を', $top['tagline']);
+        $this->assertStringContainsString($top['tagline'], file_get_contents(public_path('images/lumilab/top/tagline.svg')));
         $entry = $this->page($top['enterUrl'], 'Launcher');
         $business = $entry['linkList']['links'][0];
         $this->assertSame('icon', $business['displayValues']['button']['content']);

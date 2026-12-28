@@ -51,14 +51,24 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
     background-size: cover;
 }
 
-/* 採用時の構図を画面内に保ち、縮小時だけ外周に同じ背景を延長する。 */
+/* 縮小時だけ原画の端をぼかした外周と重ね、境界を隠す。
+   外周を片側20%広げると、元の絵の端は全幅・全高の約14.3%地点。 */
 .guide-scene .guide-meadow::before {
+    --edge: #000 15%, transparent 19% 81%, #000 85%;
     content: "";
     position: absolute;
-    inset: var(--bleed);
-    z-index: -1;
+    inset: -20%;
     background: inherit;
     filter: blur(0.65rem);
+    mask-image: linear-gradient(to right, var(--edge)), linear-gradient(to bottom, var(--edge));
+    opacity: 0;
+    transition: opacity 80ms;
+}
+
+body:has(> [data-page-transition-bleed]) .guide-meadow::before {
+    /* 縮小の初フレームから端を覆い、等倍に戻った後だけ消す。 */
+    transition: none;
+    opacity: 1;
 }
 
 @media (max-aspect-ratio: 1/1) {
@@ -75,8 +85,41 @@ body:has(> [data-page-transition-bleed]) .guide-scene {
     height: min(106vw, 65dvh);
 }
 
+/* 背景のcover倍率と縦の基準点から、開口部だけに光を重ねる。 */
+.guide-entrance .guide-meadow {
+    container-type: size;
+    --anchor: .5;
+    background-position: 50% calc(100% * var(--anchor));
+}
+
 @media (2/3 <= aspect-ratio < 1/1) {
-    .guide-entrance .guide-meadow { background-position: 50% 72%; }
+    .guide-entrance .guide-meadow { --anchor: .72; }
+}
+
+.guide-entrance .guide-meadow::after {
+    /* 縦原画の開口は x324–600、y867–1225。柱頭と台座を避ける。 */
+    --unit: max(100cqw / 934, 100cqh / 1684);
+    content: "";
+    position: absolute;
+    left: calc(50% - 143 * var(--unit));
+    top: calc(100% * var(--anchor) + (867 - 1684 * var(--anchor)) * var(--unit));
+    width: calc(276 * var(--unit));
+    height: calc(358 * var(--unit));
+    clip-path: polygon(6% 0, 94.5% 0, 93% 3%, 98.7% 11%, 100% 82%, 97% 86%, 97% 100%, 4% 100%, 4% 86%, 0 82%, 0.3% 11%, 7% 3%);
+    background: radial-gradient(ellipse at 50% 55%, white 22%, #fffdec 46%, #fff1a4 81%, #f7c65c 112%);
+    mask-image: linear-gradient(black 94%, transparent);
+}
+
+@media (min-aspect-ratio: 1/1) {
+    .guide-entrance .guide-meadow::after {
+        /* 横原画の開口は x651–1010、y294–641。 */
+        --unit: max(100cqw / 1672, 100cqh / 941);
+        left: calc(50% - 185 * var(--unit));
+        top: calc(50% - 176.5 * var(--unit));
+        width: calc(359 * var(--unit));
+        height: calc(347 * var(--unit));
+        clip-path: polygon(4.5% 0, 96% 0, 95% 3%, 99.5% 10%, 100% 81%, 97.5% 85%, 97.5% 100%, 2.5% 100%, 2.5% 85%, 0 81%, 0.5% 10%);
+    }
 }
 
 /* 門の足元を視点の基準とし、開口と両扉にも同じ上方収束を適用する。 */

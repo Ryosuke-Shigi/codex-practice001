@@ -9,7 +9,7 @@ $corporateRealEstate = 'd9923e58-736c-42d7-bcef-ece7e453364d';
 $propertySupport = 'f78bc29d-f438-40a8-bbbc-0e50b957d5fe';
 
 return [
-    'tagline' => '全ての人に最幸の選択肢を',
+    'tagline' => 'すべての人に最幸の選択肢を',
     'scenes' => [
         'top' => [
             'meadow' => '/images/lumilab/meadow/top-wide.png',
